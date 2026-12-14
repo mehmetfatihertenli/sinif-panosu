@@ -1,6 +1,6 @@
 {
- "surum": "3.2.7",
+ "surum": "3.2.8",
  "tarih": "2026-12-14",
- "notlar": "Yeni araç: Hava Durumu (il ve ilçe seçilebilir, Meteoroloji Genel Müdürlüğü verisi, 5 günlük tahmin).",
+ "notlar": "Hava Durumu artık okul bilgilerindeki il ve ilçeyi gösteriyor; benzer adlı ilçe karışıklığı (ör. Pazar / Derepazarı) düzeltildi.",
  "dosya": "uygulama.html"
 }

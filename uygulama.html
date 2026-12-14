@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.2.7', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.2.8', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -3977,7 +3977,8 @@ SP.baslat = function () {
       d.hidden = !ad;
       d.classList.toggle('son-dakika', z.kalan != null && z.kalan <= 60);
       d.innerHTML = '';
-      d.append(SP.el('span', { class: 'dd-ikon' }, ikon), SP.el('b', null, ad), sure ? SP.el('span', { class: 'dd-sure' }, sure) : null);
+      d.append(SP.el('span', { class: 'dd-ikon' }, ikon), SP.el('b', null, ad));
+      if (sure) d.append(SP.el('span', { class: 'dd-sure' }, sure));
     };
     tik(); setInterval(tik, 1000);
   });
@@ -4224,7 +4225,9 @@ SP.baslat = function () {
 
   async function mgmGetir(il, ilce) {
     const merkezler = await mgmIste('merkezler?il=' + enc(il) + (ilce ? '&ilce=' + enc(ilce) : ''));
-    const m = Array.isArray(merkezler) && merkezler[0];
+    const liste = Array.isArray(merkezler) ? merkezler : [];
+    // MGM benzer adları da döndürebilir (ör. "Pazar" için "Derepazarı"): adı birebir tutanı seç
+    const m = (ilce ? liste.find(x => trKucuk(x.ilce) === trKucuk(ilce)) : liste.find(x => !x.ilce || trKucuk(x.ilce) === trKucuk(il) || trKucuk(x.ilce) === 'merkez')) || liste[0];
     if (!m) throw new Error('Merkez bulunamadı');
     const [sd, th] = await Promise.all([
       mgmIste('sondurumlar?merkezid=' + m.merkezId).catch(() => null),
@@ -4238,7 +4241,7 @@ SP.baslat = function () {
     }
     const h = MGM_HADISE[s.hadiseKodu] || (gunler[0] ? [gunler[0].tur, gunler[0].ad] : ['bulut', '']);
     return {
-      kaynak: 'MGM', yer: m.ilce && m.ilce !== m.il ? m.ilce : m.il, il: m.il, zaman: Date.now(),
+      kaynak: 'MGM', yer: ilce || il, il, zaman: Date.now(),
       simdi: { sicaklik: sayi(s.sicaklik) != null ? sayi(s.sicaklik) : (gunler[0] ? gunler[0].max : null), nem: sayi(s.nem), ruzgar: sayi(s.ruzgarHiz), yon: sayi(s.ruzgarYon), basinc: sayi(s.denizeIndirgenmisBasinc) || sayi(s.aktuelBasinc), tur: h[0], ad: h[1] },
       gunler,
     };
@@ -4252,11 +4255,12 @@ SP.baslat = function () {
     let yer = null;
     if (ilce && trKucuk(ilce) !== 'merkez') {
       const l = await ara(ilce);
-      yer = l.find(x => trKucuk(x.admin1) === trKucuk(il)) || null;
+      yer = l.find(x => trKucuk(x.name) === trKucuk(ilce) && trKucuk(x.admin1) === trKucuk(il)) ||
+        l.find(x => trKucuk(x.admin2) === trKucuk(ilce) && trKucuk(x.admin1) === trKucuk(il)) || null;
     }
     if (!yer) {
       const l = await ara(il);
-      yer = l.find(x => x.feature_code === 'PPLA' && trKucuk(x.admin1) === trKucuk(il)) || l.find(x => trKucuk(x.admin1) === trKucuk(il)) || l[0];
+      yer = l.find(x => x.feature_code === 'PPLA' && trKucuk(x.admin1) === trKucuk(il)) || l.find(x => trKucuk(x.name) === trKucuk(il) && trKucuk(x.admin1) === trKucuk(il)) || l.find(x => trKucuk(x.admin1) === trKucuk(il)) || l[0];
     }
     if (!yer) throw new Error('Konum bulunamadı');
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + yer.latitude + '&longitude=' + yer.longitude +
@@ -4270,6 +4274,21 @@ SP.baslat = function () {
       simdi: { sicaklik: c.temperature_2m, nem: c.relative_humidity_2m, ruzgar: c.wind_speed_10m, yon: c.wind_direction_10m, basinc: c.pressure_msl, tur: h[0], ad: h[1] },
       gunler: d.time.map((t, i) => { const w = wmo(d.weather_code[i]); return { tarih: t, min: d.temperature_2m_min[i], max: d.temperature_2m_max[i], tur: w[0], ad: w[1] }; }),
     };
+  }
+
+  /* Okul bilgilerindeki il / ilçe yazısını listedeki adla eşleştir (ör. "rize" → "Rize") */
+  const ilBul = ad => ILLER.find(i => trKucuk(i) === trKucuk(ad)) || '';
+  const bas = t => String(t || '').trim().split(/\s+/).filter(Boolean).map(k => k.charAt(0).toLocaleUpperCase('tr') + k.slice(1).toLocaleLowerCase('tr')).join(' ');
+  function okulKonumu() {
+    const o = (SP.durum && SP.durum.okul) || {};
+    const il = ilBul(o.il);
+    if (!il) return null;
+    const ilce = trKucuk(o.ilce) === 'merkez' ? '' : bas(o.ilce);
+    return { il, ilce: trKucuk(ilce) === trKucuk(il) ? '' : ilce };
+  }
+  function konum(v) {
+    if (v.konum !== 'ozel') { const k = okulKonumu(); if (k) return Object.assign(k, { okul: true }); return { il: 'Ankara', ilce: '', okulYok: true }; }
+    return { il: v.il || 'Ankara', ilce: v.ilce || '' };
   }
 
   const surenIstekler = {};
@@ -4336,19 +4355,21 @@ SP.baslat = function () {
   SP.tur('hava', {
     ad: 'Hava Durumu', ikon: '⛅', sira: 2.6, aciklama: 'İl / ilçe için güncel hava ve tahmin',
     boyutlar: [[2, 2], [1, 1], [2, 1], [3, 3], [2, 3]], varsayilanBoyut: 0, buyukBoyut: [3, 3],
-    varsayilan: () => ({ il: 'Ankara', ilce: '', son: null }),
+    varsayilan: () => ({ konum: 'okul', il: '', ilce: '', son: null }),
     olustur(ctx) {
       const v = ctx.veri, boy = ctx.buyuk ? 'b' : ctx.boyut;
+      if (!v.konum) v.konum = (!v.il || (v.il === 'Ankara' && !v.ilce)) ? 'okul' : 'ozel';
       const genis = ctx.buyuk || (ctx.w && ctx.w.gw >= 3);
       const govde = el('div', { class: 'hv-govde hv-' + boy + (genis ? ' hv-tam' : ' hv-dar') + (ctx.buyuk ? ' hv-zoom' : '') });
       ctx.kok.append(govde);
       let yukleniyor = false, hata = '';
       function ciz() {
         govde.innerHTML = '';
-        const d = v.son && v.son.il === v.il && (v.son.ilceSecim || '') === (v.ilce || '') ? v.son : null;
+        const k = konum(v);
+        const d = v.son && v.son.il === k.il && (v.son.ilceSecim || '') === k.ilce ? v.son : null;
         if (!d) {
           govde.append(el('div', { class: 'hv-bos' }, svgEl(ikon('azbulut', false), 'hv-bos-ikon'),
-            el('b', null, v.ilce ? v.ilce : v.il), el('small', null, yukleniyor ? 'Hava durumu alınıyor…' : (hata || 'Bekleniyor…')),
+            el('b', null, k.ilce || k.il), el('small', null, yukleniyor ? 'Hava durumu alınıyor…' : (hata || 'Bekleniyor…')),
             !yukleniyor && hata ? el('button', { class: 'hv-yenile', onclick: e => { e.stopPropagation(); getir(true); } }, '↻ Tekrar dene') : null));
           return;
         }
@@ -4383,12 +4404,13 @@ SP.baslat = function () {
       }
       async function getir(zorla) {
         const d = v.son;
-        const ayni = d && d.il === v.il && (d.ilceSecim || '') === (v.ilce || '');
+        const k = konum(v);
+        const ayni = d && d.il === k.il && (d.ilceSecim || '') === k.ilce;
         if (!zorla && ayni && Date.now() - d.zaman < 30 * 60000) { ciz(); return; }
         yukleniyor = true; hata = ''; if (!ayni) ciz();
         try {
-          const yeni = await SP.havaGetir(v.il, v.ilce);
-          yeni.ilceSecim = v.ilce || '';
+          const yeni = await SP.havaGetir(k.il, k.ilce);
+          yeni.il = k.il; yeni.ilceSecim = k.ilce;
           v.son = yeni; ctx.kaydet();
         } catch (h) {
           console.warn('Hava durumu alınamadı:', h);
@@ -4398,10 +4420,22 @@ SP.baslat = function () {
       }
       ciz(); getir(false);
       const zaman = setInterval(() => getir(false), 5 * 60000);
-      return { durdur: () => clearInterval(zaman) };
+      const c1 = SP.dinle('okul', () => { if (v.konum !== 'ozel') getir(false); });
+      return { durdur: () => { clearInterval(zaman); c1(); } };
     },
     ayarlar(ctx, g, ui) {
       const v = ctx.veri;
+      if (!v.konum) v.konum = (!v.il || (v.il === 'Ankara' && !v.ilce)) ? 'okul' : 'ozel';
+      const ok = okulKonumu();
+      if (!v.il) { v.il = ok ? ok.il : 'Ankara'; v.ilce = ok ? ok.ilce : ''; }
+      const konumSatir = el('div', { class: 'ayar-satir' });
+      const ozelKap = el('div');
+      const konumCiz = () => {
+        konumSatir.innerHTML = '';
+        [['okul', '🏫 Okulun adresi' + (ok ? ' (' + (ok.ilce ? ok.ilce + ' / ' : '') + ok.il + ')' : '')], ['ozel', '📍 Başka il / ilçe']].forEach(([d, ad]) =>
+          konumSatir.append(el('button', { class: 'btn' + (v.konum === d ? ' secili' : ''), onclick: () => { v.konum = d; konumCiz(); ctx.yenile(); ctx.kaydet(); } }, ad)));
+        ozelKap.hidden = v.konum !== 'ozel';
+      };
       const ilSec = el('select', { onchange: e => { v.il = e.target.value; v.ilce = ''; ilceSec.value = ''; ilceDoldur(); ctx.yenile(); ctx.kaydet(); } }, ILLER.map(i => el('option', { value: i }, i)));
       ilSec.value = v.il;
       const ilceSec = el('select', { onchange: e => { v.ilce = e.target.value; ctx.yenile(); ctx.kaydet(); } });
@@ -4418,7 +4452,10 @@ SP.baslat = function () {
         ilceKap.append(ilceSec);
       }
       ilceDoldur();
-      g.append(ui.grup('İl', ilSec), ui.grup('İlçe', ilceKap),
+      konumCiz();
+      ozelKap.append(ui.grup('İl', ilSec), ui.grup('İlçe', ilceKap));
+      if (!ok) g.append(el('p', { class: 'ipucu' }, 'Okul bilgilerinde il girilmemiş. ⚙ Ayarlar → Okul bölümünden okulun il ve ilçesini yazarsanız hava durumu orası için gösterilir.'));
+      g.append(ui.grup('Konum', konumSatir), ozelKap,
         ui.grup('', el('button', { class: 'btn', onclick: () => { v.son = null; ctx.yenile(); ctx.kaydet(); } }, '↻ Şimdi yenile')),
         el('p', { class: 'ipucu' }, 'Bilgiler Meteoroloji Genel Müdürlüğü\'nden alınır ve 30 dakikada bir yenilenir. İnternet yokken son alınan bilgi gösterilir.'));
     },
@@ -7652,7 +7689,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.2.7';
+  SP.SURUM = '3.2.8';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
@@ -7708,7 +7745,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
         el('button', { class: 'btn btn-tehlike', onclick: () => { logo = ''; ciz(); } }, 'Kaldır'))));
     SP.modal(ilk ? '🏫 Okulunuzu tanıyalım' : '🏫 Okul bilgileri', govde, [
       { ad: ilk ? 'Sonra' : 'Vazgeç', fn: () => { if (ilk) { o.soruldu = true; SP.kaydet(); } } },
-      { ad: 'Kaydet', sinif: 'btn-ana', fn: () => { govde.querySelectorAll('input[data-k]').forEach(g => { o[g.dataset.k] = g.value.trim(); }); o.logo = logo; o.soruldu = true; okulCiz(); SP.kaydet(); SP.bildir('✓ Okul bilgileri kaydedildi'); } }]);
+      { ad: 'Kaydet', sinif: 'btn-ana', fn: () => { govde.querySelectorAll('input[data-k]').forEach(g => { o[g.dataset.k] = g.value.trim(); }); o.logo = logo; o.soruldu = true; okulCiz(); SP.kaydet(); SP.yay('okul'); SP.bildir('✓ Okul bilgileri kaydedildi'); } }]);
   };
   SP.okulAyarGrubu = function () {
     const o = okul();
