@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.2.6', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.2.7', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -961,6 +961,70 @@ body.dusuk-guc .etk-ks-gun span, body.dusuk-guc .zk-dolu, body.dusuk-guc .fl-kar
 /* Ayar düğmesi araç boyutuyla ölçeklenir (küçük ekranlarda aracın ortasını kapatmasın) */
 .w-ayar { width: clamp(18px, calc(var(--s, 1) * 30px), 28px); height: clamp(18px, calc(var(--s, 1) * 30px), 28px); font-size: clamp(11px, calc(var(--s, 1) * 17px), 16px); top: 4px; right: 4px; }
 .w-ayar::after { top: -4px; right: -4px; bottom: -4px; left: -4px; }
+
+/* ---------- Hava Durumu ---------- */
+.hv-govde { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; overflow: hidden; color: #fff;
+  background: #0b4fb3; background: radial-gradient(120% 90% at 55% 35%, #2a8cf0 0%, #1460cc 38%, #0a3a94 75%, #082a6e 100%);
+  display: flex; flex-direction: column; padding: .8em .9em .6em; text-shadow: 0 1px 2px rgba(0, 20, 60, .35); }
+.hv-govde::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 45%; background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0)); pointer-events: none; }
+.hv-ust { display: flex; justify-content: space-between; align-items: flex-start; gap: .4em; position: relative; z-index: 2; }
+.hv-sol { min-width: 0; }
+.hv-yer { font-weight: 800; font-size: 1.15em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-gun { font-size: .95em; margin-top: .45em; opacity: .95; }
+.hv-detay { margin-top: .5em; display: flex; flex-direction: column; gap: .3em; font-size: .62em; opacity: .92; }
+.hv-detay > div { display: flex; align-items: center; gap: .55em; white-space: nowrap; }
+.hv-s { width: 1.35em; height: 1.35em; flex: none; }
+.hv-s svg { width: 100%; height: 100%; display: block; }
+.hv-sicak { font-size: 2.3em; font-weight: 300; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
+.hv-sicak span { font-size: .8em; }
+.hv-ikon { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: center; margin: -.6em 0 -.3em; position: relative; z-index: 1; filter: drop-shadow(0 .4em .6em rgba(0, 20, 70, .35)); }
+.hv-ikon svg { height: 100%; width: auto; max-width: 70%; aspect-ratio: 1; }
+.hv-kikon svg, .hv-bos-ikon svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.hv-durum-orta { text-align: center; font-size: .72em; font-weight: 700; opacity: .95; position: relative; z-index: 2; margin-bottom: .45em; }
+.hv-gunler { display: flex; gap: .3em; position: relative; z-index: 2; }
+.hv-kart { flex: 1 1 0; min-width: 0; background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .22); border-radius: .5em;
+  display: flex; flex-direction: column; align-items: center; padding: .3em .1em .35em; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.hv-kart.bugun { background: rgba(255, 255, 255, .24); }
+.hv-kikon { width: 82%; max-width: 2.6em; aspect-ratio: 1; }
+.hv-kgun { font-size: .55em; font-weight: 700; letter-spacing: .04em; margin-top: .1em; }
+.hv-kder { font-size: .52em; white-space: nowrap; margin-top: .15em; }
+.hv-kder small { opacity: .75; font-size: .9em; }
+.hv-kaynak { position: relative; z-index: 2; font-size: .42em; opacity: .7; text-align: right; margin-top: .45em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-durum { font-size: .7em; margin-top: .35em; opacity: .95; }
+/* 2×1 */
+.hv-o { flex-direction: row; align-items: center; padding: .6em .9em; }
+.hv-o .hv-ust { flex: 1; align-items: center; }
+.hv-o .hv-gun { margin-top: .2em; font-size: .8em; }
+.hv-o .hv-ikon { flex: 0 0 34%; height: 100%; margin: 0 .3em 0 -.2em; order: -1; }
+.hv-o .hv-ikon svg { max-width: 100%; }
+.hv-o .hv-kaynak { display: none; }
+/* 1×1 */
+.hv-k { align-items: center; justify-content: center; text-align: center; padding: .4em; }
+.hv-k .hv-ikon { flex: 0 1 auto; height: 48%; margin: 0; }
+.hv-k .hv-sicak { font-size: 1.6em; }
+.hv-k .hv-yer { font-size: .7em; font-weight: 700; max-width: 100%; }
+/* 2×3 uzun */
+.hv-dar .hv-detay { display: none; }
+.hv-dar .hv-durum-orta { font-size: .66em; margin-bottom: .35em; }
+.hv-dar .hv-kgun { font-size: .6em; }
+.hv-dar .hv-kder { font-size: .58em; }
+.hv-dar .hv-kder small { display: none; }
+.hv-u.hv-dar .hv-detay { display: flex; }
+/* Boş / yükleniyor */
+.hv-bos { margin: auto; display: flex; flex-direction: column; align-items: center; gap: .3em; text-align: center; position: relative; z-index: 2; }
+.hv-bos-ikon { width: 4.5em; height: 4.5em; }
+.hv-bos small { opacity: .85; font-size: .75em; }
+.hv-yenile { margin-top: .3em; font: inherit; font-size: .75em; font-weight: 700; color: #0a3a94; background: #fff; border: 0; border-radius: 999px; padding: .35em .9em; pointer-events: auto; cursor: pointer; }
+body.dusuk-guc .hv-ikon { filter: none; }
+.hv-govde:not(.hv-zoom) .hv-ust > .hv-sicak { margin-right: 1.2em; }
+.hv-o .hv-sicak { font-size: 1.75em; }
+.hv-o .hv-ust > .hv-sicak { margin-right: .9em; }
+.hv-zoom .hv-gunler { gap: .4em; }
+.hv-govde:not(.hv-zoom) .hv-sicak { font-size: 1.85em; }
+.hv-govde:not(.hv-zoom) .hv-yer { font-size: 1.05em; }
+.hv-o.hv-govde .hv-sicak { font-size: 1.5em; }
+.hv-k.hv-govde .hv-sicak { font-size: 1.5em; }
+.hv-zoom .hv-sicak { font-size: 2.5em; }
 
 /* ===================== ETKİNLİKLER (tam ekran) ===================== */
 #etk-kok { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200000; }
@@ -4083,6 +4147,280 @@ SP.baslat = function () {
       }
       g.append(el('div', { class: 'ayrac' }), el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla('Bütün yoklama kayıtları silinecek.', 'Sil', () => { v.kayit = {}; ctx.kaydet(); ctx.yenile(); }) }, '🗑 Yoklama kayıtlarını sil'),
         el('p', { class: 'ipucu' }, 'Kayıtlar yalnızca bu tahtada tutulur, 90 günden eskiler silinir. Resmî yoklama e-Okul\'a girilmelidir; «Özeti kopyala» bunu kolaylaştırır.'));
+    },
+  });
+})();
+
+/* ---- widgetlar/hava.js ---- */
+/* ===== Hava Durumu: seçilen il / ilçe için anlık durum ve günlük tahmin =====
+   Kaynak: Meteoroloji Genel Müdürlüğü (masaüstü programı aracılığıyla).
+   MGM'ye ulaşılamazsa (tarayıcıda ya da eski masaüstü programında) yedek açık veri servisi kullanılır. */
+(function () {
+  const el = SP.el;
+  const ILLER = ['Adana', 'Adıyaman', 'Afyonkarahisar', 'Ağrı', 'Amasya', 'Ankara', 'Antalya', 'Artvin', 'Aydın', 'Balıkesir', 'Bilecik', 'Bingöl', 'Bitlis', 'Bolu',
+    'Burdur', 'Bursa', 'Çanakkale', 'Çankırı', 'Çorum', 'Denizli', 'Diyarbakır', 'Edirne', 'Elazığ', 'Erzincan', 'Erzurum', 'Eskişehir', 'Gaziantep', 'Giresun',
+    'Gümüşhane', 'Hakkari', 'Hatay', 'Isparta', 'Mersin', 'İstanbul', 'İzmir', 'Kars', 'Kastamonu', 'Kayseri', 'Kırklareli', 'Kırşehir', 'Kocaeli', 'Konya',
+    'Kütahya', 'Malatya', 'Manisa', 'Kahramanmaraş', 'Mardin', 'Muğla', 'Muş', 'Nevşehir', 'Niğde', 'Ordu', 'Rize', 'Sakarya', 'Samsun', 'Siirt', 'Sinop',
+    'Sivas', 'Tekirdağ', 'Tokat', 'Trabzon', 'Tunceli', 'Şanlıurfa', 'Uşak', 'Van', 'Yozgat', 'Zonguldak', 'Aksaray', 'Bayburt', 'Karaman', 'Kırıkkale',
+    'Batman', 'Şırnak', 'Bartın', 'Ardahan', 'Iğdır', 'Yalova', 'Karabük', 'Kilis', 'Osmaniye', 'Düzce'].sort((a, b) => a.localeCompare(b, 'tr'));
+  const GUN_KISA = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'];
+  const MGM_HADISE = {
+    A: ['gunes', 'Açık'], AB: ['azbulut', 'Az bulutlu'], PB: ['azbulut', 'Parçalı bulutlu'], CB: ['bulut', 'Çok bulutlu'],
+    HY: ['yagmur', 'Hafif yağmurlu'], Y: ['yagmur', 'Yağmurlu'], KY: ['yagmur', 'Kuvvetli yağmurlu'], KKY: ['karyagmur', 'Karla karışık yağmurlu'],
+    HKY: ['kar', 'Hafif kar yağışlı'], K: ['kar', 'Kar yağışlı'], YKY: ['kar', 'Yoğun kar yağışlı'], KYK: ['kar', 'Yoğun kar yağışlı'],
+    HSY: ['saganak', 'Hafif sağanak yağışlı'], SY: ['saganak', 'Sağanak yağışlı'], KSY: ['saganak', 'Kuvvetli sağanak'], MSY: ['saganak', 'Mevzi sağanak'],
+    DY: ['firtina', 'Dolu'], GSY: ['firtina', 'Gök gürültülü sağanak'], KGY: ['firtina', 'Kuvvetli gök gürültülü sağanak'],
+    SIS: ['sis', 'Sisli'], PUS: ['sis', 'Puslu'], DMN: ['sis', 'Dumanlı'], DNM: ['sis', 'Dumanlı'], KF: ['ruzgar', 'Toz veya kum fırtınası'],
+    R: ['ruzgar', 'Rüzgârlı'], GKR: ['ruzgar', 'Güneyli kuvvetli rüzgâr'], KKR: ['ruzgar', 'Kuzeyli kuvvetli rüzgâr'], SCK: ['gunes', 'Sıcak'], SGK: ['bulut', 'Soğuk'], HHY: ['yagmur', 'Yağışlı'],
+  };
+  function wmo(k) {
+    if (k === 0) return ['gunes', 'Açık']; if (k === 1) return ['azbulut', 'Az bulutlu']; if (k === 2) return ['azbulut', 'Parçalı bulutlu']; if (k === 3) return ['bulut', 'Kapalı'];
+    if (k === 45 || k === 48) return ['sis', 'Sisli']; if (k >= 51 && k <= 55) return ['yagmur', 'Çiseleyen yağmur']; if (k === 56 || k === 57 || k === 66 || k === 67) return ['karyagmur', 'Karla karışık yağmur'];
+    if (k >= 61 && k <= 65) return ['yagmur', k === 65 ? 'Kuvvetli yağmur' : 'Yağmurlu']; if ((k >= 71 && k <= 77) || k === 85 || k === 86) return ['kar', 'Kar yağışlı'];
+    if (k >= 80 && k <= 82) return ['saganak', 'Sağanak yağışlı']; if (k >= 95) return ['firtina', 'Gök gürültülü sağanak'];
+    return ['bulut', 'Bulutlu'];
+  }
+  const YONLER = ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'];
+  const yon = d => d == null ? '' : YONLER[Math.round(((d % 360) + 360) % 360 / 45) % 8];
+  const sayi = v => (typeof v === 'number' && isFinite(v) && v > -9000) ? v : null;
+  const isaretli = t => t == null ? '–' : (Math.round(t) > 0 ? '+' : '') + Math.round(t);
+  const trKucuk = s => String(s || '').toLocaleLowerCase('tr').trim();
+
+  /* ---- Masaüstü programı köprüsü ---- */
+  const KOPRU = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pano) || null;
+  SP.yetenek = SP.yetenek || {};
+  let yetenekCoz = [];
+  SP.kopruYetenek = y => { SP.yetenek = Object.assign({}, y || {}); yetenekCoz.forEach(f => f()); yetenekCoz = []; };
+  let yetenekSoruldu = false;
+  function yetenekBekle() {
+    if (!KOPRU || SP.yetenek.hava) return Promise.resolve();
+    if (!yetenekSoruldu) { yetenekSoruldu = true; try { KOPRU.postMessage(JSON.stringify({ tur: 'yetenek' })); } catch (h) { } }
+    return new Promise(r => { yetenekCoz.push(r); setTimeout(r, 2500); });
+  }
+  const bekleyen = {}; let sira = 0;
+  SP.havaYanit = (no, tamam, metin) => {
+    const b = bekleyen[no]; if (!b) return; delete bekleyen[no];
+    if (!tamam) return b.red(new Error(metin));
+    try { b.coz(JSON.parse(metin)); } catch (h) { b.red(h); }
+  };
+  function mgmIste(yol) {
+    return new Promise((coz, red) => {
+      const no = ++sira; bekleyen[no] = { coz, red };
+      try { KOPRU.postMessage(JSON.stringify({ tur: 'hava', no, yol })); } catch (h) { delete bekleyen[no]; red(h); return; }
+      setTimeout(() => { if (bekleyen[no]) { delete bekleyen[no]; red(new Error('zaman aşımı')); } }, 25000);
+    });
+  }
+  const mgmVar = () => !!(KOPRU && SP.yetenek.hava);
+  const enc = encodeURIComponent;
+  const ilceOnbellek = {};
+  SP.havaIlceler = async function (il) {
+    if (ilceOnbellek[il]) return ilceOnbellek[il];
+    await yetenekBekle();
+    if (!mgmVar()) return [];
+    const l = await mgmIste('merkezler/ililcesi?il=' + enc(il));
+    ilceOnbellek[il] = (Array.isArray(l) ? l : []).map(x => x.ilce).filter(Boolean).sort((a, b) => a.localeCompare(b, 'tr'));
+    return ilceOnbellek[il];
+  };
+
+  async function mgmGetir(il, ilce) {
+    const merkezler = await mgmIste('merkezler?il=' + enc(il) + (ilce ? '&ilce=' + enc(ilce) : ''));
+    const m = Array.isArray(merkezler) && merkezler[0];
+    if (!m) throw new Error('Merkez bulunamadı');
+    const [sd, th] = await Promise.all([
+      mgmIste('sondurumlar?merkezid=' + m.merkezId).catch(() => null),
+      mgmIste('tahminler/gunluk?istno=' + (m.gunlukTahminIstNo || m.merkezId)).catch(() => null)]);
+    const s = (Array.isArray(sd) ? sd[0] : sd) || {}, t = (Array.isArray(th) ? th[0] : th) || {};
+    const gunler = [];
+    for (let g = 1; g <= 7; g++) {
+      if (typeof t['tarihGun' + g] !== 'string') continue;
+      const h = MGM_HADISE[t['hadiseGun' + g]] || ['bulut', t['hadiseGun' + g] || ''];
+      gunler.push({ tarih: t['tarihGun' + g].slice(0, 10), min: sayi(t['enDusukGun' + g]), max: sayi(t['enYuksekGun' + g]), tur: h[0], ad: h[1] });
+    }
+    const h = MGM_HADISE[s.hadiseKodu] || (gunler[0] ? [gunler[0].tur, gunler[0].ad] : ['bulut', '']);
+    return {
+      kaynak: 'MGM', yer: m.ilce && m.ilce !== m.il ? m.ilce : m.il, il: m.il, zaman: Date.now(),
+      simdi: { sicaklik: sayi(s.sicaklik) != null ? sayi(s.sicaklik) : (gunler[0] ? gunler[0].max : null), nem: sayi(s.nem), ruzgar: sayi(s.ruzgarHiz), yon: sayi(s.ruzgarYon), basinc: sayi(s.denizeIndirgenmisBasinc) || sayi(s.aktuelBasinc), tur: h[0], ad: h[1] },
+      gunler,
+    };
+  }
+
+  async function yedekGetir(il, ilce) {
+    const ara = async ad => {
+      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=20&language=tr&countryCode=TR&name=' + enc(ad));
+      return ((await r.json()).results || []);
+    };
+    let yer = null;
+    if (ilce && trKucuk(ilce) !== 'merkez') {
+      const l = await ara(ilce);
+      yer = l.find(x => trKucuk(x.admin1) === trKucuk(il)) || null;
+    }
+    if (!yer) {
+      const l = await ara(il);
+      yer = l.find(x => x.feature_code === 'PPLA' && trKucuk(x.admin1) === trKucuk(il)) || l.find(x => trKucuk(x.admin1) === trKucuk(il)) || l[0];
+    }
+    if (!yer) throw new Error('Konum bulunamadı');
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + yer.latitude + '&longitude=' + yer.longitude +
+      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,pressure_msl' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FIstanbul&forecast_days=7');
+    const v = await r.json();
+    if (!v.current || !v.daily) throw new Error('Veri yok');
+    const c = v.current, d = v.daily, h = wmo(c.weather_code);
+    return {
+      kaynak: 'yedek', yer: ilce && trKucuk(ilce) !== 'merkez' ? ilce : il, il, zaman: Date.now(),
+      simdi: { sicaklik: c.temperature_2m, nem: c.relative_humidity_2m, ruzgar: c.wind_speed_10m, yon: c.wind_direction_10m, basinc: c.pressure_msl, tur: h[0], ad: h[1] },
+      gunler: d.time.map((t, i) => { const w = wmo(d.weather_code[i]); return { tarih: t, min: d.temperature_2m_min[i], max: d.temperature_2m_max[i], tur: w[0], ad: w[1] }; }),
+    };
+  }
+
+  const surenIstekler = {};
+  SP.havaGetir = function (il, ilce) {
+    const a = il + '|' + (ilce || '');
+    if (surenIstekler[a]) return surenIstekler[a];
+    const p = (async () => {
+      await yetenekBekle();
+      if (mgmVar()) { try { return await mgmGetir(il, ilce); } catch (h) { console.warn('MGM verisi alınamadı:', h); } }
+      return yedekGetir(il, ilce);
+    })();
+    surenIstekler[a] = p;
+    p.then(() => delete surenIstekler[a], () => delete surenIstekler[a]);
+    return p;
+  };
+
+  /* ---- Simgeler (gradyanlı SVG) ---- */
+  let svgNo = 0;
+  function ikon(tur, gece) {
+    const n = 'hv' + (++svgNo);
+    const defs = '<defs>' +
+      '<radialGradient id="' + n + 'g" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#fff7b0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9500"/></radialGradient>' +
+      '<radialGradient id="' + n + 'h" r="50%"><stop offset=".55" stop-color="#ffe680" stop-opacity=".9"/><stop offset="1" stop-color="#ffcc33" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + n + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e3ecf7"/><stop offset="1" stop-color="#b9c9de"/></linearGradient>' +
+      '<linearGradient id="' + n + 'k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6d0dc"/><stop offset="1" stop-color="#7d8a9b"/></linearGradient>' +
+      '<radialGradient id="' + n + 'a" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fffdf0"/><stop offset="1" stop-color="#d9d3b8"/></radialGradient>' +
+      '<filter id="' + n + 'f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '</defs>';
+    const gunes = (x, y, r) => gece
+      ? '<g filter="url(#' + n + 'f)"><circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + n + 'a)"/><circle cx="' + (x + r * .45) + '" cy="' + (y - r * .25) + '" r="' + r * .85 + '" fill="#2f4f8f" opacity=".0"/>' +
+        '<circle cx="' + (x - r * .3) + '" cy="' + (y - r * .2) + '" r="' + r * .16 + '" fill="#cfc8a8"/><circle cx="' + (x + r * .25) + '" cy="' + (y + r * .3) + '" r="' + r * .11 + '" fill="#cfc8a8"/></g>'
+      : '<circle cx="' + x + '" cy="' + y + '" r="' + r * 1.55 + '" fill="url(#' + n + 'h)"/>' +
+        Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return '<line x1="' + (x + Math.cos(a) * r * 1.15) + '" y1="' + (y + Math.sin(a) * r * 1.15) + '" x2="' + (x + Math.cos(a) * r * 1.45) + '" y2="' + (y + Math.sin(a) * r * 1.45) + '" stroke="#ffd84a" stroke-width="' + r * .09 + '" stroke-linecap="round" opacity=".85"/>'; }).join('') +
+        '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + n + 'g)"/>';
+    const bulut = (x, y, s, koyu) => '<g filter="url(#' + n + 'f)" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="url(#' + n + (koyu ? 'k' : 'b') + ')">' +
+      '<circle cx="-18" cy="2" r="14"/><circle cx="0" cy="-10" r="20"/><circle cx="20" cy="-2" r="15"/><circle cx="34" cy="8" r="10"/><rect x="-32" y="2" width="72" height="16" rx="8"/></g>';
+    const damla = (x, y) => '<path d="M' + x + ' ' + y + 'q-3.2 6 0 8q3.2-2 0-8z" fill="#4fb3ff" stroke="#2b8fe0" stroke-width=".6"/>';
+    const tane = (x, y) => '<g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><line x1="' + (x - 3.5) + '" y1="' + y + '" x2="' + (x + 3.5) + '" y2="' + y + '"/><line x1="' + (x - 1.8) + '" y1="' + (y - 3) + '" x2="' + (x + 1.8) + '" y2="' + (y + 3) + '"/><line x1="' + (x + 1.8) + '" y1="' + (y - 3) + '" x2="' + (x - 1.8) + '" y2="' + (y + 3) + '"/></g>';
+    let ic = '';
+    switch (tur) {
+      case 'gunes': ic = gunes(50, 50, 24); break;
+      case 'azbulut': ic = gunes(40, 40, 20) + bulut(56, 66, .95); break;
+      case 'bulut': ic = bulut(40, 52, .8, true) + bulut(56, 64, 1); break;
+      case 'yagmur': ic = bulut(50, 50, 1.05, true) + damla(36, 72) + damla(50, 78) + damla(64, 72) + damla(43, 86) + damla(58, 88); break;
+      case 'saganak': ic = gunes(36, 34, 15) + bulut(54, 54, 1, true) + damla(40, 74) + damla(54, 80) + damla(68, 74); break;
+      case 'kar': ic = bulut(50, 50, 1.05) + tane(36, 76) + tane(52, 82) + tane(66, 74) + tane(44, 90) + tane(60, 92); break;
+      case 'karyagmur': ic = bulut(50, 50, 1.05, true) + damla(36, 72) + tane(52, 80) + damla(64, 72) + tane(42, 90) + damla(58, 86); break;
+      case 'firtina': ic = bulut(50, 48, 1.1, true) + '<path d="M52 62l-10 16h8l-5 14 15-20h-8l6-10z" fill="#ffd23f" stroke="#ff9f0a" stroke-width="1.2" stroke-linejoin="round"/>' + damla(34, 70) + damla(68, 70); break;
+      case 'sis': ic = bulut(50, 44, .9) + '<g stroke="#e6eef8" stroke-width="4" stroke-linecap="round" opacity=".9"><line x1="22" y1="70" x2="78" y2="70"/><line x1="30" y1="80" x2="72" y2="80"/><line x1="24" y1="90" x2="64" y2="90"/></g>'; break;
+      case 'ruzgar': ic = '<g fill="none" stroke="#eaf4ff" stroke-width="5" stroke-linecap="round"><path d="M16 40h46a10 10 0 1 0-10-10"/><path d="M16 56h62a10 10 0 1 1-10 10"/><path d="M16 72h34"/></g>'; break;
+      default: ic = bulut(50, 56, 1);
+    }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + defs + ic + '</svg>';
+  }
+  SP.havaIkon = ikon;
+  const SIMGE = {
+    nem: '<svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    ruzgar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 14h15a3 3 0 1 1-3 3"/></svg>',
+    basinc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/></svg>',
+  };
+  const svgEl = (html, sinif) => { const d = el('div', { class: sinif }); d.innerHTML = html; return d; };
+  const geceMi = () => { const s = new Date().getHours(); return s < 6 || s >= 19; };
+
+  SP.tur('hava', {
+    ad: 'Hava Durumu', ikon: '⛅', sira: 2.6, aciklama: 'İl / ilçe için güncel hava ve tahmin',
+    boyutlar: [[2, 2], [1, 1], [2, 1], [3, 3], [2, 3]], varsayilanBoyut: 0, buyukBoyut: [3, 3],
+    varsayilan: () => ({ il: 'Ankara', ilce: '', son: null }),
+    olustur(ctx) {
+      const v = ctx.veri, boy = ctx.buyuk ? 'b' : ctx.boyut;
+      const genis = ctx.buyuk || (ctx.w && ctx.w.gw >= 3);
+      const govde = el('div', { class: 'hv-govde hv-' + boy + (genis ? ' hv-tam' : ' hv-dar') + (ctx.buyuk ? ' hv-zoom' : '') });
+      ctx.kok.append(govde);
+      let yukleniyor = false, hata = '';
+      function ciz() {
+        govde.innerHTML = '';
+        const d = v.son && v.son.il === v.il && (v.son.ilceSecim || '') === (v.ilce || '') ? v.son : null;
+        if (!d) {
+          govde.append(el('div', { class: 'hv-bos' }, svgEl(ikon('azbulut', false), 'hv-bos-ikon'),
+            el('b', null, v.ilce ? v.ilce : v.il), el('small', null, yukleniyor ? 'Hava durumu alınıyor…' : (hata || 'Bekleniyor…')),
+            !yukleniyor && hata ? el('button', { class: 'hv-yenile', onclick: e => { e.stopPropagation(); getir(true); } }, '↻ Tekrar dene') : null));
+          return;
+        }
+        const s = d.simdi, bugun = new Date(), gece = geceMi() && (s.tur === 'gunes' || s.tur === 'azbulut');
+        const sicak = el('div', { class: 'hv-sicak' }, isaretli(s.sicaklik), el('span', null, ' °C'));
+        if (boy === 'k') {
+          govde.append(svgEl(ikon(s.tur, gece), 'hv-ikon'), sicak, el('div', { class: 'hv-yer' }, d.yer));
+          return;
+        }
+        const ust = el('div', { class: 'hv-ust' },
+          el('div', { class: 'hv-sol' }, el('div', { class: 'hv-yer' }, d.yer), el('div', { class: 'hv-gun' }, SP.GUNLER[bugun.getDay()]),
+            boy === 'o' ? el('div', { class: 'hv-durum' }, s.ad) : el('div', { class: 'hv-detay' },
+              s.nem != null ? el('div', null, svgEl(SIMGE.nem, 'hv-s'), '%' + Math.round(s.nem)) : null,
+              s.ruzgar != null ? el('div', null, svgEl(SIMGE.ruzgar, 'hv-s'), (yon(s.yon) ? yon(s.yon) + ', ' : '') + Math.round(s.ruzgar) + ' km/sa') : null,
+              s.basinc != null ? el('div', null, svgEl(SIMGE.basinc, 'hv-s'), Math.round(s.basinc) + ' hPa') : null)),
+          sicak);
+        govde.append(ust, svgEl(ikon(s.tur, gece), 'hv-ikon'));
+        if (boy !== 'o') {
+          govde.append(el('div', { class: 'hv-durum-orta' }, s.ad));
+          const bugunAnahtar = bugun.getFullYear() + '-' + String(bugun.getMonth() + 1).padStart(2, '0') + '-' + String(bugun.getDate()).padStart(2, '0');
+          const gunler = d.gunler.filter(g => g.tarih >= bugunAnahtar).slice(0, ctx.buyuk ? 7 : 5);
+          govde.append(el('div', { class: 'hv-gunler' }, gunler.map((g, i) => {
+            const t = new Date(g.tarih + 'T12:00:00');
+            return el('div', { class: 'hv-kart' + (i === 0 ? ' bugun' : '') }, svgEl(ikon(g.tur, false), 'hv-kikon'),
+              el('div', { class: 'hv-kgun' }, i === 0 ? 'BUGÜN' : GUN_KISA[t.getDay()]),
+              el('div', { class: 'hv-kder' }, isaretli(g.max) + '°', el('small', null, ' / ' + isaretli(g.min) + '°')));
+          })));
+        }
+        const dk = Math.round((Date.now() - d.zaman) / 60000);
+        govde.append(el('div', { class: 'hv-kaynak' }, (d.kaynak === 'MGM' ? 'Kaynak: Meteoroloji Genel Müdürlüğü' : 'Kaynak: açık hava verisi') +
+          ' · ' + (dk < 2 ? 'şimdi' : dk < 60 ? dk + ' dk önce' : new Date(d.zaman).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }))));
+      }
+      async function getir(zorla) {
+        const d = v.son;
+        const ayni = d && d.il === v.il && (d.ilceSecim || '') === (v.ilce || '');
+        if (!zorla && ayni && Date.now() - d.zaman < 30 * 60000) { ciz(); return; }
+        yukleniyor = true; hata = ''; if (!ayni) ciz();
+        try {
+          const yeni = await SP.havaGetir(v.il, v.ilce);
+          yeni.ilceSecim = v.ilce || '';
+          v.son = yeni; ctx.kaydet();
+        } catch (h) {
+          console.warn('Hava durumu alınamadı:', h);
+          hata = navigator.onLine === false ? 'İnternet bağlantısı yok' : 'Hava durumu alınamadı';
+        }
+        yukleniyor = false; ciz();
+      }
+      ciz(); getir(false);
+      const zaman = setInterval(() => getir(false), 5 * 60000);
+      return { durdur: () => clearInterval(zaman) };
+    },
+    ayarlar(ctx, g, ui) {
+      const v = ctx.veri;
+      const ilSec = el('select', { onchange: e => { v.il = e.target.value; v.ilce = ''; ilceSec.value = ''; ilceDoldur(); ctx.yenile(); ctx.kaydet(); } }, ILLER.map(i => el('option', { value: i }, i)));
+      ilSec.value = v.il;
+      const ilceSec = el('select', { onchange: e => { v.ilce = e.target.value; ctx.yenile(); ctx.kaydet(); } });
+      const ilceYaz = el('input', { type: 'text', placeholder: 'İlçe adı (boş bırakılırsa il merkezi)', value: v.ilce || '', onchange: e => { v.ilce = e.target.value.trim(); ctx.yenile(); ctx.kaydet(); } });
+      const ilceKap = el('div', null, ilceYaz);
+      async function ilceDoldur() {
+        let l = [];
+        try { l = await SP.havaIlceler(v.il); } catch (h) { l = []; }
+        ilceKap.innerHTML = '';
+        if (!l.length) { ilceYaz.value = v.ilce || ''; ilceKap.append(ilceYaz); return; }
+        ilceSec.innerHTML = '';
+        ilceSec.append(el('option', { value: '' }, v.il + ' (il merkezi)'), ...l.map(x => el('option', { value: x }, x)));
+        ilceSec.value = l.includes(v.ilce) ? v.ilce : '';
+        ilceKap.append(ilceSec);
+      }
+      ilceDoldur();
+      g.append(ui.grup('İl', ilSec), ui.grup('İlçe', ilceKap),
+        ui.grup('', el('button', { class: 'btn', onclick: () => { v.son = null; ctx.yenile(); ctx.kaydet(); } }, '↻ Şimdi yenile')),
+        el('p', { class: 'ipucu' }, 'Bilgiler Meteoroloji Genel Müdürlüğü\'nden alınır ve 30 dakikada bir yenilenir. İnternet yokken son alınan bilgi gösterilir.'));
     },
   });
 })();
@@ -7314,7 +7652,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.2.6';
+  SP.SURUM = '3.2.7';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
