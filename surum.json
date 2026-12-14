@@ -1,6 +1,6 @@
 {
- "surum": "3.2.6",
+ "surum": "3.2.7",
  "tarih": "2026-12-14",
- "notlar": "Yeni bulmaca: Kelime Avı (gizli kelimeyi 6 tahminde bul). Eski kelime avı oyununun adı Kelime Bulmaca oldu.",
+ "notlar": "Yeni araç: Hava Durumu (il ve ilçe seçilebilir, Meteoroloji Genel Müdürlüğü verisi, 5 günlük tahmin).",
  "dosya": "uygulama.html"
 }
