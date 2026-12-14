@@ -1,12 +1,6 @@
 {
- "surum": "3.2.5",
+ "surum": "3.2.6",
  "tarih": "2026-12-14",
- "notlar": [
-  "Güncelleme denemesi: bu sürüm tahtaya internetten kendiliğinden geldi 🎉",
-  "Okul ağı github.io adresini engellerse güncelleme yedek adreslerden (GitHub ham dosya, jsDelivr) gelir",
-  "Zamanlayıcıda yinelenen +30 sn / +1 dk düğmeleri kaldırıldı",
-  "Faz 1, Faz 2, Faz 3 tahtalar için uyumluluk ve hafif mod",
-  "Pano yalnızca sağdaki araç sütunu kadar yer kaplar: masaüstü simgeleri görünür"
- ],
+ "notlar": "Yeni bulmaca: Kelime Avı (gizli kelimeyi 6 tahminde bul). Eski kelime avı oyununun adı Kelime Bulmaca oldu.",
  "dosya": "uygulama.html"
 }

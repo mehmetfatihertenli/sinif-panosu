@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.2.5', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.2.6', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1458,6 +1458,40 @@ body.dusuk-guc .etk-ks-gun span, body.dusuk-guc .zk-dolu, body.dusuk-guc .fl-kar
 .etk-oyun-alan, .etk-kare, .rb-tahta, .kb-sahne, .cmk-sahne, .st-tahta { touch-action: none; }
 .gz2-timsah img { max-height: 17vh; max-width: 90%; object-fit: contain; pointer-events: none; }
 .gz2-timsah b { font-size: 3.6vh; }
+
+/* ---------- Kelime Avı ---------- */
+.kd-kap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; width: 100%; height: 100%; }
+.kd-izgara { display: flex; flex-direction: column; gap: 1vh; --n: 5; }
+.kd-satir { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 1vh; }
+.kd-satir.salla { animation: kdSalla .35s; }
+@keyframes kdSalla { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+.kd-kutu { width: min(8.4vh, 9vw); height: min(8.4vh, 9vw); border-radius: 16px; background: #fff; border: 3px solid #e7e5e4; display: flex; align-items: center; justify-content: center;
+  font-size: min(4.6vh, 5vw); font-weight: 900; color: #1c1917; box-shadow: 0 3px 0 rgba(0,0,0,.06); }
+.kd-satir.aktif .kd-kutu { border-color: #a7f3d0; }
+.kd-kutu.dolu { border-color: #0f766e; transform: scale(1.04); }
+.kd-kutu.ipucu { color: #a8a29e; border-style: dashed; }
+.kd-kutu.d0, .kd-kutu.d1, .kd-kutu.d2 { color: #fff; border-color: transparent; }
+.kd-kutu.acildi { animation: kdAc .45s both; }
+@keyframes kdAc { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+.kd-kutu.d2, .kd-tus.d2, .kd-ornek.d2 { background: #16a34a; color: #fff; }
+.kd-kutu.d1, .kd-tus.d1, .kd-ornek.d1 { background: #f59e0b; color: #fff; }
+.kd-kutu.d0, .kd-tus.d0, .kd-ornek.d0 { background: #a8a29e; color: #fff; }
+.kd-mesaj { min-height: 1.6em; font-size: 20px; font-weight: 800; color: #57534e; opacity: 0; transition: opacity .2s; }
+.kd-mesaj.goster { opacity: 1; }
+.kd-mesaj.iyi { color: #15803d; } .kd-mesaj.kotu { color: #b91c1c; }
+.kd-klavye { display: flex; flex-direction: column; gap: .8vh; align-items: center; }
+.kd-ksira { display: flex; gap: .6vw; }
+.kd-tus { min-width: min(5.4vw, 64px); height: min(7vh, 64px); border: 0; border-radius: 12px; background: #fff; color: #1c1917; font: inherit; font-size: min(3vh, 26px); font-weight: 800;
+  box-shadow: 0 3px 0 rgba(0,0,0,.12); cursor: pointer; touch-action: manipulation; }
+.kd-tus:active { transform: translateY(2px); box-shadow: none; }
+.kd-tus.ozel { min-width: min(9vw, 110px); font-size: min(2.4vh, 20px); background: #0f766e; color: #fff; }
+.kd-sayac { display: flex; gap: 10px; margin-bottom: 10px; }
+.kd-sayac div { flex: 1; background: #f0fdfa; border-radius: 14px; padding: 8px; text-align: center; }
+.kd-sayac b { display: block; font-size: 24px; color: #0f766e; }
+.kd-sayac small { font-weight: 700; color: #57534e; }
+.kd-renkler { font-size: 14px; font-weight: 700; color: #57534e; line-height: 2.2; }
+.kd-ornek { display: inline-flex; width: 26px; height: 26px; border-radius: 7px; align-items: center; justify-content: center; font-weight: 900; margin: 0 4px 0 8px; }
+.kd-ornek:first-child { margin-left: 0; }
 
 </style>
 </head>
@@ -5987,7 +6021,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
   const ALFABE = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
   const KELIME_RENK = ['#fca5a5', '#fdba74', '#fde047', '#86efac', '#67e8f9', '#a5b4fc', '#f0abfc', '#fda4af', '#bef264', '#7dd3fc'];
   SP.etkinlik('kelimeavi', {
-    ad: 'Kelime Avı', kategori: 'bulmaca', tur: 'serbest', ikon: '🔍', zemin: 'linear-gradient(135deg,#f472b6,#db2777)', beceri: 'Görsel tarama ve kelime bilgisi',
+    ad: 'Kelime Bulmaca', kategori: 'bulmaca', tur: 'serbest', ikon: '🔍', zemin: 'linear-gradient(135deg,#f472b6,#db2777)', beceri: 'Görsel tarama ve kelime bilgisi',
     aciklama: 'Harf ızgarasında gizlenen kelimeleri bul, parmağınla üzerinden geçerek işaretle.',
     kur(alan, panel, api) {
       const ay = { tema: 'hayvanlar', z: 'kolay' };
@@ -7118,13 +7152,169 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
   });
 })();
 
+/* ---- etkinlikler/kelime_avi.js ---- */
+/* ===== Kelime Avı: gizli kelimeyi 6 tahminde bul (harf ipuçlarıyla) ===== */
+(function () {
+  const el = SP.el, ETK = SP.ETK, pg = ETK.panelGrup;
+  const buyuk = s => s.toLocaleUpperCase('tr');
+  const harfler = s => Array.from(s);
+  const HAM = [
+    // 4 harf
+    'ELMA', 'KEDİ', 'KUZU', 'AYVA', 'İNEK', 'KİVİ', 'ÜZÜM', 'ERİK', 'PARA', 'ODUN', 'BOYA', 'AYAK', 'KURT', 'KUYU', 'KEÇİ', 'MASA', 'KAPI', 'OKUL', 'SIRA',
+    'OYUN', 'ANNE', 'BABA', 'ABLA', 'DEDE', 'NİNE', 'AMCA', 'DAYI', 'HALA', 'TREN', 'GEMİ', 'UÇAK', 'KUTU', 'DERE', 'KARE', 'SAYI', 'HARF', 'HALI', 'ÇATI',
+    'SAAT', 'YAZI', 'HAVA', 'ATEŞ', 'ŞİŞE', 'TAVA', 'KOŞU', 'SPOR', 'MAVİ', 'SARI', 'DANS', 'ETEK', 'MONT', 'ATKI', 'BERE', 'KALP', 'GECE', 'ÖĞLE', 'AYNA',
+    'KASE', 'VİDA', 'ÇİVİ', 'İPEK', 'İĞNE', 'ŞİİR', 'UZAY', 'GEZİ', 'PLAJ', 'KAMP', 'MÜZE', 'KULE', 'AĞAÇ', 'MEŞE', 'UYDU', 'ATOM', 'IŞIK', 'ILIK', 'ZEKİ', 'AŞÇI',
+    // 5 harf
+    'KALEM', 'KİTAP', 'SİLGİ', 'ÇANTA', 'TAHTA', 'SINIF', 'MAKAS', 'ŞEKER', 'İNCİR', 'LİMON', 'ORMAN', 'DENİZ', 'NEHİR', 'BEBEK', 'TEYZE', 'EKMEK', 'ÇORBA',
+    'PİLAV', 'TATLI', 'BULUT', 'GÜNEŞ', 'BURUN', 'KULAK', 'KOYUN', 'HOROZ', 'ASLAN', 'GEYİK', 'TİLKİ', 'KARGA', 'SERÇE', 'YUNUS', 'ÖRDEK', 'ARABA', 'VAPUR',
+    'TAKSİ', 'ŞAPKA', 'ÇİÇEK', 'ÇİZGİ', 'ŞARKI', 'RESİM', 'DUVAR', 'PERDE', 'YATAK', 'BAHÇE', 'TARLA', 'BAHAR', 'DUMAN', 'TABAK', 'KAŞIK', 'ÇATAL', 'BIÇAK',
+    'PEMBE', 'YEŞİL', 'BEYAZ', 'SİYAH', 'MÜZİK', 'ROBOT', 'FENER', 'ÇİLEK', 'KİRAZ', 'KAVUN', 'HAVUÇ', 'BİBER', 'SOĞAN', 'MISIR', 'NOHUT', 'ÇORAP', 'KAZAK',
+    'SINAV', 'SABAH', 'AKŞAM', 'HAFTA', 'LAMBA', 'REÇEL', 'ÇEKİÇ', 'PAMUK', 'SAKIZ', 'KÖPEK', 'İPLİK', 'DÜĞME', 'MASAL', 'ROMAN', 'DÜNYA', 'ÇADIR', 'BALIK',
+    'KUZEY', 'GÜNEY', 'HUZUR', 'GURUR', 'SEVGİ', 'KORKU', 'MUTLU', 'ÜZGÜN', 'DOĞRU', 'CEVAP', 'HESAP', 'SAYGI', 'BARIŞ', 'ŞEHİR', 'KÖPRÜ', 'SARAY', 'POLİS',
+    'PİLOT', 'ASKER', 'TERZİ', 'BİLİM', 'DENEY', 'ROKET', 'SICAK', 'SOĞUK', 'ÇAMUR', 'DALGA', 'KÖPÜK', 'FİDAN', 'TOHUM', 'SÖĞÜT', 'ÇINAR', 'SOKAK', 'DERGİ',
+    'DOLAP', 'BANYO', 'SALON', 'KUMRU', 'MERAK',
+    // 6 harf
+    'DEFTER', 'CETVEL', 'PEYNİR', 'YAĞMUR', 'YILDIZ', 'PARMAK', 'CİVCİV', 'KAPLAN', 'BALİNA', 'YAPRAK', 'KOLTUK', 'YASTIK', 'RÜZGAR', 'BARDAK', 'KARPUZ',
+    'LAHANA', 'ZEYTİN', 'BULGUR', 'GÖMLEK', 'TOPRAK', 'NEŞELİ', 'AKILLI', 'YANLIŞ', 'ADALET', 'KARDEŞ', 'HARİTA', 'PUSULA', 'GEZGİN', 'ÇİFTÇİ', 'DOKTOR',
+    'BERBER', 'AVUKAT', 'METEOR', 'ENERJİ', 'KUMSAL', 'SÜNGER', 'TAVŞAN', 'MERCAN', 'MEKTUP', 'GAZETE', 'SÖZLÜK', 'KAMYON', 'OTOBÜS', 'MİNDER', 'MUTFAK',
+    'BALKON',
+  ];
+  const KELIMELER = { 4: [], 5: [], 6: [] };
+  HAM.forEach(k => { const n = harfler(k).length; if (KELIMELER[n] && KELIMELER[n].indexOf(k) < 0) KELIMELER[n].push(k); });
+  const DUZEY = [[4, '4 harf · 1–4. sınıf'], [5, '5 harf · 5–8. sınıf'], [6, '6 harf · Zor']];
+  const KLAVYE = [['E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'], ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'], ['⌫', 'Z', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', '↵']];
+  const HAK = 6;
+
+  /* Tahmini değerlendir: 2 = doğru yerde, 1 = kelimede var, 0 = yok (tekrar eden harfler doğru sayılır) */
+  function degerlendir(tahmin, gizli) {
+    const t = harfler(tahmin), g = harfler(gizli), sonuc = t.map(() => 0), kalan = {};
+    t.forEach((h, i) => { if (h === g[i]) sonuc[i] = 2; else kalan[g[i]] = (kalan[g[i]] || 0) + 1; });
+    t.forEach((h, i) => { if (sonuc[i] !== 2 && kalan[h]) { sonuc[i] = 1; kalan[h]--; } });
+    return sonuc;
+  }
+
+  SP.etkinlik('kelimeav', {
+    ad: 'Kelime Avı', kategori: 'bulmaca', tur: 'serbest', ikon: '🕵️', yeni: true, zemin: 'linear-gradient(135deg,#34d399,#0f766e)', beceri: 'Kelime bilgisi ve akıl yürütme',
+    aciklama: 'Gizli kelimeyi 6 tahminde bul. Her tahminden sonra kutuların rengi sana ipucu verir.',
+    nasil: [
+      'Kelimenin kaç harfli olduğunu soldaki düzeyden seç.',
+      'Ekrandaki klavyeyle (ya da tahta klavyesiyle) bir kelime yaz ve ↵ ile gönder.',
+      'Yeşil kutu: harf doğru yerde. Sarı kutu: harf kelimede var ama başka yerde. Gri kutu: harf kelimede yok.',
+      'İpuçlarını kullanarak 6 tahmin içinde gizli kelimeyi bul. Ne kadar az tahminde bulursan o kadar çok puan!',
+    ],
+    kur(alan, panel, api) {
+      const ay = { n: 4 };
+      let gizli = '', animSatir = -1, satirlar, simdiki, bitti, ipucuSayi, ipucuYer;
+      const durumlar = {}; // harf -> 0/1/2 (klavye rengi)
+      const izgara = el('div', { class: 'kd-izgara' });
+      const mesaj = el('div', { class: 'kd-mesaj' });
+      const klavye = el('div', { class: 'kd-klavye' });
+      const sayac = el('div', { class: 'kd-sayac' });
+      alan.append(el('div', { class: 'kd-kap' }, izgara, mesaj, klavye));
+      const st = ETK.veri(); st.kelimeAvi = st.kelimeAvi || { kazanilan: 0, oynanan: 0, seri: 0 };
+      function yeni() {
+        const l = KELIMELER[ay.n];
+        let k; do { k = l[Math.floor(Math.random() * l.length)]; } while (l.length > 1 && k === gizli);
+        gizli = k; satirlar = []; simdiki = []; bitti = false; ipucuSayi = 0; ipucuYer = {};
+        Object.keys(durumlar).forEach(h => delete durumlar[h]);
+        mesaj.textContent = ''; mesaj.className = 'kd-mesaj';
+        ciz();
+      }
+      function ciz() {
+        izgara.innerHTML = '';
+        izgara.style.setProperty('--n', ay.n);
+        for (let r = 0; r < HAK; r++) {
+          const satir = el('div', { class: 'kd-satir' + (r === satirlar.length && !bitti ? ' aktif' : '') });
+          const gecmis = satirlar[r];
+          for (let i = 0; i < ay.n; i++) {
+            let h = '', cls = 'kd-kutu';
+            if (gecmis) { h = harfler(gecmis.kelime)[i]; cls += ' d' + gecmis.sonuc[i] + (r === animSatir ? ' acildi' : ''); }
+            else if (r === satirlar.length && !bitti) { if (simdiki[i]) { h = simdiki[i]; cls += ' dolu'; } else if (ipucuYer[i]) { h = ipucuYer[i]; cls += ' ipucu'; } }
+            satir.append(el('div', { class: cls, style: gecmis && r === animSatir ? { animationDelay: (i * 0.09) + 's' } : null }, h));
+          }
+          izgara.append(satir);
+        }
+        klavye.innerHTML = '';
+        KLAVYE.forEach(sira => klavye.append(el('div', { class: 'kd-ksira' }, sira.map(h => {
+          const ozel = h === '⌫' || h === '↵';
+          return el('button', { class: 'kd-tus' + (ozel ? ' ozel' : '') + (durumlar[h] != null ? ' d' + durumlar[h] : ''), onclick: () => tus(h) }, h === '↵' ? 'Gönder' : h);
+        }))));
+        animSatir = -1;
+        sayac.innerHTML = '';
+        sayac.append(el('div', null, el('b', null, (satirlar.length) + '/' + HAK), el('small', null, 'Tahmin')),
+          el('div', null, el('b', null, st.kelimeAvi.kazanilan), el('small', null, 'Bulunan')),
+          el('div', null, el('b', null, st.kelimeAvi.seri), el('small', null, 'Seri')));
+      }
+      function uyar(m, sinif) { mesaj.textContent = m; mesaj.className = 'kd-mesaj goster ' + (sinif || ''); }
+      function tus(h) {
+        if (bitti) return;
+        if (h === '⌫') { simdiki.pop(); ciz(); return; }
+        if (h === '↵') return gonder();
+        if (simdiki.length < ay.n) { simdiki.push(h); ETK.ses('tik'); ciz(); }
+      }
+      function gonder() {
+        if (simdiki.length < ay.n) { uyar(ay.n + ' harfli bir kelime yaz'); salla(); return; }
+        const kelime = simdiki.join('');
+        const sonuc = degerlendir(kelime, gizli);
+        satirlar.push({ kelime, sonuc }); animSatir = satirlar.length - 1;
+        harfler(kelime).forEach((h, i) => { durumlar[h] = Math.max(durumlar[h] == null ? -1 : durumlar[h], sonuc[i]); });
+        simdiki = [];
+        if (kelime === gizli) {
+          bitti = true;
+          const puan = Math.max(1, (HAK + 1 - satirlar.length) * ay.n - ipucuSayi * 3);
+          st.kelimeAvi.kazanilan++; st.kelimeAvi.oynanan++; st.kelimeAvi.seri++; SP.kaydet();
+          ciz(); uyar('🎉 Buldun! ' + satirlar.length + '. tahminde', 'iyi');
+          setTimeout(() => api.tebrik('Kelime Avı: ' + gizli + ' bulundu!', puan), 700);
+          return;
+        }
+        if (satirlar.length >= HAK) {
+          bitti = true; st.kelimeAvi.oynanan++; st.kelimeAvi.seri = 0; SP.kaydet();
+          ciz(); uyar('Gizli kelime: ' + gizli + ' · Yeni kelimeyle tekrar dene!', 'kotu');
+          return;
+        }
+        ETK.ses('ding'); ciz(); mesaj.className = 'kd-mesaj';
+      }
+      function salla() { const s = izgara.querySelector('.kd-satir.aktif'); if (s) { s.classList.remove('salla'); void s.offsetWidth; s.classList.add('salla'); } }
+      function ipucu() {
+        if (bitti) return;
+        const bilinen = new Set(); satirlar.forEach(s => s.sonuc.forEach((d, i) => { if (d === 2) bilinen.add(i); }));
+        Object.keys(ipucuYer).forEach(i => bilinen.add(+i));
+        const aday = harfler(gizli).map((_, i) => i).filter(i => !bilinen.has(i));
+        if (!aday.length || ipucuSayi >= 2) { uyar(ipucuSayi >= 2 ? 'En fazla 2 ipucu alabilirsin' : 'İpucu kalmadı'); return; }
+        const i = aday[Math.floor(Math.random() * aday.length)];
+        ipucuYer[i] = harfler(gizli)[i]; ipucuSayi++;
+        uyar('💡 ' + (i + 1) + '. harf: ' + ipucuYer[i] + ' (ipucu puanı azaltır)');
+        ciz();
+      }
+      const klavyeDinle = e => {
+        if (!alan.isConnected) return;
+        if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+        if (e.key === 'Enter') { e.preventDefault(); tus('↵'); return; }
+        if (e.key === 'Backspace') { e.preventDefault(); tus('⌫'); return; }
+        if (e.key && harfler(e.key).length === 1) { const h = buyuk(e.key); if (/^[A-ZÇĞIİÖŞÜ]$/.test(h)) tus(h); }
+      };
+      document.addEventListener('keydown', klavyeDinle);
+      panel.append(
+        el('div', { class: 'etk-panel-kart kucuk' }, el('label', { class: 'etk-etiket' }, 'KELİME AVI'), sayac,
+          el('div', { class: 'kd-renkler' }, el('span', { class: 'kd-ornek d2' }, 'A'), ' doğru yer', el('span', { class: 'kd-ornek d1' }, 'A'), ' başka yerde', el('span', { class: 'kd-ornek d0' }, 'A'), ' yok')),
+        pg('Düzey', ETK.secim(DUZEY, ay.n, v => { ay.n = v; yeni(); })),
+        el('div', { class: 'etk-panel-dugmeler' },
+          el('button', { class: 'etk-btn ana', onclick: yeni }, '✨ Yeni kelime'),
+          el('button', { class: 'etk-btn', onclick: ipucu }, '💡 İpucu'),
+          el('button', { class: 'etk-btn', onclick: () => { if (bitti) return; bitti = true; st.kelimeAvi.oynanan++; st.kelimeAvi.seri = 0; SP.kaydet(); ciz(); uyar('Gizli kelime: ' + gizli, 'kotu'); } }, '🏳 Kelimeyi göster')));
+      yeni();
+      return { durdur: () => document.removeEventListener('keydown', klavyeDinle) };
+    },
+  });
+})();
+
 /* ---- okul.js ---- */
 /* =====================================================================
  * Okul bilgileri, yardım menüsü, geliştiriciye öneri, güncelleme, Etkinlik aracı
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.2.5';
+  SP.SURUM = '3.2.6';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
