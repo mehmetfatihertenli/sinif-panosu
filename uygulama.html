@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.2.3', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.2.5', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -7124,7 +7124,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.2.3';
+  SP.SURUM = '3.2.5';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
@@ -7240,20 +7240,29 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
     if (a && !/\/$/.test(a)) a += '/';
     return a;
   }
+  // Okul ağı bazı adresleri engelleyebilir: sırayla denenecek yedek adresler
+  const YEDEK_ADRESLER = 'https://raw.githubusercontent.com/mehmetfatihertenli/sinif-panosu/main/|https://cdn.jsdelivr.net/gh/mehmetfatihertenli/sinif-panosu@main/'.split('|').filter(x => /^https:\/\//.test(x));
+  function adresListesi() {
+    const l = [guncellemeAdresi()].concat(YEDEK_ADRESLER).filter(Boolean).map(a => /\/$/.test(a) ? a : a + '/');
+    return l.filter((a, i) => l.indexOf(a) === i);
+  }
   SP.guncelle = async function (sessiz) {
-    const adres = guncellemeAdresi();
-    if (!adres) { if (!sessiz) SP.bildir('Güncelleme adresi ayarlanmamış (⚙ Ayarlar → Güncelleme).'); return; }
-    let bilgi;
-    try {
-      const c = await fetch(adres + 'surum.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!c.ok) throw new Error('HTTP ' + c.status);
-      bilgi = await c.json();
-    } catch (h) { if (!sessiz) SP.bildir('Güncelleme sunucusuna ulaşılamadı. İnternet bağlantısını kontrol edin.'); return; }
+    const adresler = adresListesi();
+    if (!adresler.length) { if (!sessiz) SP.bildir('Güncelleme adresi ayarlanmamış (⚙ Ayarlar → Güncelleme).'); return; }
+    let bilgi = null, adres = null;
+    for (const a of adresler) {
+      try {
+        const c = await fetch(a + 'surum.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!c.ok) throw new Error('HTTP ' + c.status);
+        bilgi = await c.json(); adres = a; break;
+      } catch (h) { /* sıradaki adresi dene */ }
+    }
+    if (!bilgi) { if (!sessiz) SP.bildir('Güncelleme sunucusuna ulaşılamadı. İnternet bağlantısını ya da okulun internet filtresini kontrol edin.'); return; }
     SP.durum.ui.sonKontrol = Date.now(); SP.kaydet();
     if (SP.surumKarsilastir(bilgi.surum, SP.SURUM) <= 0) { if (!sessiz) SP.bildir('✓ En son sürümü kullanıyorsunuz (v' + SP.SURUM + ')'); return; }
     const kur = () => {
       SP.hemenKaydet();
-      if (KOPRU) { KOPRU.postMessage(JSON.stringify({ tur: 'guncelle', adres, surum: bilgi.surum })); SP.bildir('⬇ Yeni sürüm indiriliyor…'); return; }
+      if (KOPRU) { KOPRU.postMessage(JSON.stringify({ tur: 'guncelle', adres, adresler: [adres].concat(adresler.filter(x => x !== adres)), surum: bilgi.surum })); SP.bildir('⬇ Yeni sürüm indiriliyor…'); return; }
       let yukleyici = null; try { yukleyici = (window.parent !== window && window.parent.SP_YUKLEYICI) || window.SP_YUKLEYICI; } catch (h) { yukleyici = window.SP_YUKLEYICI; }
       if (yukleyici) { SP.bildir('⬇ Yeni sürüm indiriliyor…'); yukleyici.guncelle(adres, bilgi.surum).catch(() => SP.bildir('İndirme başarısız oldu. Biraz sonra yeniden deneyin.')); return; }
       window.open(adres, '_blank', 'noopener');

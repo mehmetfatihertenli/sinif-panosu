@@ -1,13 +1,12 @@
 {
- "surum": "3.2.3",
+ "surum": "3.2.5",
  "tarih": "2026-12-14",
  "notlar": [
+  "Güncelleme denemesi: bu sürüm tahtaya internetten kendiliğinden geldi 🎉",
+  "Okul ağı github.io adresini engellerse güncelleme yedek adreslerden (GitHub ham dosya, jsDelivr) gelir",
   "Zamanlayıcıda yinelenen +30 sn / +1 dk düğmeleri kaldırıldı",
   "Faz 1, Faz 2, Faz 3 tahtalar için uyumluluk ve hafif mod",
-  "Pano yalnızca sağdaki araç sütunu kadar yer kaplar: masaüstü simgeleri görünür",
-  "Alttaki simgeden aç/kapa sonrası pano donmuyor",
-  "Araca dokununca büyür; her aracın sağ üstünde ⚙ ayar düğmesi",
-  "Zamanlayıcıda 30 sn, 1, 5, 10, 20, 40 dk düğmeleri"
+  "Pano yalnızca sağdaki araç sütunu kadar yer kaplar: masaüstü simgeleri görünür"
  ],
  "dosya": "uygulama.html"
 }
