@@ -1,6 +1,6 @@
 {
- "surum": "3.2.9",
+ "surum": "3.3.0",
  "tarih": "2026-12-15",
- "notlar": "Başka bir program (ör. gece ışığı) açılıp kapandıktan sonra pano düğmelerinin çalışmaması düzeltildi.",
+ "notlar": "Başka bir program ya da dosya açıldıktan sonra pano düğmelerinin kilitlenmesi düzeltildi (yeni pencere türü). Güncellemeden sonra masaüstü programı kendini yeniden başlatır.",
  "dosya": "uygulama.html"
 }

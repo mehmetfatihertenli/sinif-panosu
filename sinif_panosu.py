@@ -53,6 +53,30 @@ VERI_DIZINI = os.path.join(GLib.get_user_data_dir(), "sinif-panosu")
 GUNCEL_DIZIN = os.path.join(VERI_DIZINI, "guncel")
 DURUM_DOSYASI = os.path.join(VERI_DIZINI, "durum.json")
 UYGULAMA_KIMLIGI = "tr.okul.SinifPanosu"
+TUR_DOSYASI = os.path.join(VERI_DIZINI, "pencere_turu.txt")
+PENCERE_TURLERI = (("normal", "Normal (önerilen)"), ("masaustu", "Masaüstü katmanı"), ("panel", "Panel"))
+
+
+def pencere_turu_oku():
+    """Pencere türü: normal = her zaman altta duran sıradan pencere (Cinnamon'da dokunmalar hep çalışır),
+    masaustu = masaüstü katmanı (eski davranış), panel = alt katmandaki panel penceresi."""
+    try:
+        with open(TUR_DOSYASI, encoding="utf-8") as f:
+            t = f.read().strip()
+        if t in dict(PENCERE_TURLERI):
+            return t
+    except OSError:
+        pass
+    return "normal"
+
+
+def yeniden_baslat():
+    """Programı (güncel masaüstü programı varsa onunla) yeniden başlat."""
+    args = sys.argv[1:]
+    alt = os.path.join(GUNCEL_DIZIN, "sinif_panosu.py")
+    if os.environ.get("SINIF_PANOSU_ALT") and os.path.exists(alt):
+        os.execv(sys.executable, [sys.executable, alt] + args)
+    os.execv(sys.executable, [sys.executable, os.path.join(PROGRAM_DIZINI, "sinif_panosu.py")] + args)
 
 
 def surum_sayisi(s):
@@ -236,9 +260,15 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         if self.pencere_modu:
             self.set_default_size(1366, 768)
             return
-        self.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
+        self.tur = pencere_turu_oku()
+        # Masaüstü katmanındaki pencereler Cinnamon'da başka bir program açılınca dokunmayı alamayabiliyor;
+        # bu yüzden varsayılan olarak "her zaman altta" duran sıradan bir pencere kullanılır.
+        self.set_type_hint({"masaustu": Gdk.WindowTypeHint.DESKTOP, "panel": Gdk.WindowTypeHint.DOCK}.get(self.tur, Gdk.WindowTypeHint.NORMAL))
         self.set_decorated(False)
         self.set_keep_below(True)
+        self.set_accept_focus(True)
+        self.set_focus_on_map(False)
+        self.connect("button-press-event", self._odaklan)
         self.set_skip_taskbar_hint(True)
         self.set_skip_pager_hint(True)
         self.stick()
@@ -271,6 +301,27 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         self.move(x, y)
         if hasattr(self, "web"):
             self._calistir("SP.zeminKonum && SP.zeminKonum(%d, %d);" % (x - geo.x, y - geo.y))
+
+    def _odaklan(self, *_):
+        # Klavyenin (ekran klavyesi dahil) panoya yazabilmesi için tıklanınca odağı al
+        pencere = self.get_window()
+        if pencere is not None and not self.has_toplevel_focus():
+            try:
+                pencere.focus(Gtk.get_current_event_time())
+            except Exception:  # noqa: BLE001
+                pass
+        return False
+
+    def _one_al(self, tam):
+        """Etkinlikler, büyütülmüş araç ya da bir pencere açılınca pano açık programların önüne gelsin;
+        kapanınca yine en alta insin."""
+        if self.pencere_modu or getattr(self, "tur", "") == "masaustu":
+            return
+        if tam:
+            self.set_keep_below(False)
+            self.present_with_time(Gtk.get_current_event_time() or Gdk.CURRENT_TIME)
+        else:
+            self.set_keep_below(True)
 
     def _ekran_degisti(self):
         self._yerles()
@@ -454,8 +505,11 @@ class PanoPenceresi(Gtk.ApplicationWindow):
                 if gen and m.get("g"):
                     gen = gen * self.get_allocated_width() / max(1.0, float(m["g"]))
                 if tam != self.tam_alan or (gen and abs((self.pano_genislik or 0) - gen) > 4):
+                    tam_degisti = tam != self.tam_alan
                     self.tam_alan, self.pano_genislik = tam, gen
                     self._yerles()
+                    if tam_degisti:
+                        self._one_al(tam)
                 self._bolge(m)
         elif tur == "guncelle":
             adresler = [x for x in (m.get("adresler") or [m.get("adres") or ""]) if isinstance(x, str)]
@@ -504,8 +558,8 @@ class PanoPenceresi(Gtk.ApplicationWindow):
                     raise ValueError("İndirilen dosya geçersiz")
                 atomik_yaz(os.path.join(GUNCEL_DIZIN, "index.html"), html)
                 atomik_yaz(os.path.join(GUNCEL_DIZIN, "surum.txt"), surum)
-                self._python_indir(adres, surum)
-                GLib.idle_add(self._guncellendi, surum)
+                yeni_py = self._python_indir(adres, surum)
+                GLib.idle_add(self._guncellendi, surum, yeni_py)
                 return
             except Exception as h:  # noqa: BLE001
                 son_hata = h
@@ -539,13 +593,26 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             if "class PanoUygulamasi" not in kod or "def main" not in kod:
                 raise ValueError("geçersiz dosya")
             compile(kod, "sinif_panosu.py", "exec")
-            atomik_yaz(os.path.join(GUNCEL_DIZIN, "sinif_panosu.py"), kod)
+            eski = None
+            yol = os.path.join(GUNCEL_DIZIN, "sinif_panosu.py")
+            try:
+                with open(os.path.abspath(__file__), encoding="utf-8") as f:
+                    eski = f.read()
+            except OSError:
+                pass
+            atomik_yaz(yol, kod)
             atomik_yaz(os.path.join(GUNCEL_DIZIN, "py_surum.txt"), surum)
+            return kod != eski
         except Exception as h:  # noqa: BLE001
             print("Masaüstü programı güncellenmedi:", h, file=sys.stderr)
+        return False
 
-    def _guncellendi(self, surum):
+    def _guncellendi(self, surum, yeni_py=False):
         self._bildir("✓ Sürüm " + surum + " kuruldu, pano yeniden açılıyor…")
+        if yeni_py and not self.pencere_modu:
+            # Masaüstü programı da değişti: değişikliklerin hemen geçerli olması için yeniden başlat
+            GLib.timeout_add(1500, lambda: (yeniden_baslat(), False)[1])
+            return False
         GLib.timeout_add(1500, lambda: (self.web.load_uri(GLib.filename_to_uri(sayfa_sec(), None)), False)[1])
         return False
 
@@ -623,6 +690,8 @@ class PanoUygulamasi(Gtk.Application):
         p.gizli = not ac
         if not p.get_visible():
             p.show_all()
+        if ac:
+            p.deiconify()  # "Masaüstünü göster" ile küçülmüşse geri getir
         p._calistir("document.body.classList.toggle('pano-gizli', %s); SP.alanBildirZorla && SP.alanBildirZorla();" % ("false" if ac else "true"))
         p._yerles()
         if p.gizli and cairo is not None and p.get_window() is not None:
@@ -668,6 +737,18 @@ class TepsiSimgesi:
         yenile = Gtk.MenuItem(label="↻  Panoyu yeniden yükle")
         yenile.connect("activate", uygulama.yeniden_yukle)
         self.menu.append(yenile)
+        tur_ogesi = Gtk.MenuItem(label="🖥  Pencere türü (düğmeler çalışmazsa)")
+        alt = Gtk.Menu()
+        grup = None
+        simdiki = pencere_turu_oku()
+        for kod, ad in PENCERE_TURLERI:
+            oge = Gtk.RadioMenuItem.new_with_label_from_widget(grup, ad)
+            grup = oge
+            oge.set_active(kod == simdiki)
+            oge.connect("toggled", lambda o, k=kod: o.get_active() and self._tur_sec(k))
+            alt.append(oge)
+        tur_ogesi.set_submenu(alt)
+        self.menu.append(tur_ogesi)
         self.menu.show_all()
         self.simge = None
         simge_adi = SIMGE if os.path.exists(SIMGE) else "applications-education"
@@ -691,6 +772,17 @@ class TepsiSimgesi:
             self.simge.connect("popup-menu", lambda _s, dugme, zaman: self.menu.popup(None, None, None, None, dugme, zaman))
             self.simge.set_visible(True)
             self.tur = "gtk"
+
+    def _tur_sec(self, kod):
+        if kod == pencere_turu_oku():
+            return
+        try:
+            os.makedirs(VERI_DIZINI, exist_ok=True)
+            atomik_yaz(TUR_DOSYASI, kod)
+        except OSError as h:
+            print("Pencere türü kaydedilemedi:", h, file=sys.stderr)
+            return
+        GLib.timeout_add(300, lambda: (yeniden_baslat(), False)[1])
 
     def guncelle(self):
         gorunur = self.u.pencere is not None and not self.u.pencere.gizli
