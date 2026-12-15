@@ -15,6 +15,7 @@ Kullanım:
   sinif-panosu            -> masaüstü arka planı olarak açılır
   sinif-panosu --pencere  -> deneme için normal pencerede açılır
 """
+import collections
 import json
 import os
 import re
@@ -199,10 +200,14 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         self.gizli = False
         self._hedef = None
         self._duzeltme = 0
+        self._tani = collections.deque(maxlen=400)
         self.saydam = self._saydamlik()
         self._pencere_turu()
         self.web = self._web_gorunumu()
         self.add(self.web)
+        # Sorun raporu için: pencereye ve sayfaya gelen dokunma/odak olaylarını kısa bir kayıtta tut
+        self.connect("event", self._olay_kaydet, "pencere")
+        self.web.connect("event", self._olay_kaydet, "sayfa")
         self.web.load_uri(GLib.filename_to_uri(sayfa_sec(), None))
 
         ekran = Gdk.Screen.get_default()
@@ -322,6 +327,66 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             self.present_with_time(Gtk.get_current_event_time() or Gdk.CURRENT_TIME)
         else:
             self.set_keep_below(True)
+
+    _KAYIT_TURLERI = None
+
+    def _olay_kaydet(self, _w, olay, nereden):
+        try:
+            if PanoPenceresi._KAYIT_TURLERI is None:
+                E = Gdk.EventType
+                PanoPenceresi._KAYIT_TURLERI = {E.BUTTON_PRESS: "basma", E.BUTTON_RELEASE: "bırakma", E.TOUCH_BEGIN: "dokunma",
+                                                E.TOUCH_END: "dokunma-bitti", E.FOCUS_CHANGE: "odak", E.MAP: "göster", E.UNMAP: "gizle",
+                                                E.WINDOW_STATE: "durum", E.GRAB_BROKEN: "yakalama-koptu", E.VISIBILITY_NOTIFY: "görünürlük",
+                                                E.TOUCH_CANCEL: "dokunma-iptal"}
+            ad = PanoPenceresi._KAYIT_TURLERI.get(olay.type)
+            if ad is None:
+                return False
+            ek = ""
+            ok, x, y = olay.get_coords()
+            if ok:
+                ek += " x=%d y=%d" % (x, y)
+            if olay.type == Gdk.EventType.FOCUS_CHANGE:
+                ek += " içeri" if olay.focus_change.in_ else " dışarı"
+            if olay.type == Gdk.EventType.WINDOW_STATE:
+                ek += " " + str(olay.window_state.new_window_state)
+            self._tani.append("%s %s %s%s" % (time.strftime("%H:%M:%S"), nereden, ad, ek))
+        except Exception:  # noqa: BLE001
+            pass
+        return False
+
+    def tani_raporu(self):
+        """Pencerenin durumu ve üstündeki pencereler (sorun raporu için)."""
+        satir = []
+        try:
+            p = self.get_window()
+            satir.append("Sürüm: paket %s, çalışan dosya %s" % (paket_surumu(), os.path.abspath(__file__)))
+            satir.append("Pencere türü: %s | gizli=%s tam=%s genişlik=%s" % (getattr(self, "tur", "?"), self.gizli, self.tam_alan, self.pano_genislik))
+            satir.append("Konum: %s boyut: %s hedef: %s" % (self.get_position(), self.get_size(), self._hedef))
+            satir.append("Odakta: %s | görünür: %s | durum: %s" % (self.has_toplevel_focus(), self.get_visible(), p.get_state() if p else None))
+            satir.append("Masaüstü: %s %s" % (os.environ.get("XDG_CURRENT_DESKTOP"), os.environ.get("XDG_SESSION_TYPE")))
+            b = self._son_bolge or {}
+            satir.append("Dokunma bölgesi: tam=%s kutu sayısı=%s g=%s" % (b.get("tam"), len(b.get("kutular") or []), b.get("g")))
+            yigin = self.get_screen().get_window_stack() or []
+            sira = next((i for i, w in enumerate(yigin) if w == p), -1)
+            satir.append("Pencere sırası: %d / %d (büyük sayı = üstte)" % (sira, len(yigin)))
+            for w in yigin[sira + 1:] if sira >= 0 else []:
+                c = w.get_frame_extents()
+                bilgi = ""
+                try:
+                    gi.require_version("GdkX11", "3.0")
+                    from gi.repository import GdkX11  # noqa: F401
+                    xid = w.get_xid()
+                    bilgi = subprocess.run(["xprop", "-id", str(xid), "WM_CLASS", "_NET_WM_WINDOW_TYPE", "_NET_WM_STATE"],
+                                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=3, universal_newlines=True).stdout
+                    bilgi = " | ".join(x.split("=", 1)[-1].strip() for x in bilgi.splitlines())
+                except Exception as h:  # noqa: BLE001
+                    bilgi = str(h)
+                satir.append("  üstteki pencere: %dx%d+%d+%d görünür=%s %s" % (c.width, c.height, c.x, c.y, w.is_visible(), bilgi))
+        except Exception as h:  # noqa: BLE001
+            satir.append("Pencere bilgisi alınamadı: %s" % h)
+        satir.append("Son olaylar:")
+        satir.extend(list(self._tani)[-120:])
+        return "\n".join(satir)
 
     def _ekran_degisti(self):
         self._yerles()
@@ -516,6 +581,8 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             threading.Thread(target=self._guncelle, args=(adresler, m.get("surum") or ""), daemon=True).start()
         elif tur == "eposta":
             threading.Thread(target=self._eposta, args=(m,), daemon=True).start()
+        elif tur == "tani":
+            self._tani_gonder(str(m.get("metin") or ""))
         elif tur == "yetenek":
             self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "py": paket_surumu()}) + ");")
         elif tur == "hava":
@@ -583,6 +650,24 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             yanit = (False, str(h))
         GLib.idle_add(self._calistir, "window.SP && SP.havaYanit && SP.havaYanit(" + json.dumps(no) + "," +
                       ("true" if yanit[0] else "false") + "," + json.dumps(yanit[1]) + ");")
+
+    def tani_baslat(self):
+        self._calistir("window.SP && SP.taniTopla ? SP.taniTopla() : window.webkit.messageHandlers.pano.postMessage(JSON.stringify({tur:'tani',metin:'(sayfa yanıt vermedi)'}));")
+        self._tani_zaman = GLib.timeout_add_seconds(4, lambda: (self._tani_gonder("(sayfa 4 sn içinde yanıt vermedi)"), False)[1])
+
+    def _tani_gonder(self, sayfa):
+        if getattr(self, "_tani_zaman", None):
+            GLib.source_remove(self._tani_zaman)
+            self._tani_zaman = None
+        elif sayfa.startswith("(sayfa 4 sn"):
+            return
+        metin = "=== MASAÜSTÜ PROGRAMI ===\n" + self.tani_raporu() + "\n\n=== SAYFA ===\n" + sayfa
+        yol = os.path.join(belgeler_dizini(), "sinif-panosu-sorun-raporu.txt")
+        try:
+            atomik_yaz(yol, metin)
+        except OSError:
+            yol = ""
+        self._calistir("window.SP && SP.taniGonder && SP.taniGonder(" + json.dumps(metin) + "," + json.dumps(yol) + ");")
 
     def _python_indir(self, adres, surum):
         """Masaüstü programının yeni sürümü (varsa) — bir dahaki açılışta kullanılır."""
@@ -737,6 +822,12 @@ class TepsiSimgesi:
         yenile = Gtk.MenuItem(label="↻  Panoyu yeniden yükle")
         yenile.connect("activate", uygulama.yeniden_yukle)
         self.menu.append(yenile)
+        rapor = Gtk.MenuItem(label="🩺  Sorun raporu gönder")
+        rapor.connect("activate", lambda *_: uygulama.pencere and uygulama.pencere.tani_baslat())
+        self.menu.append(rapor)
+        bastan = Gtk.MenuItem(label="⟲  Programı yeniden başlat")
+        bastan.connect("activate", lambda *_: yeniden_baslat())
+        self.menu.append(bastan)
         tur_ogesi = Gtk.MenuItem(label="🖥  Pencere türü (düğmeler çalışmazsa)")
         alt = Gtk.Menu()
         grup = None

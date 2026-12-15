@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.3.0', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.3.1', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -7695,7 +7695,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.3.0';
+  SP.SURUM = '3.3.1';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
@@ -7803,6 +7803,45 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
         });
       } }]);
     setTimeout(() => mesaj.focus(), 60);
+  };
+
+  /* ---------- Sorun raporu: sayfaya gelen dokunmalar ve o anki durum ---------- */
+  const taniOlay = [];
+  const tanim = e => { if (!e || !e.tagName) return '?'; return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 3).join('.') : ''); };
+  ['pointerdown', 'click', 'touchstart'].forEach(t => document.addEventListener(t, e => {
+    const x = e.clientX != null ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : -1);
+    const y = e.clientY != null ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : -1);
+    taniOlay.push(new Date().toLocaleTimeString('tr-TR') + ' ' + t + ' ' + Math.round(x) + ',' + Math.round(y) + ' ' + tanim(e.target) + (e.pointerType ? ' (' + e.pointerType + ')' : ''));
+    if (taniOlay.length > 120) taniOlay.shift();
+  }, true));
+  SP.taniTopla = function () {
+    const s = [];
+    try {
+      s.push('Sürüm: ' + SP.SURUM + ' | ' + navigator.userAgent);
+      s.push('Pencere: ' + innerWidth + 'x' + innerHeight + ' | odak: ' + document.hasFocus() + ' | gizli: ' + document.hidden);
+      s.push('Gövde sınıfları: ' + document.body.className);
+      s.push('aktif=' + SP.aktif + ' düzenleme=' + SP.duzenleme + ' açık pencere=' + document.querySelectorAll('.modal-arka').length);
+      // Düğmelerin üstünde görünmez bir katman var mı?
+      document.querySelectorAll('#ustbar button, #ustbar .ust-btn, .w').forEach((d, i) => {
+        if (i > 14) return;
+        const r = d.getBoundingClientRect(); if (!r.width) return;
+        const ust = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        s.push('  ' + tanim(d) + ' [' + Math.round(r.left) + ',' + Math.round(r.top) + '] üstündeki: ' + (ust === d || d.contains(ust) ? 'kendisi' : tanim(ust)) +
+          ' | pointer-events=' + getComputedStyle(d).pointerEvents);
+      });
+    } catch (h) { s.push('Hata: ' + h); }
+    s.push('Son dokunmalar:'); s.push.apply(s, taniOlay.slice(-60));
+    const metin = s.join('\n');
+    try { window.webkit.messageHandlers.pano.postMessage(JSON.stringify({ tur: 'tani', metin })); } catch (h) { }
+    return metin;
+  };
+  SP.taniGonder = function (metin, yol) {
+    const o = okul();
+    const kayit = { tur: 'Sorun raporu', mesaj: metin.slice(0, 30000), ad: '', okul: o.ad, yer: [o.koy, o.ilce, o.il].filter(Boolean).join(' / '), tarih: new Date().toLocaleString('tr-TR') };
+    SP.bildir('🩺 Sorun raporu hazırlandı, gönderiliyor…');
+    oneriGonder(kayit).then(r => { if (r !== 'kopru') SP.bildir('🩺 Sorun raporu geliştiriciye gönderildi.'); }).catch(() => {
+      SP.bildir('Rapor gönderilemedi (internet yok)' + (yol ? '. Belgeler klasörüne kaydedildi: sinif-panosu-sorun-raporu.txt' : ''));
+    });
   };
 
   /* ---------- Güncelleme ---------- */

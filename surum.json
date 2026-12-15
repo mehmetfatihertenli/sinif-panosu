@@ -1,6 +1,6 @@
 {
- "surum": "3.3.0",
+ "surum": "3.3.1",
  "tarih": "2026-12-15",
- "notlar": "Başka bir program ya da dosya açıldıktan sonra pano düğmelerinin kilitlenmesi düzeltildi (yeni pencere türü). Güncellemeden sonra masaüstü programı kendini yeniden başlatır.",
+ "notlar": "Tepsi menüsüne \"Sorun raporu gönder\" ve \"Programı yeniden başlat\" eklendi.",
  "dosya": "uygulama.html"
 }
