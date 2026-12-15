@@ -584,7 +584,9 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         elif tur == "tani":
             self._tani_gonder(str(m.get("metin") or ""))
         elif tur == "yetenek":
-            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "py": paket_surumu()}) + ");")
+            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "py": paket_surumu()}) + ");")
+        elif tur == "ek":
+            threading.Thread(target=self._ek_indir, args=(m,), daemon=True).start()
         elif tur == "hava":
             threading.Thread(target=self._hava, args=(m.get("no"), str(m.get("yol") or "")), daemon=True).start()
 
@@ -668,6 +670,55 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         except OSError:
             yol = ""
         self._calistir("window.SP && SP.taniGonder && SP.taniGonder(" + json.dumps(metin) + "," + json.dumps(yol) + ");")
+
+    def _ek_indir(self, m):
+        """Büyük ek dosyaları (ör. 3B kodlama oyunu) bir kez indirip kullanıcı klasöründe saklar."""
+        import hashlib
+        no, ad, ozet = m.get("no"), os.path.basename(str(m.get("ad") or "")), str(m.get("ozet") or "")
+        dizin = os.path.join(VERI_DIZINI, "ekler")
+        yol = os.path.join(dizin, ad)
+
+        def yanit(tamam, deger):
+            GLib.idle_add(self._calistir, "window.SP && SP.ekYanit && SP.ekYanit(" + json.dumps(no) + "," + ("true" if tamam else "false") + "," + json.dumps(deger) + ");")
+        try:
+            if not ad.endswith(".html") or not re.match(r"^[0-9a-f]{6,40}$", ozet):
+                raise ValueError("geçersiz istek")
+            if os.path.isfile(yol):
+                with open(yol, "rb") as f:
+                    if hashlib.md5(f.read()).hexdigest().startswith(ozet):
+                        return yanit(True, GLib.filename_to_uri(yol, None))
+            son = None
+            for adres in [a for a in (m.get("adresler") or []) if isinstance(a, str) and a.startswith("https://")]:
+                try:
+                    if not adres.endswith("/"):
+                        adres += "/"
+                    istek = urllib.request.Request(adres + ad, headers={"User-Agent": "SinifPanosu", "Cache-Control": "no-cache"})
+                    with urllib.request.urlopen(istek, timeout=120) as c:
+                        toplam = int(c.headers.get("Content-Length") or 0)
+                        parca, veri, sonBildirim = [], 0, 0
+                        while True:
+                            b = c.read(262144)
+                            if not b:
+                                break
+                            parca.append(b)
+                            veri += len(b)
+                            if toplam and veri - sonBildirim > 524288:
+                                sonBildirim = veri
+                                GLib.idle_add(self._calistir, "window.SP && SP.ekIlerleme && SP.ekIlerleme(%s, %.3f);" % (json.dumps(no), veri / float(toplam)))
+                    icerik = b"".join(parca)
+                    if not hashlib.md5(icerik).hexdigest().startswith(ozet):
+                        raise ValueError("dosya eksik ya da farklı sürüm")
+                    os.makedirs(dizin, exist_ok=True)
+                    gecici = yol + ".tmp"
+                    with open(gecici, "wb") as f:
+                        f.write(icerik)
+                    os.replace(gecici, yol)
+                    return yanit(True, GLib.filename_to_uri(yol, None))
+                except Exception as h:  # noqa: BLE001
+                    son = h
+            raise son or ValueError("adres yok")
+        except Exception as h:  # noqa: BLE001
+            yanit(False, str(h))
 
     def _python_indir(self, adres, surum):
         """Masaüstü programının yeni sürümü (varsa) — bir dahaki açılışta kullanılır."""
