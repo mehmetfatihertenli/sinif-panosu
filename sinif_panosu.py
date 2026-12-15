@@ -182,8 +182,14 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         self.web.load_uri(GLib.filename_to_uri(sayfa_sec(), None))
 
         ekran = Gdk.Screen.get_default()
-        ekran.connect("size-changed", lambda *_: self._yerles())
-        ekran.connect("monitors-changed", lambda *_: self._yerles())
+        ekran.connect("size-changed", lambda *_: self._ekran_degisti())
+        ekran.connect("monitors-changed", lambda *_: self._ekran_degisti())
+        ekran.connect("composited-changed", lambda *_: self._ekran_degisti())
+        self._son_bolge = None
+        if not self.pencere_modu:
+            # Başka bir program (ör. gece ışığı) ekranı yenileyince dokunma bölgesi kaybolabiliyor
+            # ya da masaüstü katmanındaki başka bir pencere panonun üstüne çıkabiliyor: düzenli denetle
+            GLib.timeout_add_seconds(3, self._bekci)
         # Sayfa çökerse (ör. bellek yetmezliği) kendini yeniden yükle
         self.web.connect("web-process-terminated", lambda *_: GLib.timeout_add_seconds(2, self._yeniden_yukle))
 
@@ -265,6 +271,50 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         self.move(x, y)
         if hasattr(self, "web"):
             self._calistir("SP.zeminKonum && SP.zeminKonum(%d, %d);" % (x - geo.x, y - geo.y))
+
+    def _ekran_degisti(self):
+        self._yerles()
+        GLib.timeout_add(800, self._ekran_sonrasi)
+
+    def _ekran_sonrasi(self):
+        self._yerles()
+        self._bolge_yenile()
+        self._ustte_tut()
+        self._calistir("SP.alanBildirZorla && SP.alanBildirZorla();")
+        return False
+
+    def _bolge_yenile(self):
+        if self._son_bolge is not None:
+            self._bolge(self._son_bolge)
+
+    def _ustte_tut(self):
+        """Masaüstü katmanında (simge penceresi vb.) panonun üstüne çıkan tam ekran pencere varsa panoyu öne al.
+        Pano masaüstü türünde olduğu için normal programların önüne geçmez."""
+        pencere = self.get_window()
+        if pencere is None or self.gizli or not self.get_visible():
+            return
+        try:
+            ekran = self.get_screen()
+            yigin = ekran.get_window_stack() or []
+            sira = next((i for i, w in enumerate(yigin) if w == pencere), -1)
+            if sira < 0:
+                return
+            geo = getattr(self, "_geo", None)
+            for w in yigin[sira + 1:]:
+                if not w.is_visible():
+                    continue
+                c = w.get_frame_extents()
+                if geo is not None and c.x <= geo.x and c.y <= geo.y and c.width >= geo.width and c.height >= geo.height:
+                    pencere.raise_()
+                    return
+        except Exception as h:  # noqa: BLE001
+            print("Pencere sırası denetlenemedi:", h, file=sys.stderr)
+
+    def _bekci(self):
+        if not self.gizli and self.get_visible():
+            self._bolge_yenile()
+            self._ustte_tut()
+        return True
 
     def _konum_denetle(self, *_):
         """Pencere yöneticisi pencereyi istenen yere koymadıysa (ekrandan taşma) düzelt."""
@@ -419,6 +469,7 @@ class PanoPenceresi(Gtk.ApplicationWindow):
 
     # ---- Dokunma bölgesi: panonun dışındaki dokunuşlar masaüstüne geçer ----
     def _bolge(self, m):
+        self._son_bolge = m
         pencere = self.get_window()
         if pencere is None or cairo is None or self.gizli:
             return

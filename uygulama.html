@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.2.8', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.2.9', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -2753,6 +2753,12 @@ SP.baslat = function () {
   SP.alanBildirZorla = () => { son = ''; SP.alanBildir(); };
   new MutationObserver(SP.alanBildir).observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
   window.addEventListener('resize', SP.alanBildir);
+  if (SP.masaustu || window.__MASAUSTU__) {
+    // Başka bir program ekranı yenileyince (ör. gece ışığı) dokunma bölgesi kaybolmasın: düzenli olarak yeniden bildir
+    setInterval(() => { if (!document.hidden) SP.alanBildirZorla(); }, 3000);
+    window.addEventListener('focus', () => SP.alanBildirZorla());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) SP.alanBildirZorla(); });
+  }
   /* Arka plan: duvar kâğıdının aynısı panonun arkasına çizilir */
   let resim = null, konum = { x: 0, y: 0 };
   function zeminCiz() {
@@ -7689,7 +7695,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.2.8';
+  SP.SURUM = '3.2.9';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');

@@ -1,6 +1,6 @@
 {
- "surum": "3.2.8",
- "tarih": "2026-12-14",
- "notlar": "Hava Durumu artık okul bilgilerindeki il ve ilçeyi gösteriyor; benzer adlı ilçe karışıklığı (ör. Pazar / Derepazarı) düzeltildi.",
+ "surum": "3.2.9",
+ "tarih": "2026-12-15",
+ "notlar": "Başka bir program (ör. gece ışığı) açılıp kapandıktan sonra pano düğmelerinin çalışmaması düzeltildi.",
  "dosya": "uygulama.html"
 }
