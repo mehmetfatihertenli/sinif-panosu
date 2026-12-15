@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.3.2', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.3.3', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1678,6 +1678,42 @@ body.dusuk-guc .hv-ikon { filter: none; }
   .etk-say { background: rgba(127,127,127,.18); }
 }
 body.dusuk-guc .etk-sekmeler, body.dusuk-guc .etk-oyuncu { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- Abluka ---------- */
+.ab-tahta { --ab-a: #f4ead9; --ab-b: #eadcc4; --ab-kenar: #c8ad85; position: relative; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr);
+  padding: 0; border-radius: 22px; overflow: hidden; background: var(--ab-kenar); box-shadow: 0 0 0 10px var(--ab-kenar), 0 20px 40px rgba(60,40,10,.3); }
+.t-acik .ab-tahta { --ab-a: #ffffff; --ab-b: #eef2f7; --ab-kenar: #cbd5e1; box-shadow: 0 0 0 10px var(--ab-kenar), 0 16px 34px rgba(15,23,42,.14); }
+.t-koyu .ab-tahta { --ab-a: #2a3140; --ab-b: #232a37; --ab-kenar: #11151c; box-shadow: 0 0 0 10px var(--ab-kenar), 0 20px 44px rgba(0,0,0,.6); }
+.ab-hucre { position: relative; border: 0; margin: 0; padding: 0; background: var(--ab-a); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); cursor: pointer; touch-action: manipulation; }
+.ab-hucre.tek { background: var(--ab-b); }
+.ab-hucre.tas::after { content: ""; position: absolute; top: 9%; right: 9%; bottom: 9%; left: 9%; border-radius: 22%;
+  background: linear-gradient(145deg, #64748b 0%, #334155 55%, #1e293b 100%); box-shadow: inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(0,0,0,.25), 0 4px 8px rgba(0,0,0,.35);
+  animation: abTas .25s ease-out; }
+.ab-hucre.tas.son::after { box-shadow: inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(0,0,0,.25), 0 0 0 4px #fbbf24, 0 4px 10px rgba(0,0,0,.35); }
+@keyframes abTas { from { transform: scale(1.4); opacity: 0; } }
+.ab-hucre.hedef::before { content: ""; position: absolute; top: 32%; right: 32%; bottom: 32%; left: 32%; border-radius: 50%; background: var(--r, #2563eb); opacity: .55; animation: abNabiz 1.2s ease-in-out infinite; }
+.ab-hucre.hedef.s0 { --r: #2563eb; } .ab-hucre.hedef.s1 { --r: #f97316; }
+@keyframes abNabiz { 50% { transform: scale(1.25); opacity: .3; } }
+.ab-hucre.koyulabilir::before { content: ""; position: absolute; top: 30%; right: 30%; bottom: 30%; left: 30%; border-radius: 22%; border: 2px dashed rgba(100,116,139,.35); }
+.ab-hucre.koyulabilir:hover::before, .ab-hucre.koyulabilir:active::before { content: ""; position: absolute; top: 14%; right: 14%; bottom: 14%; left: 14%; border-radius: 22%; border: 3px dashed rgba(100,116,139,.7); }
+.ab-tahta[data-faz="engel"] .ab-hucre.koyulabilir { cursor: copy; }
+.ab-piyon { position: absolute; width: calc(100% / 7); height: calc(100% / 7); display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2;
+  transition: left .28s cubic-bezier(.3,.7,.3,1.2), top .28s cubic-bezier(.3,.7,.3,1.2); }
+.ab-piyon i { width: 68%; height: 68%; border-radius: 50%; box-shadow: inset 0 -6px 0 rgba(0,0,0,.22), inset 0 5px 0 rgba(255,255,255,.35), 0 6px 12px rgba(0,0,0,.35); }
+.ab-p0 i { background: radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 60%, #1e40af); }
+.ab-p1 i { background: radial-gradient(circle at 35% 30%, #fdba74, #f97316 60%, #c2410c); }
+.ab-piyon.aktif i { animation: abAktif 1.4s ease-in-out infinite; }
+@keyframes abAktif { 50% { transform: translateY(-6%) scale(1.05); } }
+.ab-sira-kutu { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--r) 12%, transparent); border: 2px solid var(--r); }
+@supports not (color: color-mix(in srgb, red 50%, blue)) { .ab-sira-kutu { background: rgba(127,127,127,.08); } }
+.ab-sira-kutu b { display: block; font-size: 19px; }
+.ab-sira-kutu small { display: block; font-size: 14.5px; color: var(--e-soluk); font-weight: 700; margin-top: 2px; }
+.ab-nokta { width: 26px; height: 26px; flex: 0 0 auto; border-radius: 50%; background: var(--r); box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+.ab-skor { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; font-weight: 800; font-size: 15px; }
+.ab-skor span { display: inline-flex; align-items: center; gap: 8px; }
+.ab-skor b { min-width: 40px; height: 40px; border-radius: 12px; background: var(--r); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; }
+.ab-skor i { font-style: normal; color: var(--e-soluk); }
+body.dusuk-guc .ab-piyon.aktif i, body.dusuk-guc .ab-hucre.hedef::before { animation: none; }
 
 </style>
 </head>
@@ -7821,13 +7857,222 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
   });
 })();
 
+/* ---- etkinlikler/abluka.js ---- */
+/* ===== Abluka: piyonunu oynat, engel taşı koy, rakibini kıstır ===== */
+(function () {
+  const el = SP.el, ETK = SP.ETK, pg = ETK.panelGrup;
+  const N = 7, HUCRE = N * N;
+  const YONLER = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+  const KOMSU = [];
+  for (let i = 0; i < HUCRE; i++) {
+    const r = Math.floor(i / N), c = i % N;
+    KOMSU.push(YONLER.map(([dr, dc]) => [r + dr, c + dc]).filter(([a, b]) => a >= 0 && b >= 0 && a < N && b < N).map(([a, b]) => a * N + b));
+  }
+  const OYUNCU = [{ ad: 'Mavi', renk: '#2563eb', ikon: '🔵' }, { ad: 'Turuncu', renk: '#f97316', ikon: '🟠' }];
+
+  /* ---- Kurallar ---- */
+  // tas: Uint8Array (1 = engel taşı), p: [mavi konumu, turuncu konumu]
+  function hamleler(tas, p, kim) {
+    const o = p[1 - kim];
+    return KOMSU[p[kim]].filter(h => !tas[h] && h !== o);
+  }
+  function bosMu(tas, p, h) { return !tas[h] && h !== p[0] && h !== p[1]; }
+
+  /* ---- Bilgisayar ---- */
+  function alan(tas, p, kim) {
+    // Piyonun ulaşabileceği kare sayısı (sıkışma ölçüsü)
+    const gor = new Uint8Array(HUCRE), kuyruk = [p[kim]]; gor[p[kim]] = 1; let say = 0;
+    while (kuyruk.length) { const h = kuyruk.pop(); KOMSU[h].forEach(k => { if (!gor[k] && !tas[k] && k !== p[1 - kim]) { gor[k] = 1; say++; kuyruk.push(k); } }); }
+    return say;
+  }
+  function degerle(tas, p, kim, derin) {
+    const ben = hamleler(tas, p, kim).length, o = hamleler(tas, p, 1 - kim).length;
+    let d = ben - 1.7 * o;
+    if (derin) d += 0.25 * (alan(tas, p, kim) - alan(tas, p, 1 - kim));
+    return d;
+  }
+  function adaylar(tas, p, kim) {
+    // Engel taşı için en anlamlı yerler: rakibin gidebileceği kareler
+    const l = hamleler(tas, p, 1 - kim);
+    if (l.length) return l;
+    const b = []; for (let i = 0; i < HUCRE; i++) if (bosMu(tas, p, i)) b.push(i);
+    return b;
+  }
+  function ara(tas, p, kim, derinlik, a, b, sinir) {
+    const l = hamleler(tas, p, kim);
+    if (!l.length) return -1000 - derinlik;
+    if (derinlik === 0 || Date.now() > sinir) return degerle(tas, p, kim, true);
+    let en = -Infinity;
+    const eski = p[kim];
+    for (const m of l) {
+      p[kim] = m;
+      for (const k of adaylar(tas, p, kim)) {
+        tas[k] = 1;
+        const s = -ara(tas, p, 1 - kim, derinlik - 1, -b, -a, sinir);
+        tas[k] = 0;
+        if (s > en) en = s;
+        if (en > a) a = en;
+        if (a >= b) { p[kim] = eski; return en; }
+      }
+    }
+    p[kim] = eski;
+    return en;
+  }
+  function bilgisayarHamlesi(tas0, p0, kim, zorluk) {
+    const tas = Uint8Array.from(tas0), p = p0.slice();
+    const l = hamleler(tas, p, kim);
+    if (!l.length) return null;
+    const rastgele = a => a[Math.floor(Math.random() * a.length)];
+    if (zorluk === 'kolay') {
+      const m = rastgele(l); p[kim] = m;
+      const ad = Math.random() < 0.55 ? hamleler(tas, p, 1 - kim) : [];
+      const bos = []; for (let i = 0; i < HUCRE; i++) if (bosMu(tas, p, i)) bos.push(i);
+      return { m, k: ad.length ? rastgele(ad) : rastgele(bos) };
+    }
+    const derinlik = zorluk === 'zor' ? 3 : 0, sinir = Date.now() + (zorluk === 'zor' ? 1500 : 400);
+    let en = -Infinity, secim = null;
+    for (const m of l) {
+      const eski = p[kim]; p[kim] = m;
+      for (const k of adaylar(tas, p, kim)) {
+        tas[k] = 1;
+        let s;
+        if (!hamleler(tas, p, 1 - kim).length) s = 5000;
+        else if (derinlik === 0) s = degerle(tas, p, kim, false);
+        else s = -ara(tas, p, 1 - kim, derinlik - 1, -Infinity, Infinity, sinir);
+        s += Math.random() * (zorluk === 'zor' ? 0.05 : 0.6);
+        tas[k] = 0;
+        if (s > en) { en = s; secim = { m, k }; }
+      }
+      p[kim] = eski;
+    }
+    return secim;
+  }
+
+  SP.etkinlik('abluka', {
+    ad: 'Abluka', kategori: 'zeka', tur: 'serbest', ikon: '🧱', yeni: true, zemin: 'linear-gradient(135deg,#60a5fa,#1d4ed8)', beceri: 'Strateji ve öngörü',
+    aciklama: 'Piyonunu oynat, engel taşı koy. Rakibini dört bir yandan kuşatıp hareketsiz bırakan kazanır.',
+    nasil: [
+      'Her oyuncunun bir piyonu vardır. Sıra sendeyken iki şey yaparsın.',
+      '1. Piyonunu bir kare oynat: ileri, geri, sağa, sola ya da çapraz. Taşın ya da rakibin olduğu kareye gidemezsin.',
+      '2. Tahtada boş bir kareye bir engel taşı koy. Taşlar bir daha kalkmaz.',
+      'Sırası geldiğinde gidecek boş karesi kalmayan oyuncu kaybeder. Rakibinin etrafını kapat, kendine yer bırak!',
+      'İstersen arkadaşınla aynı tahtada, istersen bilgisayara karşı (Kolay, Orta, Zor) oyna.',
+    ],
+    kur(alanEl, panel, api) {
+      const ay = { mod: 'bilgisayar', zorluk: 'orta' };
+      const skor = [0, 0];
+      let tas, p, sira, faz, bitti, sonTas, gecmis, dusunuyor, zamanlayici;
+      const tahta = el('div', { class: 'ab-tahta etk-kare' });
+      const hucreler = [];
+      for (let i = 0; i < HUCRE; i++) { const h = el('button', { class: 'ab-hucre', 'aria-label': 'Kare ' + (i + 1), onclick: () => tikla(i) }); hucreler.push(h); tahta.append(h); }
+      const piyonlar = OYUNCU.map((o, i) => el('div', { class: 'ab-piyon ab-p' + i }, el('i')));
+      piyonlar.forEach(x => tahta.append(x));
+      alanEl.append(tahta);
+
+      const siraKart = el('div', { class: 'ab-sira' });
+      const skorEl = el('div', { class: 'ab-skor' });
+      const zorlukGrup = pg('Zorluk', ETK.secim([['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']], ay.zorluk, v => { ay.zorluk = v; yeni(); }));
+      panel.append(
+        el('div', { class: 'etk-panel-kart kucuk' }, el('label', { class: 'etk-etiket' }, 'ABLUKA'), siraKart, skorEl),
+        pg('Kiminle?', ETK.secim([['bilgisayar', '🤖 Bilgisayar'], ['arkadas', '👥 Arkadaşım']], ay.mod, v => { ay.mod = v; zorlukGrup.hidden = v !== 'bilgisayar'; skor[0] = skor[1] = 0; yeni(); })),
+        zorlukGrup,
+        el('div', { class: 'etk-panel-dugmeler' },
+          el('button', { class: 'etk-btn ana', onclick: yeni }, '✨ Yeni oyun'),
+          el('button', { class: 'etk-btn', onclick: geriAl }, '↶ Geri al')));
+
+      const insanMi = k => ay.mod === 'arkadas' || k === 0;
+      const adi = k => ay.mod === 'bilgisayar' ? (k === 0 ? (ETK.veri().oyuncu || 'Sen') : 'Bilgisayar') : OYUNCU[k].ad;
+
+      function yeni() {
+        clearTimeout(zamanlayici);
+        tas = new Uint8Array(HUCRE); p = [(N - 1) * N + (N >> 1), N >> 1];
+        sira = 0; faz = 'hareket'; bitti = false; sonTas = -1; gecmis = []; dusunuyor = false;
+        kaydet(); ciz();
+      }
+      function kaydet() { gecmis.push({ tas: Uint8Array.from(tas), p: p.slice(), sira, sonTas }); if (gecmis.length > 120) gecmis.shift(); }
+      function geriAl() {
+        if (dusunuyor) return;
+        clearTimeout(zamanlayici);
+        // Yarım kalan hamleyi ya da son tam turu geri al (bilgisayara karşı oyunda senin sıran gelene kadar)
+        if (faz === 'engel') { const s = gecmis[gecmis.length - 1]; geriYukle(s); return; }
+        if (gecmis.length < 2) return;
+        gecmis.pop();
+        while (gecmis.length > 1 && !insanMi(gecmis[gecmis.length - 1].sira)) gecmis.pop();
+        geriYukle(gecmis[gecmis.length - 1]);
+      }
+      function geriYukle(s) { tas = Uint8Array.from(s.tas); p = s.p.slice(); sira = s.sira; sonTas = s.sonTas; faz = 'hareket'; bitti = false; ciz(); }
+
+      function ciz() {
+        const gidis = !bitti && faz === 'hareket' && insanMi(sira) && !dusunuyor ? hamleler(tas, p, sira) : [];
+        for (let i = 0; i < HUCRE; i++) {
+          const h = hucreler[i];
+          h.className = 'ab-hucre' + ((Math.floor(i / N) + i % N) % 2 ? ' tek' : '') + (tas[i] ? ' tas' : '') + (i === sonTas ? ' son' : '') +
+            (gidis.indexOf(i) >= 0 ? ' hedef s' + sira : '') + (!bitti && faz === 'engel' && insanMi(sira) && bosMu(tas, p, i) ? ' koyulabilir' : '');
+        }
+        piyonlar.forEach((x, k) => {
+          x.style.left = (p[k] % N) * (100 / N) + '%'; x.style.top = Math.floor(p[k] / N) * (100 / N) + '%';
+          x.classList.toggle('aktif', !bitti && sira === k);
+        });
+        tahta.dataset.faz = faz;
+        siraKart.innerHTML = '';
+        if (bitti) {
+          const k = bitti.kazanan;
+          siraKart.append(el('div', { class: 'ab-sira-kutu', style: { '--r': OYUNCU[k].renk } }, el('span', { class: 'ab-nokta' }), el('div', null, el('b', null, '🏆 ' + adi(k) + ' kazandı!'), el('small', null, adi(1 - k) + ' kıstırıldı'))));
+        } else {
+          siraKart.append(el('div', { class: 'ab-sira-kutu', style: { '--r': OYUNCU[sira].renk } }, el('span', { class: 'ab-nokta' }),
+            el('div', null, el('b', null, 'Sıra: ' + adi(sira)),
+              el('small', null, dusunuyor ? '🤔 Düşünüyor…' : faz === 'hareket' ? '1. adım: piyonunu bir kare oynat' : '2. adım: boş bir kareye engel taşı koy'))));
+        }
+        skorEl.innerHTML = '';
+        skorEl.append(el('span', { style: { '--r': OYUNCU[0].renk } }, adi(0), el('b', null, skor[0])), el('i', null, '–'), el('span', { style: { '--r': OYUNCU[1].renk } }, el('b', null, skor[1]), adi(1)));
+      }
+
+      function tikla(i) {
+        if (bitti || dusunuyor || !insanMi(sira)) return;
+        if (faz === 'hareket') {
+          if (hamleler(tas, p, sira).indexOf(i) < 0) { ETK.ses('tik'); return; }
+          p[sira] = i; faz = 'engel'; ETK.ses('tik'); ciz();
+        } else {
+          if (!bosMu(tas, p, i)) return;
+          tasKoy(i);
+        }
+      }
+      function tasKoy(i) {
+        tas[i] = 1; sonTas = i; ETK.ses('ding');
+        sira = 1 - sira; faz = 'hareket';
+        if (!hamleler(tas, p, sira).length) return bitir(1 - sira);
+        kaydet(); ciz();
+        if (!insanMi(sira)) bilgisayarOynasin();
+      }
+      function bitir(kazanan) {
+        bitti = { kazanan }; skor[kazanan]++; ciz();
+        if (ay.mod === 'bilgisayar') {
+          if (kazanan === 0) api.tebrik('Abluka! Bilgisayarı kıstırdın 🎉', { kolay: 5, orta: 10, zor: 20 }[ay.zorluk]);
+          else SP.bildir('Bilgisayar kazandı. Bir daha dene! 💪');
+        } else { ETK.ses('basari'); ETK.konfeti(alanEl); SP.bildir('🏆 ' + OYUNCU[kazanan].ad + ' kazandı!'); }
+      }
+      function bilgisayarOynasin() {
+        dusunuyor = true; ciz();
+        zamanlayici = setTimeout(() => {
+          const h = bilgisayarHamlesi(tas, p, sira, ay.zorluk);
+          if (!h) { dusunuyor = false; return bitir(1 - sira); }
+          p[sira] = h.m; faz = 'engel'; ETK.ses('tik'); ciz();
+          zamanlayici = setTimeout(() => { dusunuyor = false; tasKoy(h.k); }, 550);
+        }, 450);
+      }
+      yeni();
+      return { durdur: () => clearTimeout(zamanlayici) };
+    },
+  });
+})();
+
 /* ---- okul.js ---- */
 /* =====================================================================
  * Okul bilgileri, yardım menüsü, geliştiriciye öneri, güncelleme, Etkinlik aracı
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.3.2';
+  SP.SURUM = '3.3.3';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
