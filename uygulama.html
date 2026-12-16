@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.4.6', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.5.0', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1981,6 +1981,54 @@ button.dk-kup:active { transform: scale(.94); }
 .dk-sahne.iki .dk-tahta { width: min(34vh, 18vw); }
 .dk-sahne.iki .dk-hedef .dk-tahta { width: min(26vh, 13vw); }
 .dk-sahne.iki .dk-yuz { width: 44px; height: 44px; }
+
+/* ===== Etkinlikler merkezi: arama · yeni eklenenler · kategoriler · hızlı erişim ===== */
+.etk-merkez.yeni-duzen { padding: 0 24px 16px; gap: 12px; }
+.etk-ara { display: flex; align-items: center; gap: 12px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.etk-ara-cubuk { flex: 1; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 18px; border-radius: 99px; background: var(--e-yuzey); border: 1.5px solid var(--e-cizgi); box-shadow: var(--e-golge); cursor: text; }
+.etk-ara-ikon { font-size: 20px; opacity: .7; }
+.etk-ara-kutu { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--e-ink); font: inherit; font-size: 19px; font-weight: 700; }
+.etk-ara-kutu::placeholder { color: var(--e-soluk); font-weight: 600; }
+.etk-ara-kutu::-webkit-search-cancel-button { display: none; }
+.etk-ara-temizle { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--e-yuzey2); color: var(--e-soluk); font-weight: 900; }
+.etk-ara-yan { width: 60px; height: 60px; flex: 0 0 auto; border-radius: 50%; border: 1.5px solid var(--e-cizgi); background: var(--e-yuzey); color: var(--e-ana); font-size: 24px; font-weight: 900; box-shadow: var(--e-golge); display: flex; align-items: center; justify-content: center; }
+.etk-ara-yan .etk-avatar { width: 40px; height: 40px; font-size: 18px; }
+.etk-bolum-baslik { font-size: 19px; margin: 6px 4px 10px; color: var(--e-ink); letter-spacing: -.01em; }
+.etk-hikayeler { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.etk-hikaye { border: 0; padding: 0; background: none; color: var(--e-ink); display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; font: inherit; }
+.etk-hikaye-kart { position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px;
+  box-shadow: 0 0 0 3px var(--e-kart), 0 0 0 5px color-mix(in srgb, var(--e-ana) 55%, transparent), var(--e-golge); transition: transform .15s; }
+.etk-hikaye-kart::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(transparent, rgba(0,0,0,.45)); pointer-events: none; }
+.etk-hikaye-kart span { font-size: clamp(34px, 3.2vw, 56px); line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+.etk-hikaye-kart b { position: relative; z-index: 1; color: #fff; font-size: clamp(12px, 1vw, 16px); text-align: center; line-height: 1.15; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.etk-hikaye:active .etk-hikaye-kart { transform: scale(.96); }
+.etk-hikaye small { font-size: 13px; font-weight: 800; color: var(--e-soluk); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.etk-hikaye.ekle .etk-hikaye-kart { background: var(--e-yuzey); border: 2px dashed var(--e-cizgi); box-shadow: none; }
+.etk-hikaye.ekle .etk-hikaye-kart::after { display: none; }
+.etk-hikaye.ekle .etk-hikaye-kart b { color: var(--e-ink); text-shadow: none; }
+.etk-yazi-sekmeler { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px 26px; padding: 10px 6px 0; margin-bottom: 16px; border-bottom: 1.5px solid var(--e-cizgi); background: var(--e-bg); }
+.etk-yazi-sekmeler button { border: 0; background: none; padding: 8px 2px 12px; font: inherit; font-size: 18px; font-weight: 700; color: var(--e-soluk); position: relative; white-space: nowrap; }
+.etk-yazi-sekmeler button.aktif { color: var(--e-ink); font-weight: 900; }
+.etk-yazi-sekmeler button.aktif::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1.5px; height: 4px; border-radius: 4px 4px 0 0; background: var(--e-ana); }
+.etk-hizli { flex: 0 0 auto; align-self: center; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--e-cam); border: 1.5px solid var(--e-cizgi); box-shadow: 0 10px 30px rgba(0,0,0,.12);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.etk-hizli-dugme { min-width: 96px; height: 62px; border: 0; border-radius: 22px; background: none; color: var(--e-soluk); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; }
+.etk-hizli-dugme span { font-size: 24px; line-height: 1; }
+.etk-hizli-dugme small { font-size: 13px; font-weight: 800; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.etk-hizli-dugme.aktif { color: var(--e-ana); background: color-mix(in srgb, var(--e-ana) 12%, transparent); }
+.etk-hizli-orta { width: 78px; height: 78px; margin: -22px 10px 0; border-radius: 50%; border: 4px solid var(--e-kart); background: var(--e-ana); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--e-ana) 45%, transparent); font: inherit; }
+.etk-hizli-orta span { font-size: 30px; line-height: 1; } .etk-hizli-orta small { font-size: 9px; font-weight: 900; margin-top: 2px; }
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .etk-hikaye-kart { box-shadow: 0 0 0 3px var(--e-kart), 0 0 0 5px var(--e-ana), var(--e-golge); }
+  .etk-hizli-dugme.aktif { background: rgba(127,127,127,.12); } .etk-hizli-orta { box-shadow: 0 10px 22px rgba(0,0,0,.25); }
+}
+body.dusuk-guc .etk-hizli { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 1400px) { .etk-hikayeler { grid-template-columns: repeat(8, minmax(0, 1fr)); } .etk-hikaye:nth-child(n+9) { display: none; } }
+.etk-hikaye-kart { aspect-ratio: auto; height: clamp(130px, 24vh, 240px); }
+.etk-yazi-sekmeler { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+.etk-yazi-sekmeler::-webkit-scrollbar { display: none; }
+@media (max-width: 1400px) { .etk-yazi-sekmeler { gap: 4px 20px; } .etk-yazi-sekmeler button { font-size: 16px; } .etk-ara-cubuk, .etk-ara-yan { height: 52px; } .etk-ara-yan { width: 52px; } }
 
 </style>
 </head>
@@ -5698,60 +5746,74 @@ SP.baslat = function () {
         t.beceri && !kucuk ? el('small', null, '◎ ' + t.beceri) : null,
         y ? el('em', null, '⭐ ' + y) : null));
   }
+  let aramaMetni = '';
+  const kucukHarf = x => String(x || '').toLocaleLowerCase('tr');
+  function rastgele() { const l = ETK.sira.filter(id => id !== 'kutuphane'); ETK.baslangic(ETK.oyunlar[l[Math.floor(Math.random() * l.length)]]); }
+  /* Etkinlikler merkezi: üstte arama, altında yeni eklenenler (hikâye kartları), yazılı kategoriler ve en altta hızlı erişim çubuğu */
   ETK.merkez = function (kat) {
     sonKategori = kat || sonKategori;
-    const v = veri(), o = SP.durum.okul || {};
-    const katlar = [{ id: 'tumu', ad: 'Tümü', ikon: '✨', renk: '#0f172a' }].concat(KATEGORILER);
-    const sayi = id => id === 'tumu' ? ETK.sira.length : ETK.sira.filter(x => ETK.oyunlar[x].kategori === id).length;
-    const sekmeler = el('nav', { class: 'etk-sekmeler' }, katlar.map(k => el('button', { class: k.id === sonKategori ? 'aktif' : '', style: { '--k': k.renk }, onclick: () => ETK.merkez(k.id) }, el('span', null, k.ikon), k.ad, el('small', { class: 'etk-say' }, sayi(k.id)))));
-    const govde = el('div', { class: 'etk-merkez-kaydir' });
-    if (sonKategori === 'tumu') {
-      // Karşılama bandı
-      const gun = ETK.oyunlar[gununEtkinligi()];
-      const t = new Date();
-      govde.append(el('section', { class: 'etk-karsilama' },
-        el('div', { class: 'etk-ks-sol' },
-          el('div', { class: 'etk-ks-okul' }, o.logo ? el('img', { src: o.logo, alt: '' }) : el('span', null, '🏫'),
-            el('div', null, el('b', null, o.ad || 'Okulumuz'), el('small', null, [o.ilce, o.il].filter(Boolean).join(' / ') || (SP.GUNLER[t.getDay()] + ', ' + t.getDate() + ' ' + SP.AYLAR[t.getMonth()])))),
-          el('h1', null, selam() + (v.sinifAdi ? ', ' + v.sinifAdi : '') + '! 👋'),
-          el('p', null, v.mesaj || 'Bugün hangi etkinlikle beynimizi çalıştıralım?'),
-          el('div', { class: 'etk-ks-istat' },
-            el('span', null, '🎮 ', el('b', null, ETK.sira.length), ' etkinlik'),
-            el('span', null, '⭐ ', el('b', null, ETK.sira.reduce((a, id) => a + yildizSay(id), 0)), ' yıldız'),
-            (v.favori || []).length ? el('span', null, '★ ', el('b', null, v.favori.length), ' favori') : null),
-          el('div', { class: 'etk-ks-dugmeler' },
-            el('button', { class: 'etk-btn ana', onclick: () => ETK.baslangic(gun) }, '🎯 Günün etkinliği: ' + gun.ad),
-            el('button', { class: 'etk-btn', onclick: () => { const l = ETK.sira.filter(id => id !== 'kutuphane'); ETK.baslangic(ETK.oyunlar[l[Math.floor(Math.random() * l.length)]]); } }, '🎲 Rastgele seç'),
-            el('button', { class: 'etk-btn', onclick: kisisellestir }, '✎ Kişiselleştir'))),
-        el('button', { class: 'etk-ks-gun', style: { background: gun.zemin }, onclick: () => ETK.baslangic(gun) }, el('small', null, 'GÜNÜN ETKİNLİĞİ'), el('span', null, gun.ikon), el('b', null, gun.ad))));
-      const raf = (baslik, idler) => {
-        idler = idler.filter(id => ETK.oyunlar[id]);
-        if (!idler.length) return;
-        govde.append(el('h2', { class: 'etk-raf-baslik' }, baslik), el('div', { class: 'etk-raf' }, idler.map(id => kart(ETK.oyunlar[id], true))));
-      };
-      raf('★ Sınıfımızın favorileri', v.favori || []);
-      raf('🕘 Son oynananlar', v.son || []);
-      raf('🆕 Yeni eklenenler', ETK.sira.filter(id => ETK.oyunlar[id].yeni));
-      KATEGORILER.forEach(k => {
-        const idler = ETK.sira.filter(id => ETK.oyunlar[id].kategori === k.id);
-        if (!idler.length) return;
-        govde.append(el('h2', { class: 'etk-raf-baslik' }, el('button', { class: 'etk-link-baslik', onclick: () => ETK.merkez(k.id) }, k.ikon + ' ' + k.ad),
-          el('button', { class: 'etk-tumu', onclick: () => ETK.merkez(k.id) }, 'Tümünü gör (' + idler.length + ') ›')));
-        const iz = el('div', { class: 'etk-izgara' }, idler.map(id => kart(ETK.oyunlar[id])));
-        if (k.id === 'kutuphane' && SP.kutuphaneKarti) iz.prepend(SP.kutuphaneKarti());
-        govde.append(iz);
-      });
-    } else {
-      const iz = el('div', { class: 'etk-izgara' }, ETK.sira.filter(id => ETK.oyunlar[id].kategori === sonKategori).map(id => kart(ETK.oyunlar[id])));
-      if (sonKategori === 'kutuphane' && SP.kutuphaneKarti) iz.prepend(SP.kutuphaneKarti());
-      govde.append(iz);
-    }
-    govde.append(el('footer', { class: 'etk-imza' }, 'Sınıf Panosu · Geliştirici ', el('b', null, 'Bt-Rehberi')));
+    if (kat && kat !== 'ara') aramaMetni = '';
+    const v = veri();
     const oyuncu = v.oyuncu;
-    cerceve('Etkinlikler', okulAdi() || 'Sınıf Panosu', el('div', { class: 'etk-merkez' },
-      el('div', { class: 'etk-merkez-ust' }, sekmeler,
-        el('button', { class: 'etk-oyuncu', onclick: () => ETK.oyuncuSec(() => ETK.merkez()) }, el('span', { class: 'etk-avatar' }, (oyuncu || '?')[0]), oyuncu || 'Oyuncu seç')),
-      govde), { ana: false });
+
+    // 1) Arama çubuğu
+    const arama = el('input', { type: 'search', class: 'etk-ara-kutu', placeholder: 'Etkinliklerde ara…', value: aramaMetni, enterkeyhint: 'search' });
+    const ust = el('div', { class: 'etk-ara' },
+      el('button', { class: 'etk-ara-yan', title: 'Oyuncu seç', onclick: () => ETK.oyuncuSec(() => ETK.merkez()) }, el('span', { class: 'etk-avatar' }, (oyuncu || '?')[0])),
+      el('label', { class: 'etk-ara-cubuk' }, el('span', { class: 'etk-ara-ikon' }, '🔍'), arama,
+        el('button', { class: 'etk-ara-temizle', hidden: !aramaMetni, onclick: e => { e.preventDefault(); aramaMetni = ''; ETK.merkez('tumu'); } }, '✕')),
+      el('button', { class: 'etk-ara-yan', title: 'Favoriler', onclick: () => ETK.merkez('favori') }, '★'));
+
+    // 2) Yeni eklenenler: hikâye kartları
+    const yeniler = ETK.sira.filter(id => ETK.oyunlar[id].yeni).slice(-9).reverse();
+    const hikayeler = el('div', { class: 'etk-hikayeler' },
+      el('button', { class: 'etk-hikaye ekle', onclick: rastgele }, el('div', { class: 'etk-hikaye-kart' }, el('span', null, '🎲'), el('b', null, 'Rastgele seç')), el('small', null, 'Şansına')),
+      yeniler.map(id => { const t = ETK.oyunlar[id]; return el('button', { class: 'etk-hikaye', onclick: () => ETK.baslangic(t) },
+        el('div', { class: 'etk-hikaye-kart', style: { background: t.zemin } }, el('span', null, t.ikon), el('b', null, t.ad)), el('small', null, (KATEGORILER.find(k => k.id === t.kategori) || {}).ad || '')); }));
+
+    // 3) Yazılı kategoriler
+    const katlar = [{ id: 'tumu', ad: 'Hepsi' }].concat(KATEGORILER);
+    const sekmeler = el('nav', { class: 'etk-yazi-sekmeler' }, katlar.map(k => el('button', { class: k.id === sonKategori ? 'aktif' : '', onclick: () => ETK.merkez(k.id) }, k.ad)));
+
+    const govde = el('div', { class: 'etk-merkez-kaydir' });
+    const izgara = idler => { const iz = el('div', { class: 'etk-izgara' }, idler.filter(id => ETK.oyunlar[id]).map(id => kart(ETK.oyunlar[id]))); return iz; };
+    const sonuclar = el('div', { class: 'etk-sonuclar' });
+    function icerikCiz() {
+      sonuclar.innerHTML = '';
+      const q = kucukHarf(aramaMetni.trim());
+      if (q) {
+        const l = ETK.sira.filter(id => { const t = ETK.oyunlar[id]; return kucukHarf(t.ad + ' ' + (t.aciklama || '') + ' ' + (t.beceri || '')).indexOf(q) >= 0; });
+        sonuclar.append(el('h2', { class: 'etk-raf-baslik' }, '🔍 “' + aramaMetni.trim() + '” için ' + l.length + ' sonuç'), l.length ? izgara(l) : el('p', { class: 'etk-ipucu' }, 'Bu aramayla eşleşen etkinlik yok.'));
+        return;
+      }
+      if (sonKategori === 'favori') {
+        const f = (v.favori || []).filter(id => ETK.oyunlar[id]), son = (v.son || []).filter(id => ETK.oyunlar[id]);
+        sonuclar.append(el('h2', { class: 'etk-raf-baslik' }, '★ Sınıfımızın favorileri'), f.length ? izgara(f) : el('p', { class: 'etk-ipucu' }, 'Henüz favori yok. Kartların köşesindeki ☆ ile ekleyebilirsiniz.'));
+        if (son.length) sonuclar.append(el('h2', { class: 'etk-raf-baslik' }, '🕘 Son oynananlar'), izgara(son));
+        return;
+      }
+      const l = sonKategori === 'tumu' || sonKategori === 'ara' ? ETK.sira.slice() : ETK.sira.filter(id => ETK.oyunlar[id].kategori === sonKategori);
+      const iz = izgara(l);
+      if ((sonKategori === 'kutuphane') && SP.kutuphaneKarti) iz.prepend(SP.kutuphaneKarti());
+      sonuclar.append(iz);
+    }
+    let zaman;
+    arama.addEventListener('input', () => { clearTimeout(zaman); zaman = setTimeout(() => { aramaMetni = arama.value; ust.querySelector('.etk-ara-temizle').hidden = !aramaMetni; icerikCiz(); }, 200); });
+    icerikCiz();
+    govde.append(el('h2', { class: 'etk-bolum-baslik' }, '🆕 Yeni eklenenler'), hikayeler, sekmeler, sonuclar,
+      el('footer', { class: 'etk-imza' }, 'Sınıf Panosu · Geliştirici ', el('b', null, 'Bt-Rehberi')));
+
+    // 4) Hızlı erişim çubuğu
+    const gun = ETK.oyunlar[gununEtkinligi()];
+    const dugme = (ikon, ad, aktif, fn) => el('button', { class: 'etk-hizli-dugme' + (aktif ? ' aktif' : ''), onclick: fn }, el('span', null, ikon), el('small', null, ad));
+    const hizli = el('nav', { class: 'etk-hizli' },
+      dugme('🏠', 'Ana sayfa', sonKategori === 'tumu' && !aramaMetni, () => ETK.merkez('tumu')),
+      dugme('🔍', 'Ara', false, () => { const k = document.querySelector('.etk-ara-kutu'); if (k) { k.focus(); k.select(); } }),
+      el('button', { class: 'etk-hizli-orta', title: 'Günün etkinliği: ' + gun.ad, onclick: () => ETK.baslangic(gun) }, el('span', null, gun.ikon), el('small', null, 'Günün etkinliği')),
+      dugme('★', 'Favoriler', sonKategori === 'favori', () => ETK.merkez('favori')),
+      dugme('👤', oyuncu || 'Oyuncu', false, () => ETK.oyuncuSec(() => ETK.merkez())));
+
+    cerceve('Etkinlikler', okulAdi() || 'Sınıf Panosu', el('div', { class: 'etk-merkez yeni-duzen' }, ust, govde, hizli), { ana: false });
   };
   function kisisellestir() {
     const v = veri();
@@ -9722,7 +9784,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.4.6';
+  SP.SURUM = '3.5.0';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';
