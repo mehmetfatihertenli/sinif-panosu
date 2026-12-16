@@ -1,6 +1,6 @@
 {
- "surum": "3.4.5",
+ "surum": "3.4.6",
  "tarih": "2026-12-16",
- "notlar": "Öneri gönderimi düzeltildi.",
+ "notlar": "Öneriler ve sorun raporları artık Google Formlar üzerinden gönderiliyor (okul ağında engellenmez).",
  "dosya": "uygulama.html"
 }
