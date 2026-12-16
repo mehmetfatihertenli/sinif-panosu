@@ -1,6 +1,7 @@
 {
- "surum": "3.5.3",
+ "surum": "3.6.1",
  "tarih": "2026-12-16",
- "notlar": "Konu Dağılımı, LGS ve Üniversiteler araçları her temada okunur; altın çerçeve eklendi.",
- "dosya": "uygulama.html"
+ "notlar": "Okul yöneticisi duyuru sistemi etkinleştirildi. Tüm araçlarda altın çerçeve.",
+ "dosya": "uygulama.html",
+ "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }
