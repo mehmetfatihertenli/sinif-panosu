@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.5.0', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.5.2', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1029,6 +1029,105 @@ body.dusuk-guc .hv-ikon { filter: none; }
 body.masaustu .w::before { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .13), inset 0 2px 0 rgba(255, 255, 255, .38), inset 0 0 0 1px rgba(0, 0, 0, .07); }
 body.masaustu #ustbar button:not([hidden]) { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .35); }
 
+/* ===== Konu Dağılımı aracı ===== */
+.kd2 { height: 100%; display: flex; flex-direction: column; gap: .5em; padding: .55em .6em .6em; min-height: 0; }
+.kd2-baslik { display: flex; align-items: center; gap: .45em; flex-wrap: wrap; }
+.kd2-baslik b { font-size: 1.05em; }
+.kd2-baslik small { opacity: .65; font-weight: 700; margin-left: auto; }
+.kd2-geri { width: 1.9em; height: 1.9em; border-radius: 50%; border: 0; background: rgba(127,127,127,.16); color: inherit; font-size: 1.15em; font-weight: 900; line-height: 1; }
+.kd2-kademeler { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5em; }
+.kd2-kademe { border: 0; border-radius: 1em; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em; font: inherit;
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), inset 0 2px 0 rgba(255,255,255,.3); }
+.kd2-kademe b { font-size: 2em; line-height: 1; } .kd2-kademe span { font-weight: 800; opacity: .9; }
+.kd2-kademe.k5 { background: linear-gradient(135deg, #f97316, #ef4444); } .kd2-kademe.k6 { background: linear-gradient(135deg, #22c55e, #0d9488); }
+.kd2-kademe.k7 { background: linear-gradient(135deg, #3b82f6, #6366f1); } .kd2-kademe.k8 { background: linear-gradient(135deg, #a855f7, #db2777); }
+.kd2-kademe:active, .kd2-ders:active { transform: scale(.97); }
+.kd2-tumu { border: 0; border-radius: .8em; padding: .5em; background: rgba(127,127,127,.14); color: inherit; font: inherit; font-weight: 700; font-size: .85em; }
+.kd2-liste { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: .35em; padding-right: .15em; }
+.kd2-ders { display: flex; align-items: center; gap: .55em; text-align: left; border: 0; border-radius: .75em; padding: .5em .65em; background: rgba(127,127,127,.12); color: inherit; font: inherit; font-weight: 700; flex: 0 0 auto; }
+.kd2-ikon { font-size: 1.2em; } .kd2-ad { flex: 1; min-width: 0; } .kd2-ok { opacity: .5; font-weight: 900; }
+.kd2-ara { font-size: .75em; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; opacity: .55; margin: .4em .2em .05em; }
+.tur-konuDagilim { --tur-renk: #0d9488; --tur-grad: linear-gradient(160deg, #2dd4bf, #0f766e); }
+.tur-konuDagilim .kd2 { color: #fff; }
+.tur-konuDagilim .kd2-ders, .tur-konuDagilim .kd2-tumu { background: rgba(255,255,255,.18); }
+.tur-konuDagilim .kd2-geri { background: rgba(255,255,255,.22); }
+.tur-konuDagilim .kd2-kademe { box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.3), 0 0 0 2px rgba(255,255,255,.35); }
+.kd2-baslik { padding-right: 2em; min-height: 1.9em; }
+.kd2-baslik small { white-space: nowrap; }
+
+/* ===== LGS Puan Hesaplama ===== */
+.tur-lgsPuan { --tur-renk: #1e3a8a; --tur-grad: linear-gradient(160deg, #1e40af, #172554); }
+.lg { height: 100%; display: flex; flex-direction: column; gap: .45em; padding: .55em .7em .6em; color: #fff; min-height: 0; }
+.lg-ust { display: flex; align-items: center; gap: .5em; padding-right: 2em; flex-wrap: wrap; }
+.lg-ust > b { font-size: 1.02em; }
+.lg-sekmeler { margin-left: auto; display: flex; gap: .25em; background: rgba(255,255,255,.12); border-radius: 99px; padding: .2em; }
+.lg-sekme { border: 0; border-radius: 99px; padding: .3em .8em; background: none; color: rgba(255,255,255,.75); font: inherit; font-weight: 800; font-size: .82em; }
+.lg-sekme.aktif { background: #e8c766; color: #1e293b; }
+.lg-tablo { display: flex; flex-direction: column; gap: .28em; flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.lg-satir { display: grid; grid-template-columns: minmax(6.5em, 1.3fr) 1fr 1fr 3.2em; align-items: center; gap: .35em; background: rgba(255,255,255,.09); border-radius: .7em; padding: .25em .4em; }
+.lg-satir.lg-baslik { background: none; font-size: .72em; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; opacity: .7; padding: 0 .55em; }
+.lg-baslik span:nth-child(n+2) { text-align: center; }
+.lg-ders { display: flex; align-items: center; gap: .4em; font-weight: 800; font-size: .9em; min-width: 0; }
+.lg-ders > span { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.lg-ders small { font-size: .72em; opacity: .65; font-weight: 700; }
+.lg-sayac { display: flex; align-items: center; justify-content: center; gap: .15em; }
+.lg-sayac button { width: 1.7em; height: 1.7em; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-weight: 900; font-size: 1em; line-height: 1; flex: 0 0 auto; }
+.lg-sayac.d button:last-child { background: #16a34a; } .lg-sayac.y button:last-child { background: #dc2626; }
+.lg-sayi { width: 2.3em; text-align: center; border: 0; border-radius: .45em; padding: .2em 0; background: rgba(255,255,255,.92); color: #0f172a; font: inherit; font-weight: 900; -moz-appearance: textfield; }
+.lg-sayi::-webkit-inner-spin-button, .lg-sayi::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.lg-net { text-align: center; color: #e8c766; }
+.lg-sonuc { display: flex; align-items: center; gap: .7em; background: rgba(0,0,0,.22); border: 2px solid #c9a227; border-radius: .9em; padding: .45em .7em; flex-wrap: wrap; }
+.lg-puan { display: flex; flex-direction: column; line-height: 1.05; }
+.lg-puan small { font-size: .7em; font-weight: 800; opacity: .7; } .lg-puan b { font-size: 1.75em; color: #e8c766; letter-spacing: -.01em; }
+.lg-sonuc.kucuk .lg-puan b { font-size: 1.4em; }
+.lg-dilim { display: flex; flex-direction: column; font-weight: 800; line-height: 1.2; } .lg-dilim small { opacity: .7; }
+.lg-dugmeler { margin-left: auto; display: flex; gap: .35em; }
+.lg-btn { border: 0; border-radius: 99px; padding: .45em .9em; background: #e8c766; color: #1e293b; font: inherit; font-weight: 900; font-size: .88em; }
+.lg-btn.ikincil { background: rgba(255,255,255,.16); color: #fff; }
+.lg-not { margin: 0; font-size: .7em; opacity: .6; text-align: center; }
+.lg-liste { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: .25em; }
+.lg-liste h4 { margin: .45em .1em .1em; font-size: .82em; color: #e8c766; }
+.lg-il { display: grid; grid-template-columns: 6.5em 1fr auto auto; gap: .5em; align-items: center; background: rgba(255,255,255,.09); border-radius: .6em; padding: .35em .55em; font-size: .88em; }
+.lg-il.kendi { outline: 2px solid #e8c766; }
+.lg-okul { opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9em; min-width: 0; }
+.lg-taban { font-weight: 900; } .lg-il em { font-style: normal; font-weight: 800; font-size: .85em; color: #86efac; white-space: nowrap; }
+.lg-bos { opacity: .7; font-size: .85em; margin: .2em; }
+
+/* ===== Şehrimin Üniversiteleri ===== */
+.tur-universiteler { --tur-renk: #7c2d12; --tur-grad: linear-gradient(160deg, #b91c1c, #7f1d1d); }
+.un { height: 100%; display: flex; flex-direction: column; gap: .45em; padding: .55em .65em .6em; color: #fff; min-height: 0; }
+.un-ust { display: flex; flex-direction: column; gap: .35em; padding-right: 2em; }
+.un-ust b { font-size: 1em; }
+.un-sec { font: inherit; font-weight: 800; padding: .35em .5em; border-radius: .6em; border: 2px solid #e8c766; background: rgba(255,255,255,.95); color: #1f2937; }
+.un-filtreler { display: flex; gap: .3em; flex-wrap: wrap; }
+.un-filtre { border: 0; border-radius: 99px; padding: .25em .7em; background: rgba(255,255,255,.15); color: #fff; font: inherit; font-weight: 800; font-size: .8em; }
+.un-filtre.aktif { background: #e8c766; color: #1f2937; }
+.un-liste { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: .3em; }
+.un-uni { display: flex; align-items: center; gap: .5em; border: 0; border-radius: .7em; padding: .45em .6em; background: rgba(255,255,255,.12); color: #fff; font: inherit; text-align: left; font-weight: 700; font-size: .9em; flex: 0 0 auto; }
+.un-uni:active, .lg-btn:active, .lg-sayac button:active { transform: scale(.96); }
+.un-rozet { font-size: .68em; font-weight: 900; border-radius: 99px; padding: .2em .55em; flex: 0 0 auto; }
+.un-rozet.d { background: #dbeafe; color: #1e3a8a; } .un-rozet.v { background: #fde68a; color: #78350f; }
+.un-ad { flex: 1; min-width: 0; } .un-ok { opacity: .5; font-weight: 900; }
+.un-bos { opacity: .75; font-size: .85em; }
+/* LGS: sıkı yerleşim (panoda tüm dersler sığsın) */
+.lg { gap: .3em; padding: .45em .55em .5em; font-size: .92em; }
+.lg-ust { flex-wrap: nowrap; } .lg-ust > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lg-tablo { gap: .18em; }
+.lg-satir { padding: .12em .35em; grid-template-columns: minmax(5.5em, 1.2fr) 1fr 1fr 2.8em; }
+.lg-sayac button { width: 1.45em; height: 1.45em; font-size: .95em; }
+.lg-sayi { width: 2em; padding: .1em 0; }
+.lg-ders { font-size: .84em; } .lg-ders > i { font-style: normal; }
+.lg-sonuc { padding: .3em .55em; gap: .5em; flex-wrap: nowrap; }
+.lg-puan b { font-size: 1.45em; }
+.lg-dilim { font-size: .85em; white-space: nowrap; }
+.lg-btn { padding: .38em .7em; font-size: .8em; white-space: nowrap; }
+.lg-not { font-size: .62em; }
+.lg-il { grid-template-columns: 5.6em 1fr auto auto; padding: .25em .45em; font-size: .82em; }
+.lg-sekme { white-space: nowrap; }
+.lg-ders > span { white-space: nowrap; } .lg-ders > span, .lg-ders > span > * { overflow: hidden; text-overflow: ellipsis; }
+.lg-puan { flex: 0 0 auto; } .lg-dilim { min-width: 0; overflow: hidden; } .lg-dugmeler { flex: 0 0 auto; }
+.lg-il { grid-template-columns: 6.6em 1fr auto auto; } .lg-il > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ===================== ETKİNLİKLER (tam ekran) ===================== */
 #etk-kok { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200000; }
 .etk {
@@ -2029,6 +2128,29 @@ body.dusuk-guc .etk-hizli { -webkit-backdrop-filter: none; backdrop-filter: none
 .etk-yazi-sekmeler { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
 .etk-yazi-sekmeler::-webkit-scrollbar { display: none; }
 @media (max-width: 1400px) { .etk-yazi-sekmeler { gap: 4px 20px; } .etk-yazi-sekmeler button { font-size: 16px; } .etk-ara-cubuk, .etk-ara-yan { height: 52px; } .etk-ara-yan { width: 52px; } }
+
+/* ===== Favori yıldızı: yuvarlağa sığan küçük yıldız + patlama ===== */
+.etk-fav { width: 34px; height: 34px; font-size: 18px !important; line-height: 1; padding: 0 0 2px; font-family: "DejaVu Sans", "Noto Sans Symbols2", sans-serif; font-variant-emoji: text; z-index: 2; }
+.etk-fav.acik { background: #fde047; color: #a16207; box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(161,98,7,.35); }
+.etk-fav.patla { animation: etkYildizZipla .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes etkYildizZipla { 0% { transform: scale(.4) rotate(-30deg); } 60% { transform: scale(1.35) rotate(12deg); } 100% { transform: scale(1) rotate(0); } }
+.etk-patlama { position: fixed; z-index: 100000; width: 0; height: 0; pointer-events: none; }
+.etk-patlama i { position: absolute; left: 0; top: 0; font-style: normal; line-height: 1; transform: translate(-50%, -50%); font-family: "DejaVu Sans", sans-serif;
+  text-shadow: 0 1px 2px rgba(0,0,0,.25); animation: etkKivilcim .8s cubic-bezier(.15,.7,.35,1) forwards; opacity: 0; }
+@keyframes etkKivilcim { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(160deg); } }
+.etk-patlama b { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #facc15; animation: etkHalka .55s ease-out forwards; }
+@keyframes etkHalka { 0% { transform: scale(.3); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+body.dusuk-guc .etk-patlama i:nth-child(n+8) { display: none; }
+
+/* ===== Altın çerçeveler (etkinlikler merkezi) ===== */
+.etk-merkez.yeni-duzen { --altin: #c9a227; --altin2: #e8c766; }
+.yeni-duzen .etk-ara-cubuk, .yeni-duzen .etk-ara-yan { border: 2px solid var(--altin); box-shadow: 0 0 0 1px rgba(232,199,102,.35) inset, var(--e-golge); }
+.yeni-duzen .etk-hikaye-kart { box-shadow: 0 0 0 2px var(--altin), 0 0 0 4px rgba(232,199,102,.35), var(--e-golge); }
+.yeni-duzen .etk-hikaye.ekle .etk-hikaye-kart { border: 2px solid var(--altin); box-shadow: var(--e-golge); }
+.yeni-duzen .etk-kart { border: 2px solid var(--altin) !important; }
+.yeni-duzen .etk-hizli { border: 2px solid var(--altin); }
+.yeni-duzen .etk-hizli-orta { border-color: var(--altin2); }
+.yeni-duzen .etk-yazi-sekmeler button.aktif::after { background: var(--altin); }
 
 </style>
 </head>
@@ -4955,6 +5077,222 @@ SP.baslat = function () {
   });
 })();
 
+/* ---- widgetlar/konu_dagilim.js ---- */
+/* ===== Ortak Sınav Konu Dağılımı: kademe → ders → ilgili tablo (PDF) tarayıcıda açılır ===== */
+(function () {
+  const el = SP.el;
+  const KOK = 'https://rize.meb.gov.tr/ksdt/temel-egitim/';
+  const LISTE_SAYFASI = 'https://rize.meb.gov.tr/www/ortaokullar-ortak-sinav-konu-soru-dagilim-tablolari/icerik/5699';
+  const D = (ad, dosya, ikon, iho) => ({ ad, dosya, ikon, iho: !!iho });
+  const DERSLER = {
+    5: [D('Türkçe', 'turkce5', '📖'), D('Matematik', 'mat5', '➗'), D('Fen Bilimleri', 'fen5', '🔬'), D('Sosyal Bilgiler', 'sos5', '🌍'),
+      D('Din Kültürü ve Ahlak Bilgisi', 'dkab5', '🕊️'), D('İngilizce', 'ing5', '🇬🇧'), D('Bilişim Teknolojileri ve Yazılım', 'bty5', '💻'),
+      D('Peygamberimizin Hayatı', 'ph5', '🌙', 1), D('Kur\'an-ı Kerim', 'kuran5', '📗', 1), D('Arapça', 'arapca5', '✍️', 1)],
+    6: [D('Türkçe', 'turkce6', '📖'), D('Matematik', 'mat6', '➗'), D('Fen Bilimleri', 'fen6', '🔬'), D('Sosyal Bilgiler', 'sos6', '🌍'),
+      D('Din Kültürü ve Ahlak Bilgisi', 'dkab6', '🕊️'), D('İngilizce', 'ing6', '🇬🇧'), D('Bilişim Teknolojileri ve Yazılım', 'bty6', '💻'),
+      D('Peygamberimizin Hayatı', 'ph6', '🌙', 1), D('Kur\'an-ı Kerim', 'kuran6', '📗', 1), D('Arapça', 'arapca6', '✍️', 1), D('Temel Dini Bilgiler-1', 'tdb6', '📘', 1)],
+    7: [D('Türkçe (Özgün)', 'turkce7_ozgun', '📖'), D('Türkçe (MEB)', 'turkce7_meb', '📖'), D('Matematik', 'mat7', '➗'), D('Fen Bilimleri', 'fen7', '🔬'),
+      D('Sosyal Bilgiler', 'sos7', '🌍'), D('Din Kültürü ve Ahlak Bilgisi', 'dkab7', '🕊️'), D('İngilizce', 'ing7', '🇬🇧'),
+      D('Kur\'an-ı Kerim', 'kuran7', '📗', 1), D('Arapça', 'arapca7', '✍️', 1), D('Temel Dini Bilgiler-2', 'tdb7', '📘', 1)],
+    8: [D('Türkçe (Hecce)', 'turkce8_hecce', '📖'), D('Türkçe (MEB)', 'turkce8_meb', '📖'), D('Matematik', 'mat8', '➗'), D('Fen Bilimleri', 'fen8', '🔬'),
+      D('T.C. İnkılap Tarihi ve Atatürkçülük', 'ink8', '🇹🇷'), D('Din Kültürü ve Ahlak Bilgisi', 'dkab8', '🕊️'), D('İngilizce', 'ing8', '🇬🇧'),
+      D('Peygamberimizin Hayatı', 'ph8', '🌙', 1), D('Kur\'an-ı Kerim', 'kuran8', '📗', 1), D('Arapça', 'arapca8', '✍️', 1)],
+  };
+  function ac(adres) {
+    // Masaüstü programında yeni pencere isteği varsayılan tarayıcıya yönlendirilir; uygulama içinde açılmaz
+    const w = window.open(adres, '_blank', 'noopener');
+    if (w === null && !SP.masaustu) location.href = adres;
+    SP.bildir && SP.bildir('📄 Tablo tarayıcıda açılıyor…');
+  }
+  SP.konuDagilimDersleri = DERSLER;
+
+  SP.tur('konuDagilim', {
+    ad: 'Konu Dağılımı', ikon: '📑', sira: 18.5, aciklama: 'Ortaokul ortak sınav konu ve soru dağılım tabloları',
+    boyutlar: [[2, 2], [2, 3], [3, 3], [1, 2]], varsayilanBoyut: 0, buyukBoyut: [3, 3],
+    varsayilan: () => ({ sinif: 0 }),
+    olustur(ctx) {
+      const v = ctx.veri;
+      const kok = el('div', { class: 'kd2' });
+      function ciz() {
+        kok.innerHTML = '';
+        if (!v.sinif || !DERSLER[v.sinif]) {
+          kok.append(
+            el('div', { class: 'kd2-baslik' }, el('b', null, 'Ortak Sınav Konu Dağılımı'), el('small', null, 'Kademe seçiniz')),
+            el('div', { class: 'kd2-kademeler' }, [5, 6, 7, 8].map(s =>
+              el('button', { class: 'kd2-kademe k' + s, onclick: () => { v.sinif = s; ctx.kaydet(); ciz(); } }, el('b', null, s + '.'), el('span', null, 'Sınıf')))),
+            el('button', { class: 'kd2-tumu', onclick: () => ac(LISTE_SAYFASI) }, '🌐 Tüm tablolar sayfası'));
+          return;
+        }
+        const l = DERSLER[v.sinif];
+        const dugme = d => el('button', { class: 'kd2-ders', title: d.ad + ' konu dağılım tablosunu aç', onclick: () => ac(KOK + d.dosya + '.pdf') },
+          el('span', { class: 'kd2-ikon' }, d.ikon), el('span', { class: 'kd2-ad' }, d.ad), el('span', { class: 'kd2-ok' }, '↗'));
+        const genel = l.filter(d => !d.iho), iho = l.filter(d => d.iho);
+        kok.append(
+          el('div', { class: 'kd2-baslik' },
+            el('button', { class: 'kd2-geri', title: 'Kademe seçimine dön', onclick: () => { v.sinif = 0; ctx.kaydet(); ciz(); } }, '‹'),
+            el('b', null, v.sinif + '. Sınıf'), el('small', null, 'Ders seçiniz')),
+          el('div', { class: 'kd2-liste' }, genel.map(dugme),
+            iho.length ? el('div', { class: 'kd2-ara' }, 'İmam Hatip Ortaokulu') : null, iho.map(dugme)));
+      }
+      ciz();
+      ctx.kok.append(kok);
+    },
+  });
+})();
+
+/* ---- widgetlar/lgs.js ---- */
+/* ===== LGS Puan Hesaplama: netlerden tahmini puan, yüzdelik dilim ve il önerisi ===== */
+(function () {
+  const el = SP.el;
+  /* Her ilin en yüksek puanlı lisesi: [il, okul sayısı, okul, taban puan, yüzdelik] */
+  const TABAN = [["Adana", 55, "Adana Fen Lisesi", 482.9731, 0.5], ["Adıyaman", 22, "Adıyaman Fen Lisesi", 448.9355, 3.15], ["Afyonkarahisar", 33, "Ahmet Ömer Kocaşaban Fen Lisesi", 465.4383, 1.61], ["Aksaray", 13, "Aksaray Şehit Pilot Hamza Gümüşsoy Fen Lisesi", 457.5827, 2.28], ["Amasya", 16, "Macit Zeren Fen Lisesi", 440.5373, 4.12], ["Ankara", 190, "Ankara Fen Lisesi", 494.4243, 0.07], ["Antalya", 96, "Yusuf Ziya Öner Fen Lisesi", 479.2143, 0.69], ["Ardahan", 9, "Ardahan Fen Lisesi", 361.6423, 17.83], ["Artvin", 9, "Ertuğrul Kurdoğlu Fen Lisesi", 370.1107, 15.91], ["Aydın", 31, "Aydın Fen Lisesi", 473.9786, 0.98], ["Ağrı", 20, "Ağrı Hüseyin Celal Yardımcı Fen Lisesi", 404.4129, 9.31], ["Balıkesir", 56, "Şehit Turgut Solak Fen Lisesi", 463.2077, 1.8], ["Bartın", 10, "Hasan Sabri Çavuşoğlu Fen Lisesi", 432.9462, 5.05], ["Batman", 22, "Batman Fen Lisesi", 440.9094, 3.97], ["Bayburt", 6, "Bayburt Fen Lisesi", 387.8666, 12.26], ["Bilecik", 11, "Bozüyük Fen Lisesi", 425.5755, 6.04], ["Bingöl", 12, "Türkiye Büyük Millet Meclisi Vakfı Bingöl Fen Lisesi", 438.1665, 4.41], ["Bitlis", 16, "Hikmet Kiler Fen Lisesi", 420.4027, 6.77], ["Bolu", 13, "Bolu Fen Lisesi", 440.8009, 4.09], ["Burdur", 14, "Ercan Akın Fen Lisesi", 430.1781, 5.42], ["Bursa", 108, "Tofaş Fen Lisesi", 487.5172, 0.31], ["Denizli", 34, "Erbakır Fen Lisesi", 480.0752, 0.65], ["Diyarbakır", 50, "Rekabet Kurumu Cumhuriyet Fen Lisesi", 472.7471, 1.08], ["Düzce", 15, "Düzce Fen Lisesi", 450.3714, 3.02], ["Edirne", 15, "Edirne Süleyman Demirel Fen Lisesi", 443.622, 3.77], ["Elazığ", 22, "Kaya Karakaya Fen Lisesi", 457.971, 2.26], ["Erzincan", 11, "Erzincan Fen Lisesi", 442.1779, 3.93], ["Erzurum", 32, "Evyap İbrahim Hakkı Fen Lisesi", 464.166, 1.73], ["Eskişehir", 37, "Eskişehir Fatih Fen Lisesi", 473.8124, 0.99], ["Gaziantep", 72, "Vehbi Dinçerler Fen Lisesi", 476.0281, 0.87], ["Giresun", 26, "Giresun Fen Lisesi", 439.3973, 4.26], ["Gümüşhane", 10, "Gümüşhane Türk Telekom Fen Lisesi", 388.1889, 12.18], ["Hakkari", 15, "Yüksekova Fen Lisesi", 361.3783, 17.89], ["Hatay", 54, "İskenderun Tosçelik Fen Lisesi", 452.8309, 2.77], ["Isparta", 17, "Isparta Süleyman Demirel Fen Lisesi", 459.7629, 2.11], ["Iğdır", 8, "Haydar Aliyev Fen Lisesi", 397.4774, 10.52], ["Kahramanmaraş", 40, "Kahramanmaraş TOBB Fen Lisesi", 465.7583, 1.58], ["Karabük", 13, "Karabük Mehmet Vergili Fen Lisesi", 448.2409, 3.21], ["Karaman", 16, "Türkiye Odalar ve Borsalar Birliği Fen Lisesi", 447.5641, 3.33], ["Kars", 14, "Kars Fen Lisesi", 415.0502, 7.59], ["Kastamonu", 15, "Kastamonu Fen Lisesi", 445.7785, 3.53], ["Kayseri", 61, "Osman Ulubaş Kayseri Fen Lisesi", 482.7403, 0.51], ["Kilis", 10, "Kilis Mehmet Zelzele Fen Lisesi", 399.5888, 10.15], ["Kocaeli", 93, "Kocaeli Fen Lisesi", 477.6888, 0.77], ["Konya", 115, "Meram Fen Lisesi", 477.0937, 0.81], ["Kütahya", 35, "Kütahya Nafi Güral Fen Lisesi", 459.4476, 2.14], ["Kırklareli", 11, "Lüleburgaz Ramazan Yaman Fen Lisesi", 434.2952, 4.86], ["Kırıkkale", 9, "Kırıkkale Fen Lisesi", 437.8047, 4.45], ["Kırşehir", 11, "Prof.Dr.İlhan Kılıçözlü Fen Lisesi", 455.678, 2.49], ["Malatya", 28, "Malatya Erman Ilıcak Fen Lisesi", 472.4729, 1.09], ["Manisa", 52, "Manisa Fen Lisesi", 473.3498, 1.05], ["Mardin", 30, "Mardin Fen Lisesi", 441.2901, 3.96], ["Mersin", 78, "Eyüp Aygar Fen Lisesi", 479.0134, 0.7], ["Muğla", 37, "Menteşe Türkiye Odalar ve Borsalar Birliği Fen Lisesi", 455.1111, 2.54], ["Muş", 14, "Muş Fen Lisesi", 418.3976, 7.09], ["Nevşehir", 16, "Nevşehir Fevzi Dirikoç Fen Lisesi", 436.0356, 4.68], ["Niğde", 11, "Niğde Fen Lisesi", 445.492, 3.57], ["Ordu", 26, "Ordu Fen Lisesi", 450.99, 2.95], ["Osmaniye", 17, "TOBB Osmaniye Fen Lisesi", 469.3638, 1.33], ["Rize", 19, "Rize Türkiye Odalar ve Borsalar Birliği Fen Lisesi", 443.7786, 3.76], ["Sakarya", 33, "Sakarya Cevat Ayhan Fen Lisesi", 452.9991, 2.76], ["Samsun", 53, "Samsun Garip Zeycan Yıldırım Fen Lisesi", 480.0525, 0.65], ["Siirt", 16, "Siirt Türk Telekom Fen Lisesi", 422.218, 6.52], ["Sinop", 11, "Sinop Fen Lisesi", 419.503, 6.9], ["Sivas", 26, "Sivas Fen lisesi", 452.1621, 2.83], ["Tekirdağ", 37, "Ebru Nayim Fen Lisesi", 463.2077, 1.8], ["Tokat", 28, "Tokat Fen Lisesi", 459.115, 2.17], ["Trabzon", 35, "Trabzon Merkez Fen Lisesi", 469.9889, 1.27], ["Tunceli", 4, "Tunceli Türk Telekom Fen Lisesi", 393.3869, 11.27], ["Uşak", 13, "Uşak Fen Lisesi", 449.0951, 3.14], ["Van", 36, "Van Türk Telekom Fen Lisesi", 451.503, 2.89], ["Yalova", 11, "Yalova-Termal Fen Lisesi", 439.5573, 4.24], ["Yozgat", 24, "Yozgat Şehitler Fen Lisesi", 425.798, 6.01], ["Zonguldak", 30, "İbrahim-Süheyla İzmirli Fen Lisesi", 423.1805, 6.39], ["Çanakkale", 17, "Çanakkale Fen Lisesi", 456.2615, 2.43], ["Çankırı", 8, "Çankırı Türkiye Odalar ve Borsalar Birliği Fen Lisesi", 410.3434, 8.34], ["Çorum", 19, "15 Temmuz Şehitleri Fen Lisesi", 448.4038, 3.19], ["İstanbul", 574, "Kabataş Erkek Lisesi", 500.0, 0.01], ["İzmir", 137, "İzmir Fen Lisesi", 492.1823, 0.16], ["Şanlıurfa", 67, "Şanlıurfa Fen Lisesi", 455.4778, 2.51], ["Şırnak", 17, "Cizre Fen Lisesi", 394.2321, 11.08]];
+  const DERSLER = [
+    { k: 'tr', ad: 'Türkçe', ikon: '📖', soru: 20, kat: 4.348 },
+    { k: 'mat', ad: 'Matematik', ikon: '➗', soru: 20, kat: 4.2538 },
+    { k: 'fen', ad: 'Fen Bilimleri', ikon: '🔬', soru: 20, kat: 4.123 },
+    { k: 'ink', ad: 'İnkılap Tarihi', ikon: '🇹🇷', soru: 10, kat: 1.666 },
+    { k: 'din', ad: 'Din Kültürü', ikon: '🕊️', soru: 10, kat: 1.899 },
+    { k: 'ing', ad: 'Yabancı Dil', ikon: '🇬🇧', soru: 10, kat: 1.5075 },
+  ];
+  const TABAN_PUAN = 194.752082;
+  const OLCEK = (500 - TABAN_PUAN) / DERSLER.reduce((t, d) => t + d.soru * d.kat, 0);
+  const ondalik = (x, n) => x.toLocaleString('tr-TR', { minimumFractionDigits: n, maximumFractionDigits: n });
+  const trKucuk = s => String(s || '').toLocaleLowerCase('tr').trim();
+  const net = (d, y) => Math.max(0, d - y / 3);
+  function hesapla(v) {
+    let p = TABAN_PUAN, tn = 0;
+    DERSLER.forEach(d => { const n = net(v.d[d.k] || 0, v.y[d.k] || 0); tn += n; p += n * d.kat; });
+    // tam doğru = 500 olacak biçimde ölçekle
+    return { puan: Math.min(500, TABAN_PUAN + (p - TABAN_PUAN) * OLCEK), toplamNet: tn };
+  }
+  /* Taban puan – yüzdelik eşleşmelerinden ara değer bulma */
+  const NOKTALAR = TABAN.map(t => [t[3], t[4]]).sort((a, b) => a[0] - b[0]);
+  function yuzdelik(p) {
+    const n = NOKTALAR;
+    if (p >= n[n.length - 1][0]) return n[n.length - 1][1];
+    if (p < n[0][0]) return null;
+    for (let i = 1; i < n.length; i++) if (p <= n[i][0]) {
+      const [x0, y0] = n[i - 1], [x1, y1] = n[i];
+      return x1 === x0 ? Math.min(y0, y1) : y0 + (y1 - y0) * (p - x0) / (x1 - x0);
+    }
+    return null;
+  }
+  const dilimYazi = p => { const y = yuzdelik(p); return y == null ? '%' + ondalik(NOKTALAR[0][1], 0) + ' üzeri' : '%' + ondalik(Math.max(0.01, y), 2); };
+
+  SP.tur('lgsPuan', {
+    ad: 'LGS Puan Hesaplama', ikon: '🎯', sira: 18.6, aciklama: 'Netlerden tahmini LGS puanı, yüzdelik dilim ve il önerisi',
+    boyutlar: [[4, 4], [3, 4], [4, 3], [5, 4]], varsayilanBoyut: 0, buyukBoyut: [5, 4],
+    varsayilan: () => ({ sekme: 'net', d: {}, y: {} }),
+    olustur(ctx) {
+      const v = ctx.veri; v.d = v.d || {}; v.y = v.y || {};
+      const kok = el('div', { class: 'lg' });
+      const sekme = (id, ad) => el('button', { class: 'lg-sekme' + (v.sekme === id ? ' aktif' : ''), onclick: () => { v.sekme = id; ctx.kaydet(); ciz(); } }, ad);
+      function sayac(d, tur, guncelle) {
+        const kutu = el('input', { class: 'lg-sayi', type: 'number', inputmode: 'numeric', min: 0, max: d.soru, value: (v[tur][d.k] || 0) });
+        const ayarla = x => {
+          const diger = tur === 'd' ? 'y' : 'd';
+          x = Math.max(0, Math.min(d.soru - (v[diger][d.k] || 0), Math.round(+x || 0)));
+          v[tur][d.k] = x; kutu.value = x; ctx.kaydet(); guncelle();
+        };
+        kutu.addEventListener('change', () => ayarla(kutu.value));
+        kutu.addEventListener('focus', () => kutu.select());
+        return el('div', { class: 'lg-sayac ' + tur },
+          el('button', { onclick: () => ayarla((v[tur][d.k] || 0) - 1) }, '−'), kutu, el('button', { onclick: () => ayarla((v[tur][d.k] || 0) + 1) }, '+'));
+      }
+      function ciz() {
+        kok.innerHTML = '';
+        const ust = el('div', { class: 'lg-ust' }, el('b', null, '🎯 LGS Puan Hesaplama'), el('div', { class: 'lg-sekmeler' }, sekme('net', 'Netler'), sekme('oneri', 'İl önerisi')));
+        kok.append(ust);
+        if (v.sekme === 'oneri') return oneriCiz();
+        const ozetPuan = el('b'), ozetDilim = el('span'), ozetNet = el('small');
+        const netler = {};
+        function guncelle() {
+          const s = hesapla(v);
+          ozetPuan.textContent = ondalik(s.puan, 3); ozetDilim.textContent = dilimYazi(s.puan) + ' dilim'; ozetNet.textContent = ondalik(s.toplamNet, 2) + ' net';
+          DERSLER.forEach(d => { netler[d.k].textContent = ondalik(net(v.d[d.k] || 0, v.y[d.k] || 0), 2); });
+        }
+        const tablo = el('div', { class: 'lg-tablo' },
+          el('div', { class: 'lg-satir lg-baslik' }, el('span', null, 'Ders'), el('span', null, 'Doğru'), el('span', null, 'Yanlış'), el('span', null, 'Net')),
+          DERSLER.map(d => el('div', { class: 'lg-satir' },
+            el('span', { class: 'lg-ders' }, el('i', null, d.ikon), el('span', null, d.ad, el('small', null, d.soru + ' soru'))),
+            sayac(d, 'd', guncelle), sayac(d, 'y', guncelle), netler[d.k] = el('b', { class: 'lg-net' }))));
+        const sonuc = el('div', { class: 'lg-sonuc' },
+          el('div', { class: 'lg-puan' }, el('small', null, 'Tahmini puan'), ozetPuan),
+          el('div', { class: 'lg-dilim' }, ozetDilim, ozetNet),
+          el('div', { class: 'lg-dugmeler' },
+            el('button', { class: 'lg-btn ikincil', title: 'Temizle', onclick: () => SP.onayla('Tüm doğru ve yanlışlar sıfırlansın mı?', 'Temizle', () => { v.d = {}; v.y = {}; ctx.kaydet(); ciz(); }) }, '↺'),
+            el('button', { class: 'lg-btn', onclick: () => { v.sekme = 'oneri'; ctx.kaydet(); ciz(); } }, '🏙️ İller ›')));
+        kok.append(tablo, sonuc, el('p', { class: 'lg-not' }, 'Üç yanlış bir doğruyu götürür. Sonuçlar tahminidir, resmî değildir.'));
+        guncelle();
+      }
+      function oneriCiz() {
+        const s = hesapla(v), p = s.puan;
+        const sirali = TABAN.slice().sort((a, b) => b[3] - a[3]);
+        const yerlesir = sirali.filter(t => p >= t[3]);
+        const hedef = sirali.filter(t => p < t[3] && t[3] - p <= 25).reverse();
+        const okulIl = trKucuk(SP.durum && SP.durum.okul && SP.durum.okul.il);
+        const kendi = TABAN.find(t => trKucuk(t[0]) === okulIl);
+        const satir = (t, ek) => el('div', { class: 'lg-il' + (kendi && t === kendi ? ' kendi' : '') },
+          el('b', null, t[0]), el('span', { class: 'lg-okul' }, t[2]), el('span', { class: 'lg-taban' }, ondalik(t[3], 2)), el('em', null, ek));
+        const liste = el('div', { class: 'lg-liste' });
+        if (kendi) liste.append(el('h4', null, '📍 Okulunuzun ili'), satir(kendi, p >= kendi[3] ? '✓ Yerleşebilir' : ondalik(kendi[3] - p, 2) + ' puan eksik'));
+        liste.append(el('h4', null, '✅ Bu puanla en güçlü lisesine yerleşilebilecek iller (' + yerlesir.length + ')'));
+        if (yerlesir.length) yerlesir.slice(0, 15).forEach(t => liste.append(satir(t, '%' + ondalik(t[4], 2))));
+        else liste.append(el('p', { class: 'lg-bos' }, 'Henüz listede yok. Netlerini artırdıkça burada iller görünecek.'));
+        if (hedef.length) { liste.append(el('h4', null, '🚀 Biraz daha çalışırsan')); hedef.slice(0, 8).forEach(t => liste.append(satir(t, '+' + ondalik(t[3] - p, 2)))); }
+        kok.append(
+          el('div', { class: 'lg-sonuc kucuk' },
+            el('div', { class: 'lg-puan' }, el('small', null, 'Tahmini puan'), el('b', null, ondalik(p, 3))),
+            el('div', { class: 'lg-dilim' }, el('span', null, dilimYazi(p) + ' dilim'), el('small', null, ondalik(s.toplamNet, 2) + ' net')),
+            el('div', { class: 'lg-dugmeler' }, el('button', { class: 'lg-btn ikincil', onclick: () => { v.sekme = 'net'; ctx.kaydet(); ciz(); } }, '‹ Netlere dön'))),
+          liste,
+          el('p', { class: 'lg-not' }, 'Her ilin en yüksek taban puanlı lisesi esas alınmıştır (2026 taban puanları). Tahminidir.'));
+      }
+      ciz();
+      ctx.kok.append(kok);
+    },
+  });
+})();
+
+/* ---- widgetlar/universiteler.js ---- */
+/* ===== Şehirlere Göre Üniversiteler ===== */
+(function () {
+  const el = SP.el;
+  const UNI = {"Kayseri": [["Abdullah Gül Üniversitesi", "D"], ["Erciyes Üniversitesi", "D"], ["Kayseri Üniversitesi", "D"], ["Nuh Naci Yazgan Üniversitesi", "V"]], "İstanbul": [["Acıbadem Mehmet Ali Aydınlar Üniversitesi", "V"], ["Altınbaş Üniversitesi", "V"], ["Bahçeşehir Üniversitesi", "V"], ["Beykoz Üniversitesi", "V"], ["Bezm-i Âlem Vakıf Üniversitesi", "V"], ["Biruni Üniversitesi", "V"], ["Boğaziçi Üniversitesi", "D"], ["Demiroğlu Bilim Üniversitesi", "V"], ["Doğuş Üniversitesi", "V"], ["Fatih Sultan Mehmet Vakıf Üniversitesi", "V"], ["Fenerbahçe Üniversitesi", "V"], ["Galatasaray Üniversitesi", "D"], ["Haliç Üniversitesi", "V"], ["Işık Üniversitesi", "V"], ["İbn Haldun Üniversitesi", "V"], ["İstanbul 29 Mayıs Üniversitesi", "V"], ["İstanbul Arel Üniversitesi", "V"], ["İstanbul Atlas Üniversitesi", "V"], ["İstanbul Aydın Üniversitesi", "V"], ["İstanbul Beykent Üniversitesi", "V"], ["İstanbul Bilgi Üniversitesi", "V"], ["İstanbul Esenyurt Üniversitesi", "V"], ["İstanbul Galata Üniversitesi", "V"], ["İstanbul Gedik Üniversitesi", "V"], ["İstanbul Gelişim Üniversitesi", "V"], ["İstanbul Kent Üniversitesi", "V"], ["İstanbul Kültür Üniversitesi", "V"], ["İstanbul Medeniyet Üniversitesi", "D"], ["İstanbul Medipol Üniversitesi", "V"], ["İstanbul Nişantaşı Üniversitesi", "V"], ["İstanbul Okan Üniversitesi", "V"], ["İstanbul Rumeli Üniversitesi", "V"], ["İstanbul Sabahattin Zaim Üniversitesi", "V"], ["İstanbul Sağlık ve Teknoloji Üniversitesi", "V"], ["İstanbul Teknik Üniversitesi", "D"], ["İstanbul Ticaret Üniversitesi", "V"], ["İstanbul Topkapı Üniversitesi", "V"], ["İstanbul Üniversitesi", "D"], ["İstanbul-Cerrahpaşa Üniversitesi", "D"], ["İstanbul Yeni Yüzyıl Üniversitesi", "V"], ["İstinye Üniversitesi", "V"], ["Kadir Has Üniversitesi", "V"], ["Koç Üniversitesi", "V"], ["Maltepe Üniversitesi", "V"], ["Marmara Üniversitesi", "D"], ["MEF Üniversitesi", "V"], ["Mimar Sinan Güzel Sanatlar Üniversitesi", "D"], ["Özyeğin Üniversitesi", "V"], ["Piri Reis Üniversitesi", "V"], ["Sabancı Üniversitesi", "V"], ["Sağlık Bilimleri Üniversitesi", "D"], ["Türk-Alman Üniversitesi", "D"], ["Üsküdar Üniversitesi", "V"], ["Yeditepe Üniversitesi", "V"], ["Yıldız Teknik Üniversitesi", "D"]], "Adana": [["Adana Alparslan Türkeş Bilim ve Teknoloji Üniversitesi", "D"], ["Çukurova Üniversitesi", "D"]], "Adıyaman": [["Adıyaman Üniversitesi", "D"]], "Afyonkarahisar": [["Afyon Kocatepe Üniversitesi", "D"], ["Afyonkarahisar Sağlık Bilimleri Üniversitesi", "D"]], "Ağrı": [["Ağrı İbrahim Çeçen Üniversitesi", "D"]], "Antalya": [["Akdeniz Üniversitesi", "D"], ["Alanya Alaaddin Keykubat Üniversitesi", "D"], ["Alanya Üniversitesi", "V"], ["Antalya Belek Üniversitesi", "V"], ["Antalya Bilim Üniversitesi", "V"]], "Aksaray": [["Aksaray Üniversitesi", "D"]], "Amasya": [["Amasya Üniversitesi", "D"]], "Eskişehir": [["Anadolu Üniversitesi", "D"], ["Eskişehir Osmangazi Üniversitesi", "D"], ["Eskişehir Teknik Üniversitesi", "D"]], "Ankara": [["Ankara Bilim Üniversitesi", "V"], ["Ankara Hacı Bayram Veli Üniversitesi", "D"], ["Ankara Medipol Üniversitesi", "V"], ["Ankara Müzik ve Güzel Sanatlar Üniversitesi", "D"], ["Ankara Sosyal Bilimler Üniversitesi", "D"], ["Ankara Üniversitesi", "D"], ["Ankara Yıldırım Beyazıt Üniversitesi", "D"], ["Atılım Üniversitesi", "V"], ["Başkent Üniversitesi", "V"], ["Çankaya Üniversitesi", "V"], ["Gazi Üniversitesi", "D"], ["Hacettepe Üniversitesi", "D"], ["İhsan Doğramacı Bilkent Üniversitesi", "V"], ["Lokman Hekim Üniversitesi", "V"], ["Orta Doğu Teknik Üniversitesi", "D"], ["Ostim Teknik Üniversitesi", "V"], ["TED Üniversitesi", "V"], ["TOBB Ekonomi ve Teknoloji Üniversitesi", "V"], ["Türk Hava Kurumu Üniversitesi", "V"], ["Ufuk Üniversitesi", "V"], ["Yüksek İhtisas Üniversitesi", "V"]], "Ardahan": [["Ardahan Üniversitesi", "D"]], "Artvin": [["Artvin Çoruh Üniversitesi", "D"]], "Erzurum": [["Atatürk Üniversitesi", "D"], ["Erzurum Teknik Üniversitesi", "D"]], "Trabzon": [["Avrasya Üniversitesi", "V"], ["Karadeniz Teknik Üniversitesi", "D"], ["Trabzon Üniversitesi", "D"]], "Aydın": [["Aydın Adnan Menderes Üniversitesi", "D"]], "Balıkesir": [["Balıkesir Üniversitesi", "D"], ["Bandırma Onyedi Eylül Üniversitesi", "D"]], "Bartın": [["Bartın Üniversitesi", "D"]], "Batman": [["Batman Üniversitesi", "D"]], "Bayburt": [["Bayburt Üniversitesi", "D"]], "Bilecik": [["Bilecik Şeyh Edebali Üniversitesi", "D"]], "Bingöl": [["Bingöl Üniversitesi", "D"]], "Bitlis": [["Bitlis Eren Üniversitesi", "D"]], "Bolu": [["Bolu Abant İzzet Baysal Üniversitesi", "D"]], "Burdur": [["Burdur Mehmet Akif Ersoy Üniversitesi", "D"]], "Bursa": [["Bursa Teknik Üniversitesi", "D"], ["Bursa Uludağ Üniversitesi", "D"], ["Mudanya Üniversitesi", "V"]], "Mersin": [["Çağ Üniversitesi", "V"], ["Mersin Üniversitesi", "D"], ["Tarsus Üniversitesi", "D"], ["Toros Üniversitesi", "V"]], "Çanakkale": [["Çanakkale Onsekiz Mart Üniversitesi", "D"]], "Çankırı": [["Çankırı Karatekin Üniversitesi", "D"]], "Diyarbakır": [["Dicle Üniversitesi", "D"]], "İzmir": [["Dokuz Eylül Üniversitesi", "D"], ["Ege Üniversitesi", "D"], ["İzmir Bakırçay Üniversitesi", "D"], ["İzmir Demokrasi Üniversitesi", "D"], ["İzmir Ekonomi Üniversitesi", "V"], ["İzmir Katip Çelebi Üniversitesi", "D"], ["İzmir Tınaztepe Üniversitesi", "V"], ["İzmir Yüksek Teknoloji Enstitüsü", "D"], ["Yaşar Üniversitesi", "V"]], "Düzce": [["Düzce Üniversitesi", "D"]], "Erzincan": [["Erzincan Binali Yıldırım Üniversitesi", "D"]], "Elazığ": [["Fırat Üniversitesi", "D"]], "Gaziantep": [["Gaziantep İslam Bilim ve Teknoloji Üniversitesi", "D"], ["Gaziantep Üniversitesi", "D"], ["Hasan Kalyoncu Üniversitesi", "V"], ["Sanko Üniversitesi", "V"]], "Kocaeli": [["Gebze Teknik Üniversitesi", "D"], ["Kocaeli Sağlık ve Teknoloji Üniversitesi", "V"], ["Kocaeli Üniversitesi", "D"]], "Giresun": [["Giresun Üniversitesi", "D"]], "Gümüşhane": [["Gümüşhane Üniversitesi", "D"]], "Hakkari": [["Hakkari Üniversitesi", "D"]], "Şanlıurfa": [["Harran Üniversitesi", "D"]], "Hatay": [["Hatay Mustafa Kemal Üniversitesi", "D"], ["İskenderun Teknik Üniversitesi", "D"]], "Çorum": [["Hitit Üniversitesi", "D"]], "Iğdır": [["Iğdır Üniversitesi", "D"]], "Isparta": [["Isparta Uygulamalı Bilimler Üniversitesi", "D"], ["Süleyman Demirel Üniversitesi", "D"]], "Malatya": [["İnönü Üniversitesi", "D"], ["Malatya Turgut Özal Üniversitesi", "D"]], "Kars": [["Kafkas Üniversitesi", "D"]], "Kahramanmaraş": [["Kahramanmaraş İstiklal Üniversitesi", "D"], ["Kahramanmaraş Sütçü İmam Üniversitesi", "D"]], "Nevşehir": [["Kapadokya Üniversitesi", "V"], ["Nevşehir Hacı Bektaş Veli Üniversitesi", "D"]], "Karabük": [["Karabük Üniversitesi", "D"]], "Karaman": [["Karamanoğlu Mehmetbey Üniversitesi", "D"]], "Kastamonu": [["Kastamonu Üniversitesi", "D"]], "Kırıkkale": [["Kırıkkale Üniversitesi", "D"]], "Kırklareli": [["Kırklareli Üniversitesi", "D"]], "Kırşehir": [["Kırşehir Ahi Evran Üniversitesi", "D"]], "Kilis": [["Kilis 7 Aralık Üniversitesi", "D"]], "Konya": [["Konya Gıda ve Tarım Üniversitesi", "V"], ["Konya Teknik Üniversitesi", "D"], ["KTO Karatay Üniversitesi", "V"], ["Necmettin Erbakan Üniversitesi", "D"], ["Selçuk Üniversitesi", "D"]], "Kütahya": [["Kütahya Dumlupınar Üniversitesi", "D"], ["Kütahya Sağlık Bilimleri Üniversitesi", "D"]], "Manisa": [["Manisa Celâl Bayar Üniversitesi", "D"]], "Mardin": [["Mardin Artuklu Üniversitesi", "D"]], "Muğla": [["Muğla Sıtkı Koçman Üniversitesi", "D"]], "Tunceli": [["Munzur Üniversitesi", "D"]], "Muş": [["Muş Alparslan Üniversitesi", "D"]], "Niğde": [["Niğde Ömer Halisdemir Üniversitesi", "D"]], "Samsun": [["Ondokuz Mayıs Üniversitesi", "D"], ["Samsun Üniversitesi", "D"]], "Ordu": [["Ordu Üniversitesi", "D"]], "Osmaniye": [["Osmaniye Korkut Ata Üniversitesi", "D"]], "Denizli": [["Pamukkale Üniversitesi", "D"]], "Rize": [["Recep Tayyip Erdoğan Üniversitesi", "D"]], "Sakarya": [["Sakarya Uygulamalı Bilimler Üniversitesi", "D"], ["Sakarya Üniversitesi", "D"]], "Siirt": [["Siirt Üniversitesi", "D"]], "Sinop": [["Sinop Üniversitesi", "D"]], "Sivas": [["Sivas Bilim ve Teknoloji Üniversitesi", "D"], ["Sivas Cumhuriyet Üniversitesi", "D"]], "Şırnak": [["Şırnak Üniversitesi", "D"]], "Tekirdağ": [["Tekirdağ Namık Kemal Üniversitesi", "D"]], "Tokat": [["Tokat Gaziosmanpaşa Üniversitesi", "D"]], "Edirne": [["Trakya Üniversitesi", "D"]], "Uşak": [["Uşak Üniversitesi", "D"]], "Van": [["Van Yüzüncü Yıl Üniversitesi", "D"]], "Yalova": [["Yalova Üniversitesi", "D"]], "Yozgat": [["Yozgat Bozok Üniversitesi", "D"]], "Zonguldak": [["Zonguldak Bülent Ecevit Üniversitesi", "D"]]};
+  const ILLER = Object.keys(UNI).sort((a, b) => a.localeCompare(b, 'tr'));
+  const trKucuk = s => String(s || '').toLocaleLowerCase('tr').trim();
+  const ilBul = ad => ILLER.find(i => trKucuk(i) === trKucuk(ad)) || '';
+  function ac(adres) { const w = window.open(adres, '_blank', 'noopener'); if (w === null && !SP.masaustu) location.href = adres; }
+
+  SP.tur('universiteler', {
+    ad: 'Şehrimin Üniversiteleri', ikon: '🎓', sira: 18.7, aciklama: 'İl seçin, o ildeki devlet ve vakıf üniversitelerini görün',
+    boyutlar: [[3, 3], [2, 3], [3, 4], [2, 2]], varsayilanBoyut: 0, buyukBoyut: [3, 3],
+    varsayilan: () => ({ il: '', filtre: 'hepsi' }),
+    olustur(ctx) {
+      const v = ctx.veri;
+      if (!v.il) v.il = ilBul(SP.durum && SP.durum.okul && SP.durum.okul.il) || 'Ankara';
+      const kok = el('div', { class: 'un' });
+      function ciz() {
+        kok.innerHTML = '';
+        const l = UNI[v.il] || [];
+        const d = l.filter(u => u[1] === 'D').length, va = l.length - d;
+        const sec = el('select', { class: 'un-sec' }, ILLER.map(i => el('option', { value: i, selected: i === v.il }, i + ' (' + UNI[i].length + ')')));
+        sec.addEventListener('change', () => { v.il = sec.value; ctx.kaydet(); ciz(); });
+        const fl = (id, ad) => el('button', { class: 'un-filtre' + (v.filtre === id ? ' aktif' : ''), onclick: () => { v.filtre = id; ctx.kaydet(); ciz(); } }, ad);
+        const gorunen = l.filter(u => v.filtre === 'hepsi' || (v.filtre === 'devlet' ? u[1] === 'D' : u[1] === 'V')).sort((a, b) => a[0].localeCompare(b[0], 'tr'));
+        kok.append(
+          el('div', { class: 'un-ust' }, el('b', null, '🎓 Şehrimin Üniversiteleri'), sec),
+          el('div', { class: 'un-filtreler' }, fl('hepsi', 'Hepsi ' + l.length), fl('devlet', 'Devlet ' + d), va ? fl('vakif', 'Vakıf ' + va) : null),
+          el('div', { class: 'un-liste' }, gorunen.length ? gorunen.map(u => el('button', { class: 'un-uni', title: 'İnternette ara', onclick: () => ac('https://www.google.com/search?q=' + encodeURIComponent(u[0])) },
+            el('span', { class: 'un-rozet ' + (u[1] === 'D' ? 'd' : 'v') }, u[1] === 'D' ? 'Devlet' : 'Vakıf'), el('span', { class: 'un-ad' }, u[0]), el('span', { class: 'un-ok' }, '↗')))
+            : el('p', { class: 'un-bos' }, 'Bu ilde vakıf üniversitesi yok.')));
+      }
+      ciz();
+      ctx.kok.append(kok);
+    },
+  });
+})();
+
 /* ---- widgetlar/yazi.js ---- */
 /* ===== Yazı: Metin, Not, Kontrol Listesi, Etiketler ===== */
 (function () {
@@ -5734,10 +6072,33 @@ SP.baslat = function () {
     return h < 5 ? 'İyi geceler' : h < 11 ? 'Günaydın' : h < 17 ? 'İyi günler' : 'İyi akşamlar';
   }
   ETK.sonOynananEkle = function (id) { const v = veri(); v.son = [id].concat((v.son || []).filter(x => x !== id)).slice(0, 6); };
+  /* Favoriye eklenince yıldız patlaması */
+  function yildizPatlat(hedef) {
+    hedef.classList.remove('patla'); void hedef.offsetWidth; hedef.classList.add('patla');
+    const r = hedef.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const kap = el('div', { class: 'etk-patlama', style: { left: cx + 'px', top: cy + 'px' } });
+    const RENK = ['#facc15', '#fbbf24', '#f59e0b', '#fde68a', '#fb923c'];
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + Math.random() * .3, m = 38 + Math.random() * 34;
+      const p = el('i', { style: { color: RENK[i % RENK.length], fontSize: (10 + Math.random() * 10) + 'px' } }, i % 3 ? '★' : '✦');
+      p.style.setProperty('--dx', Math.cos(a) * m + 'px'); p.style.setProperty('--dy', Math.sin(a) * m + 'px');
+      p.style.animationDelay = (Math.random() * 60) + 'ms';
+      kap.append(p);
+    }
+    kap.append(el('b'));
+    document.body.append(kap);
+    setTimeout(() => kap.remove(), 900);
+  }
   function kart(t, kucuk) {
     const v = veri(), fav = (v.favori || []).indexOf(t.id) >= 0, y = yildizSay(t.id);
     const yildizBtn = el('span', { class: 'etk-fav' + (fav ? ' acik' : ''), title: fav ? 'Favorilerden çıkar' : 'Sınıfın favorilerine ekle', onclick: e => {
-      e.stopPropagation(); v.favori = fav ? v.favori.filter(x => x !== t.id) : (v.favori || []).concat(t.id); SP.kaydet(); ETK.merkez();
+      e.stopPropagation();
+      const simdi = (v.favori || []).indexOf(t.id) >= 0;
+      v.favori = simdi ? v.favori.filter(x => x !== t.id) : (v.favori || []).concat(t.id); SP.kaydet();
+      yildizBtn.classList.toggle('acik', !simdi); yildizBtn.textContent = simdi ? '☆' : '★';
+      yildizBtn.title = simdi ? 'Sınıfın favorilerine ekle' : 'Favorilerden çıkar';
+      if (!simdi) { yildizPatlat(yildizBtn); try { ETK.ses('tik'); } catch (h) { } }
+      if (sonKategori === 'favori') setTimeout(() => ETK.merkez(), simdi ? 0 : 650);
     } }, fav ? '★' : '☆');
     return el('button', { class: 'etk-kart' + (kucuk ? ' kucuk' : ''), onclick: () => ETK.baslangic(t) },
       el('div', { class: 'etk-kart-resim', style: { background: t.zemin || 'linear-gradient(135deg,#6366f1,#a855f7)' } }, el('span', null, t.ikon), t.sinif && !kucuk ? el('i', null, t.sinif) : null, yildizBtn, t.yeni ? el('em', { class: 'etk-yeni' }, 'YENİ') : null),
@@ -9784,7 +10145,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.5.0';
+  SP.SURUM = '3.5.2';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';
