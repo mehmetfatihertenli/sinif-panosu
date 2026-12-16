@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.5.2', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.5.3', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1127,6 +1127,17 @@ body.masaustu #ustbar button:not([hidden]) { box-shadow: inset 0 -3px 0 rgba(0, 
 .lg-ders > span { white-space: nowrap; } .lg-ders > span, .lg-ders > span > * { overflow: hidden; text-overflow: ellipsis; }
 .lg-puan { flex: 0 0 auto; } .lg-dilim { min-width: 0; overflow: hidden; } .lg-dugmeler { flex: 0 0 auto; }
 .lg-il { grid-template-columns: 6.6em 1fr auto auto; } .lg-il > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Yeni araçlar: her temada kendi renkli zemini (yazılar beyaz kalsın, büyütünce de okunsun) + altın çerçeve */
+.w.tur-konuDagilim, .w.tur-lgsPuan, .w.tur-universiteler {
+  --w-bg: var(--tur-grad); --w-ink: #fff; --w-muted: rgba(255,255,255,.82); --w-soft: rgba(255,255,255,.24); --w-line: rgba(255,255,255,.35); color: #fff;
+}
+.w.tur-konuDagilim::before, .w.tur-lgsPuan::before, .w.tur-universiteler::before { opacity: 1; }
+body:not(.duzenleme) .w.tur-konuDagilim::after, body:not(.duzenleme) .w.tur-lgsPuan::after, body:not(.duzenleme) .w.tur-universiteler::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  border: 3px solid #c9a227; box-shadow: inset 0 0 0 1px rgba(255, 236, 170, .55);
+}
+.w.buyuk-w.tur-konuDagilim::after, .w.buyuk-w.tur-lgsPuan::after, .w.buyuk-w.tur-universiteler::after { border-width: 4px; }
 
 /* ===================== ETKİNLİKLER (tam ekran) ===================== */
 #etk-kok { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200000; }
@@ -10145,7 +10156,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.5.2';
+  SP.SURUM = '3.5.3';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';
