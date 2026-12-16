@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.4.4', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.4.5', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -9722,7 +9722,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.4.4';
+  SP.SURUM = '3.4.5';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
@@ -9797,16 +9797,31 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
     // Web3Forms ücretsiz planı yalnızca tarayıcıdan gönderimi kabul eder: masaüstünde de sayfa doğrudan gönderir
     if (KOPRU && !anahtarVar) { KOPRU.postMessage(JSON.stringify({ tur: 'eposta', alici: ALICI, web3forms: '', icerik, kayit: o })); return 'kopru'; }
     let adres, govde;
-    if (anahtarVar) { adres = 'https://api.web3forms.com/submit'; govde = Object.assign({ access_key: WEB3FORMS, subject: icerik._subject, from_name: 'Sınıf Panosu' }, icerik); }
-    else { adres = 'https://formsubmit.co/ajax/' + ALICI; govde = Object.assign({ _template: 'table', _captcha: 'false' }, icerik); }
+    if (anahtarVar) {
+      // Form verisi olarak gönder: tarayıcı ön denetim (CORS preflight) yapmaz, masaüstü sayfasından da geçer
+      const fd = new FormData();
+      const alanlar = Object.assign({ access_key: WEB3FORMS, subject: icerik._subject, from_name: 'Sınıf Panosu' }, icerik);
+      Object.keys(alanlar).forEach(k => { if (k !== '_subject') fd.append(k, String(alanlar[k])); });
+      try {
+        const c = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd });
+        const j = await c.json().catch(() => ({}));
+        if (!c.ok || j.success === false) throw Object.assign(new Error((j && j.message) || ('HTTP ' + c.status)), { sunucu: true });
+        return true;
+      } catch (h) {
+        if (h.sunucu) throw h;
+        // Yanıt okunamadıysa (yerel dosyadan açılan sayfa) yine de gönder; yanıtı beklemeden başarılı say
+        await fetch('https://api.web3forms.com/submit', { method: 'POST', body: fd, mode: 'no-cors' });
+        return true;
+      }
+    }
+    { adres = 'https://formsubmit.co/ajax/' + ALICI; govde = Object.assign({ _template: 'table', _captcha: 'false' }, icerik); }
     const c = await fetch(adres, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(govde) });
     if (!c.ok) throw new Error('HTTP ' + c.status);
-    if (anahtarVar) { const j = await c.json().catch(() => ({})); if (j && j.success === false) throw new Error(j.message || 'gönderilemedi'); }
     return true;
   }
   SP.oneriKuyrugaEkle = function (o) { SP.durum.oneriKuyruk = (SP.durum.oneriKuyruk || []).concat([o]); SP.kaydet(); };
   async function kuyrukGonder() {
-    const k = SP.durum.oneriKuyruk || []; if (!k.length || !navigator.onLine) return;
+    const k = SP.durum.oneriKuyruk || []; if (!k.length) return;
     const kalan = [];
     for (const o of k) { try { await oneriGonder(o); } catch (h) { kalan.push(o); } }
     SP.durum.oneriKuyruk = kalan; SP.kaydet();
@@ -9827,9 +9842,9 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
         const o = okul();
         const kayit = { tur, mesaj: m, ad: ad.value.trim(), okul: o.ad, yer: [o.koy, o.ilce, o.il].filter(Boolean).join(' / '), tarih: new Date().toLocaleString('tr-TR') };
         SP.bildir('Gönderiliyor…');
-        oneriGonder(kayit).then(r => { if (r !== 'kopru') SP.bildir('💌 Teşekkürler! Öneriniz geliştiriciye iletildi.'); }).catch(() => {
+        oneriGonder(kayit).then(r => { if (r !== 'kopru') SP.bildir('💌 Teşekkürler! Öneriniz geliştiriciye iletildi.'); }).catch(h => {
           SP.durum.oneriKuyruk = (SP.durum.oneriKuyruk || []).concat([kayit]); SP.kaydet();
-          SP.bildir('İnternet bağlantısı yok gibi görünüyor. Öneriniz kaydedildi, bağlantı gelince gönderilecek.');
+          SP.bildir('Öneri şu an gönderilemedi (' + ((h && h.message) || 'bağlantı hatası') + '). Kaydedildi, daha sonra yeniden denenecek.');
         });
       } }]);
     setTimeout(() => mesaj.focus(), 60);
