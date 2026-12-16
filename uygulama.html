@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.4.0', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.4.4', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1025,6 +1025,9 @@ body.dusuk-guc .hv-ikon { filter: none; }
 .hv-o.hv-govde .hv-sicak { font-size: 1.5em; }
 .hv-k.hv-govde .hv-sicak { font-size: 1.5em; }
 .hv-zoom .hv-sicak { font-size: 2.5em; }
+/* Masaüstünde pencere araçların kenarından kesilir: dış gölge görünmez; derinlik içten verilir */
+body.masaustu .w::before { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .13), inset 0 2px 0 rgba(255, 255, 255, .38), inset 0 0 0 1px rgba(0, 0, 0, .07); }
+body.masaustu #ustbar button:not([hidden]) { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .35); }
 
 /* ===================== ETKİNLİKLER (tam ekran) ===================== */
 #etk-kok { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200000; }
@@ -3152,16 +3155,28 @@ SP.baslat = function () {
   const M = window.__MASAUSTU__ || {};
   SP.ekranGenisligi = () => M.alanG || screen.availWidth || window.innerWidth;
   let son = '', zaman = null;
-  const kutu = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? [Math.floor(r.left) - 4, Math.floor(r.top) - 4, Math.ceil(r.width) + 8, Math.ceil(r.height) + 8] : null; };
+  // Kutu: [x, y, genişlik, yükseklik, köşe yarıçapı]. Pencere tam bu şekilde kesilir: kenarda duvar kâğıdı izi kalmaz.
+  const kutu = (e, pay) => {
+    const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return null;
+    pay = pay || 0;
+    const st = getComputedStyle(e), yc = Math.min(parseFloat(st.borderTopLeftRadius) || 0, r.width / 2, r.height / 2);
+    return [Math.floor(r.left) - pay, Math.floor(r.top) - pay, Math.ceil(r.width) + pay * 2, Math.ceil(r.height) + pay * 2, Math.round(yc + pay)];
+  };
+  let sonTam = null;
   SP.alanBildir = function () {
     clearTimeout(zaman);
+    const tamMi = () => { const b = document.body; return b.classList.contains('etk-acik') || b.classList.contains('buyut-acik') || !!document.querySelector('.modal-arka, #etk-kok:not([hidden])'); };
+    // Büyütme / etkinlik açılıp kapanırken beklemeden bildir: pencere şekli hemen değişsin, görüntü kaymasın
+    const gecikme = tamMi() !== sonTam ? 0 : 120;
     zaman = setTimeout(() => {
       const b = document.body;
-      const tam = b.classList.contains('etk-acik') || b.classList.contains('buyut-acik') || !!document.querySelector('.modal-arka, #etk-kok:not([hidden])');
+      const tam = tamMi(); sonTam = tam;
       const parca = [];
       if (!tam) {
-        ['#ustbar', '#tuval', '#panel'].forEach(s => { const e = document.querySelector(s); if (e && !(s === '#panel' && !b.classList.contains('panel-acik'))) { const k = kutu(e); if (k) parca.push(k); } });
-        document.querySelectorAll('#bildirimler > *, .w').forEach(e => { const k = kutu(e); if (k) parca.push(k); });
+        // Boş hücreler dokunmayı almaz: alttaki masaüstü klasörleri kullanılabilir. Düzenlerken bütün ızgara alınır.
+        const duzen = b.classList.contains('duzenleme') || !!document.querySelector('#tuval.izgara-acik');
+        [duzen ? '#ustbar' : null, duzen ? '#tuval' : null, '#panel'].forEach(s => { const e = s && document.querySelector(s); if (e && !(s === '#panel' && !b.classList.contains('panel-acik'))) { const k = kutu(e); if (k) parca.push(k); } });
+        document.querySelectorAll('#bildirimler > *, .w:not(.gizli)' + (duzen ? '' : ', #ustbar button:not([hidden])')).forEach(e => { const k = kutu(e); if (k) parca.push(k); });
       }
       // Pencere genişliği: panonun, üst çubuğun ve açık panelin en solundan sağ kenara kadar
       let enSol = window.innerWidth;
@@ -3171,7 +3186,7 @@ SP.baslat = function () {
       const k = JSON.stringify(mesaj);
       if (k === son) return; son = k;
       try { KOPRU.postMessage(k); } catch (h) { }
-    }, 120);
+    }, gecikme);
   };
   SP.alanBildirZorla = () => { son = ''; SP.alanBildir(); };
   new MutationObserver(SP.alanBildir).observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
@@ -9614,7 +9629,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
 /* ===== Kodlama Atölyesi (Bt-Rehberi): ayrı dosya olarak bir kez indirilir, sonra çevrimdışı açılır ===== */
 (function () {
   const el = SP.el, ETK = SP.ETK;
-  const EKLER = {"kodlama-atolyesi.html": {"ozet": "60d464a5cbba", "boyut": 6236307}};
+  const EKLER = {"kodlama-atolyesi.html": {"ozet": "5e46cb1d8614", "boyut": 6236570}};
   const AD = 'kodlama-atolyesi.html';
   const KOPRU = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pano) || null;
   const bekleyen = {}; let sira = 0, bellek = null;
@@ -9670,8 +9685,19 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
       if (!bilgi) { yazi.textContent = 'Oyun dosyası bu sürümde yok.'; return; }
       const tema = ((SP.durum.ui || {}).tema === 'lise') ? 'dark' : 'light';
       const ilerle = o => { cubuk.style.width = Math.round(o * 100) + '%'; yazi.textContent = 'Oyun indiriliyor (yalnızca ilk açılışta): %' + Math.round(o * 100) + ' · ' + boyutYaz(bilgi.boyut); };
+      const ek = '#tema=' + tema + '&hafif=1';
+      const ayriPencere = adres => {
+        // Masaüstü programı oyunu ekran kartını kullanan ayrı, tam ekran bir pencerede açar (akıcı çalışsın diye)
+        KOPRU.postMessage(JSON.stringify({ tur: 'oyun_ac', adres: adres + ek, baslik: 'Kodlama Atölyesi' }));
+        yukleme.innerHTML = '';
+        yukleme.append(el('div', { class: 'ka-ikon' }, '🚗'), el('h2', null, 'Kodlama Atölyesi açıldı'),
+          el('p', null, 'Oyun tam ekran ayrı pencerede çalışıyor. Üstteki “✕ Panoya dön” düğmesiyle buraya dönersiniz.'),
+          el('button', { class: 'etk-btn ana buyuk', onclick: () => KOPRU.postMessage(JSON.stringify({ tur: 'oyun_ac', adres: adres + ek, baslik: 'Kodlama Atölyesi' })) }, '▶ Tekrar aç'));
+        SP.oyunKapandi = () => { SP.oyunKapandi = null; if (ETK.merkez) ETK.merkez(); };
+      };
       const ac = adres => {
-        const f = el('iframe', { class: 'ka-cerceve', src: adres + '#tema=' + tema, allow: 'fullscreen; autoplay', title: 'Kodlama Atölyesi' });
+        if (KOPRU && SP.yetenek && SP.yetenek.oyun && /^file:/.test(adres)) return ayriPencere(adres);
+        const f = el('iframe', { class: 'ka-cerceve', src: adres + ek, allow: 'fullscreen; autoplay', title: 'Kodlama Atölyesi' });
         f.addEventListener('load', () => yukleme.remove());
         kap.append(f);
         yazi.textContent = 'Oyun açılıyor…'; cubuk.style.width = '100%';
@@ -9696,11 +9722,11 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.4.0';
+  SP.SURUM = '3.4.4';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const ALICI = atob('bWVobWV0ZmF0aWhlcnRlbmxpQGdtYWlsLmNvbQ==');
-  const WEB3FORMS = '';
+  const WEB3FORMS = '801cd8c4-829b-41ef-816b-d6e66cbbb48a';
   const KOPRU = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pano) || null;
 
   /* ---------- Sürüm karşılaştırma ---------- */
@@ -9767,12 +9793,15 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
       _subject: 'Sınıf Panosu · ' + o.tur + (o.okul ? ' · ' + o.okul : ''),
       Tür: o.tur, Mesaj: o.mesaj, Gönderen: o.ad || '-', Okul: o.okul || '-', Yer: o.yer || '-', Sürüm: SP.SURUM, Tarih: o.tarih,
     };
-    if (KOPRU) { KOPRU.postMessage(JSON.stringify({ tur: 'eposta', alici: ALICI, web3forms: WEB3FORMS.indexOf('@@') < 0 ? WEB3FORMS : '', icerik, kayit: o })); return 'kopru'; }
+    const anahtarVar = WEB3FORMS && WEB3FORMS.indexOf('@@') < 0;
+    // Web3Forms ücretsiz planı yalnızca tarayıcıdan gönderimi kabul eder: masaüstünde de sayfa doğrudan gönderir
+    if (KOPRU && !anahtarVar) { KOPRU.postMessage(JSON.stringify({ tur: 'eposta', alici: ALICI, web3forms: '', icerik, kayit: o })); return 'kopru'; }
     let adres, govde;
-    if (WEB3FORMS && WEB3FORMS.indexOf('@@') < 0) { adres = 'https://api.web3forms.com/submit'; govde = Object.assign({ access_key: WEB3FORMS, subject: icerik._subject, from_name: 'Sınıf Panosu' }, icerik); }
+    if (anahtarVar) { adres = 'https://api.web3forms.com/submit'; govde = Object.assign({ access_key: WEB3FORMS, subject: icerik._subject, from_name: 'Sınıf Panosu' }, icerik); }
     else { adres = 'https://formsubmit.co/ajax/' + ALICI; govde = Object.assign({ _template: 'table', _captcha: 'false' }, icerik); }
     const c = await fetch(adres, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(govde) });
     if (!c.ok) throw new Error('HTTP ' + c.status);
+    if (anahtarVar) { const j = await c.json().catch(() => ({})); if (j && j.success === false) throw new Error(j.message || 'gönderilemedi'); }
     return true;
   }
   SP.oneriKuyrugaEkle = function (o) { SP.durum.oneriKuyruk = (SP.durum.oneriKuyruk || []).concat([o]); SP.kaydet(); };

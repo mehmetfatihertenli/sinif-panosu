@@ -278,6 +278,8 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         self.set_skip_pager_hint(True)
         self.stick()
         self.connect("configure-event", lambda *_: GLib.timeout_add(200, self._konum_denetle) and False)
+        # İlk bölge bilgisi gelene kadar pencere görünmesin (ekranı bir an duvar kâğıdıyla kaplamasın)
+        self.connect("realize", lambda *_: self._gorunur_sekil(cairo.Region(cairo.RectangleInt(0, 0, 1, 1))) if self._sekil_var() else None)
         self._yerles()
 
     def _yerles(self):
@@ -293,7 +295,9 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         if self.gizli:
             # Gizliyken pencere kapatılmaz (yeniden açınca donmasın diye), köşede 1 piksele iner
             x, y, g, h = alan.x + alan.width - 1, alan.y, 1, 1
-        elif self.tam_alan or not self.pano_genislik:
+        elif self.tam_alan or not self.pano_genislik or self._sekil_var():
+            # Şekil desteği varsa pencere hep ekran boyundadır; görünen kısım pencere şekliyle belirlenir.
+            # Böylece araç büyütülürken ya da etkinlik açılırken pencere yeniden boyutlanmaz, görüntü kaymaz.
             x, y, g, h = alan.x, alan.y, alan.width, alan.height
         else:
             # Normalde pencere yalnızca sağdaki pano sütunu kadardır; masaüstü simgeleri görünür
@@ -428,6 +432,14 @@ class PanoPenceresi(Gtk.ApplicationWindow):
 
     def _bekci(self):
         if not self.gizli and self.get_visible():
+            if self._hedef:
+                x, y, g, h = self._hedef
+                gx, gy = self.get_position()
+                gg, _ = self.get_size()
+                if abs(gx - x) > 2 or abs(gy - y) > 2 or abs(gg - g) > 2:
+                    self._duzeltme = 0
+                    self.resize(g, h)
+                    self.move(x, y)
             self._bolge_yenile()
             self._ustte_tut()
         return True
@@ -439,10 +451,17 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         x, y, g, h = self._hedef
         gx, gy = self.get_position()
         gg, gh = self.get_size()
-        if (abs(gx - x) > 2 or abs(gy - y) > 2 or abs(gg - g) > 2) and self._duzeltme < 4:
-            self._duzeltme += 1
-            self.resize(g, h)
-            self.move(x, y)
+        if abs(gx - x) > 2 or abs(gy - y) > 2 or abs(gg - g) > 2:
+            # Pencere yöneticisi ya da bir dokunma hareketi pencereyi kaydırdıysa yerine geri koy
+            # (çok sık düzeltip pencere yöneticisiyle çekişmemek için saniyede en fazla birkaç kez)
+            simdi = time.time()
+            if simdi - getattr(self, "_son_duzeltme", 0) > 10:
+                self._duzeltme = 0
+            if self._duzeltme < 12:
+                self._duzeltme += 1
+                self._son_duzeltme = simdi
+                self.resize(g, h)
+                self.move(x, y)
         elif hasattr(self, "web") and hasattr(self, "_geo"):
             self._calistir("SP.zeminKonum && SP.zeminKonum(%d, %d);" % (gx - self._geo.x, gy - self._geo.y))
         return False
@@ -584,7 +603,11 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         elif tur == "tani":
             self._tani_gonder(str(m.get("metin") or ""))
         elif tur == "yetenek":
-            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "py": paket_surumu()}) + ");")
+            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "py": paket_surumu()}) + ");")
+        elif tur == "oyun_ac":
+            adres = str(m.get("adres") or "")
+            if adres.startswith("file://") and "/sinif-panosu/" in adres:
+                OyunPenceresi(self, adres, str(m.get("baslik") or "Etkinlik"))
         elif tur == "ek":
             threading.Thread(target=self._ek_indir, args=(m,), daemon=True).start()
         elif tur == "hava":
@@ -601,13 +624,47 @@ class PanoPenceresi(Gtk.ApplicationWindow):
                 # Tüm pencere dokunmayı alsın
                 tum = cairo.RectangleInt(0, 0, max(1, self.get_allocated_width()), max(1, self.get_allocated_height()))
                 pencere.input_shape_combine_region(cairo.Region(tum), 0, 0)
+                self._gorunur_sekil(cairo.Region(tum))
                 return
             k = self.get_allocated_width() / max(1.0, float(m.get("g") or 1))
-            kutular = [cairo.RectangleInt(int(x * k), int(y * k), int(w * k) + 2, int(h * k) + 2)
-                       for x, y, w, h in m["kutular"]]
+            kutular = []
+            for parca in m["kutular"]:
+                x, y, w, h = [int(round(v * k)) for v in parca[:4]]
+                yc = int(round((parca[4] if len(parca) > 4 else 0) * k))
+                kutular.extend(self._yuvarlak(x, y, max(1, w), max(1, h), yc))
             pencere.input_shape_combine_region(cairo.Region(kutular), 0, 0)
+            # Görünür şekil de aynı: araçların arasındaki boşluklarda pano çizilmez,
+            # alttaki masaüstü simgeleri (klasörler) görünür ve kullanılabilir kalır
+            self._gorunur_sekil(cairo.Region(kutular))
         except (TypeError, ValueError, AttributeError) as h:
             print("Dokunma bölgesi ayarlanamadı:", h, file=sys.stderr)
+
+    def _sekil_var(self):
+        return cairo is not None and os.environ.get("SINIF_PANOSU_SEKIL") != "0" and getattr(self, "_sekil_ok", True)
+
+    def _gorunur_sekil(self, bolge):
+        if not self._sekil_var():
+            return
+        try:
+            self.shape_combine_region(bolge)
+        except (TypeError, ValueError, AttributeError) as h:
+            print("Pencere şekli ayarlanamadı, dar pencereye geçiliyor:", h, file=sys.stderr)
+            self._sekil_ok = False
+            self._yerles()
+
+    @staticmethod
+    def _yuvarlak(x, y, w, h, yc):
+        """Köşeleri yuvarlatılmış dikdörtgeni yatay şeritlerden oluşan bölgeye çevirir."""
+        yc = max(0, min(int(yc), w // 2, h // 2))
+        if yc < 2:
+            return [cairo.RectangleInt(x, y, w, h)]
+        l = [cairo.RectangleInt(x, y + yc, w, h - 2 * yc)]
+        for i in range(yc):
+            d = yc - i - 0.5
+            girinti = int(round(yc - (yc * yc - d * d) ** 0.5))
+            l.append(cairo.RectangleInt(x + girinti, y + i, w - 2 * girinti, 1))
+            l.append(cairo.RectangleInt(x + girinti, y + h - 1 - i, w - 2 * girinti, 1))
+        return l
 
     # ---- Güncelleme: yeni sürüm kullanıcı klasörüne indirilir, yönetici izni gerekmez ----
     def _guncelle(self, adresler, surum):
@@ -683,10 +740,11 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         try:
             if not ad.endswith(".html") or not re.match(r"^[0-9a-f]{6,40}$", ozet):
                 raise ValueError("geçersiz istek")
-            if os.path.isfile(yol):
-                with open(yol, "rb") as f:
-                    if hashlib.md5(f.read()).hexdigest().startswith(ozet):
-                        return yanit(True, GLib.filename_to_uri(yol, None))
+            for aday in (yol, os.path.join(PROGRAM_DIZINI, "ekler", ad)):
+                if os.path.isfile(aday):
+                    with open(aday, "rb") as f:
+                        if hashlib.md5(f.read()).hexdigest().startswith(ozet):
+                            return yanit(True, GLib.filename_to_uri(aday, None))
             son = None
             for adres in [a for a in (m.get("adresler") or []) if isinstance(a, str) and a.startswith("https://")]:
                 try:
@@ -784,6 +842,60 @@ class PanoPenceresi(Gtk.ApplicationWindow):
     def _bildir(self, metin):
         self._calistir("window.SP && SP.bildir(" + json.dumps(metin) + ");")
         return False
+
+
+class OyunPenceresi(Gtk.Window):
+    """3B oyunlar için ayrı, tam ekran pencere. Ana pano eski tahtalarda kararlı kalsın diye ekran kartı
+    hızlandırması olmadan çalışır; bu pencere ise oyunun akıcı olması için ekran kartını kullanır."""
+
+    def __init__(self, pano, adres, baslik):
+        super().__init__(title=baslik)
+        self.pano = pano
+        self.set_icon_name("sinif-panosu")
+        self.set_keep_above(True)
+        self.set_decorated(False)
+        katman = Gtk.Overlay()
+        self.add(katman)
+        icerik = WebKit2.UserContentManager()
+        baglam = pano.web.get_context() if hasattr(pano, "web") else None
+        web = WebKit2.WebView(web_context=baglam, user_content_manager=icerik) if baglam else WebKit2.WebView()
+        a = web.get_settings()
+        a.set_enable_javascript(True)
+        a.set_allow_file_access_from_file_urls(True)
+        for ad, deger in (("enable-webgl", True), ("enable-webaudio", True), ("enable-back-forward-navigation-gestures", False)):
+            try:
+                a.set_property(ad, deger)
+            except TypeError:
+                pass
+        if os.environ.get("SINIF_PANOSU_OYUN_GPU") != "0":
+            try:
+                a.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.ALWAYS)
+            except (AttributeError, TypeError):
+                pass
+        web.connect("context-menu", lambda *_: True)
+        katman.add(web)
+        kapat = Gtk.Button(label="✕  Panoya dön")
+        kapat.set_halign(Gtk.Align.CENTER)
+        kapat.set_valign(Gtk.Align.START)
+        kapat.set_margin_top(6)
+        kapat.get_style_context().add_class("oyun-kapat")
+        saglayici = Gtk.CssProvider()
+        saglayici.load_from_data(b".oyun-kapat { background: rgba(220,38,38,.92); color: #fff; font-weight: bold; font-size: 15px;"
+                                 b" border-radius: 20px; padding: 6px 18px; border: none; box-shadow: 0 2px 8px rgba(0,0,0,.35); }")
+        kapat.get_style_context().add_provider(saglayici, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        kapat.connect("clicked", lambda *_: self.destroy())
+        katman.add_overlay(kapat)
+        self.connect("key-press-event", lambda _w, o: (self.destroy(), True)[1] if o.keyval == Gdk.KEY_Escape else False)
+        self.connect("destroy", lambda *_: pano._calistir("window.SP && SP.oyunKapandi && SP.oyunKapandi();"))
+        ekran = Gdk.Display.get_default()
+        monitor = ekran.get_primary_monitor() or ekran.get_monitor(0)
+        geo = monitor.get_geometry()
+        self.move(geo.x, geo.y)
+        self.set_default_size(geo.width, geo.height)
+        self.show_all()
+        self.fullscreen()
+        self.present()
+        web.load_uri(adres)
 
 
 class PanoUygulamasi(Gtk.Application):

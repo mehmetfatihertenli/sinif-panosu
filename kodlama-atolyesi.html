@@ -4108,6 +4108,7 @@ three/build/three.module.js:
 */
 </script>
 <script type="module">
+window.__HAFIF=/hafif=1/.test(location.hash);window.__ORAN=function(){var d=Math.min(2,devicePixelRatio||1);if(!window.__HAFIF)return d;var g=Math.max(1,innerWidth);return Math.min(d,1,1280/g)};
 //#GEN-START
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 const LV=0.5,BASE=-0.55;
@@ -4463,15 +4464,15 @@ async function boot3D(){
  try{
   ({THREE,GLTFLoader,RoomEnvironment,EffectComposer,RenderPass,UnrealBloomPass,OutputPass}=window.__T);
  }catch(e){ld(0,'3B motor başlatılamadı. Dosyayı Chrome veya Firefox ile açmayı dene.');return}
- let ren;try{ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){ld(0,'Tarayıcın WebGL desteklemiyor.');return}
- ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ let ren;try{ren=new THREE.WebGLRenderer({canvas:cv,antialias:!window.__HAFIF,powerPreference:'high-performance'})}catch(e){ld(0,'Tarayıcın WebGL desteklemiyor.');return}
+ ren.setPixelRatio(window.__ORAN());ren.shadowMap.enabled=true;ren.shadowMap.type=(window.__HAFIF?THREE.PCFShadowMap:THREE.PCFSoftShadowMap);
  ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1;ren.outputColorSpace=THREE.SRGBColorSpace;
  const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-5,5,5,-5,.1,200);
  const pm=new THREE.PMREMGenerator(ren);const envTex=pm.fromScene(new RoomEnvironment(ren),.04).texture;scene.environment=envTex;
  const dimEnv=k=>{const room=new RoomEnvironment(ren);room.traverse(o=>{if(o.material){o.material=o.material.clone();if(o.material.color)o.material.color.multiplyScalar(k);if(o.material.emissive)o.material.emissive.multiplyScalar(k)}if(o.isLight)o.intensity*=k});return pm.fromScene(room,.04).texture};
  R3.envs={day:envTex,grey:dimEnv(.5),night:dimEnv(.12)};
  const hemi=new THREE.HemisphereLight('#fff','#444',1),sun=new THREE.DirectionalLight('#fff',2.5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(hemi,sun,sun.target);
- const comp=new EffectComposer(ren);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.3,.6,.9);comp.addPass(bloom);comp.addPass(new OutputPass());
+ const comp=new EffectComposer(ren);comp.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.3,.6,.9);comp.addPass(bloom);if(window.__HAFIF)bloom.enabled=false;comp.addPass(new OutputPass());
  Object.assign(R3,{ren,scene,cam,hemi,sun,comp,bloom,envTex});
  const AS=window.ASSETS||{},keys=Object.keys(AS);let done=0;
  const loader=new GLTFLoader(),texL=new THREE.TextureLoader();
@@ -4580,7 +4581,7 @@ function buildBg(w,h){
  const vg=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,night?'rgba(0,0,0,.4)':'rgba(0,0,0,.14)');c.fillStyle=vg;c.fillRect(0,0,w,h);
  return b;
 }
-function updateBackground(force){if(!S.lv||!R3.ready)return;const d=Math.min(2,devicePixelRatio||1),w=Math.max(2,Math.round(CW*d)),h=Math.max(2,Math.round(CH*d));const key=S.lv.u+curWx()+isNight()+w+'x'+h;if(!force&&R3.bgKey===key)return;R3.bgKey=key;if(R3.scene.background&&R3.scene.background.dispose)R3.scene.background.dispose();const t=new THREE.CanvasTexture(buildBg(w,h));t.colorSpace=THREE.SRGBColorSpace;R3.scene.background=t}
+function updateBackground(force){if(!S.lv||!R3.ready)return;const d=window.__ORAN(),w=Math.max(2,Math.round(CW*d)),h=Math.max(2,Math.round(CH*d));const key=S.lv.u+curWx()+isNight()+w+'x'+h;if(!force&&R3.bgKey===key)return;R3.bgKey=key;if(R3.scene.background&&R3.scene.background.dispose)R3.scene.background.dispose();const t=new THREE.CanvasTexture(buildBg(w,h));t.colorSpace=THREE.SRGBColorSpace;R3.scene.background=t}
 /* ---------- ışık ---------- */
 const WXL={gunesli:{h:1.15,s:2.6,sc:'#FFF1D6',hs:'#D8ECFF',hg:'#6B5A40'},bulutlu:{h:1.1,s:1.2,sc:'#EEF2F8',hs:'#DCE6F0',hg:'#5E5A55'},yagmurlu:{h:.85,s:.55,sc:'#C9D3DD',hs:'#B7C4D2',hg:'#3A3E44'},karli:{h:1.15,s:1.2,sc:'#F4F8FF',hs:'#EEF4FF',hg:'#9AA8BC'},buzlu:{h:1.05,s:1.8,sc:'#E6F6FF',hs:'#D8F2FF',hg:'#7FA7C0'},sisli:{h:1.0,s:.6,sc:'#E3E6E9',hs:'#E4E8EC',hg:'#6A6E73'}};
 function applyLighting(){
@@ -4758,7 +4759,7 @@ function updateCamera(t){
 }
 /* ---------- garaj (otopark katı) ---------- */
 function buildGarage3D(){
- const gcv=$('#garageCv');const ren=new THREE.WebGLRenderer({canvas:gcv,antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;
+ const gcv=$('#garageCv');const ren=new THREE.WebGLRenderer({canvas:gcv,antialias:!window.__HAFIF});ren.setPixelRatio(window.__ORAN());ren.shadowMap.enabled=true;ren.shadowMap.type=(window.__HAFIF?THREE.PCFShadowMap:THREE.PCFSoftShadowMap);ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;
  const sc=new THREE.Scene();sc.environment=R3.envTex;sc.fog=new THREE.Fog('#16181D',4,9);sc.background=new THREE.Color('#16181D');
  const cam=new THREE.PerspectiveCamera(30,2,.05,50);
  const hemi=new THREE.HemisphereLight('#E8ECF5','#2A2D35',1.1);sc.add(hemi);
@@ -4787,7 +4788,7 @@ function drawGarage(t){
  G.ren.render(G.sc,G.cam);
 }
 /* ============================== ANA DÖNGÜ ============================== */
-function resize(){const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;const d=Math.min(2,devicePixelRatio||1);fx.width=Math.round(CW*d);fx.height=Math.round(CH*d);if(R3.ren){R3.ren.setSize(CW,CH,false);R3.comp.setSize(CW,CH);R3.bloom.resolution.set(CW,CH);updateBackground()}}
+function resize(){const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;const d=window.__ORAN();fx.width=Math.round(CW*d);fx.height=Math.round(CH*d);if(R3.ren){R3.ren.setSize(CW,CH,false);R3.comp.setSize(CW,CH);R3.bloom.resolution.set(CW,CH);updateBackground()}}
 let lastT=0,nextBolt=0;
 const BOOSTC={mavi:['#4FC3FF','#B8ECFF'],altin:['#FFC94D','#FFF0B8']};
 function frame(now){
