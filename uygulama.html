@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.8.7', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.8.8', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1280,6 +1280,24 @@ body:not(.duzenleme) .w:not(.saydam)::after {
 .yp-tahta-liste { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .yp-tahta-satir { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(127,127,127,.1); }
 .yp-tahta-satir > span { flex: 1; min-width: 0; font-weight: 700; } .yp-tahta-satir small { opacity: .7; font-weight: 600; }
+/* Uygulama tanıtım videoları (Yardım menüsü) */
+.tn-alan { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--p-cizgi, rgba(128,128,128,.2)); }
+.tn-baslik { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tn-baslik b { font-size: 16px; }
+.tn-baslik small { color: var(--p-muted, #8e8e93); font-size: 12px; }
+.tn-serit { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 2px 2px 8px; scrollbar-width: thin; }
+.tn-kart { flex: 0 0 112px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tn-kapak { position: relative; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, #4c2a9a, #7a2a8c 60%, #b0307a); box-shadow: 0 0 0 2px #e0b84a, 0 4px 10px rgba(0,0,0,.25); }
+.tn-kapak img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tn-yer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.tn-no { position: absolute; top: 6px; left: 6px; min-width: 22px; height: 22px; border-radius: 11px; background: rgba(0,0,0,.55); color: #ffd76a; font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.tn-oynat { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 17px; display: flex; align-items: center; justify-content: center; padding-left: 3px; transition: transform .15s; }
+.tn-kart:active .tn-oynat { transform: translate(-50%,-50%) scale(.9); }
+.tn-yakinda { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.tn-kart strong { font-size: 13px; line-height: 1.2; }
+.tn-kart small { font-size: 11px; line-height: 1.2; color: var(--p-muted, #8e8e93); }
+.tn-kart.pasif { cursor: default; }
+.tn-kart.pasif .tn-kapak { filter: saturate(.5); opacity: .75; }
 
 /* ===================== ETKİNLİKLER (tam ekran) ===================== */
 #etk-kok { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200000; }
@@ -11989,13 +12007,74 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
   });
 })();
 
+/* ---- tanitim.js ---- */
+/* Uygulama tanıtım videoları: YouTube bağlantıları; uygulamada yer kaplamaz.
+   Liste uygulamaya gömülüdür; GitHub'daki tanitimlar.json güncellenince yeni sürüm gerekmeden yenilenir. */
+(function () {
+  const GOMULU = {"aciklama": "YouTube'a yüklediğiniz her videonun bağlantısını 'youtube' alanına yapıştırın. Boş olanlar uygulamada 'Yakında' görünür.", "videolar": [{"ad": "Sınıf Panosu nedir?", "alt": "Uygulamanın amacı", "ikon": "🌟", "youtube": "https://youtube.com/shorts/1Zvfjysqkg4"}, {"ad": "Nasıl kurulur?", "alt": "Kurulum ve ilk ayarlar", "ikon": "🛠️", "youtube": "https://youtube.com/shorts/5OEjdYzpj3k"}, {"ad": "Zil, saat ve zamanlayıcı", "alt": "Zaman araçları", "ikon": "⏰", "youtube": "https://youtube.com/shorts/sbm2cC-K4yA"}, {"ad": "Sınıf yönetimi araçları", "alt": "Yoklama, isim seçici, gruplar", "ikon": "👥", "youtube": "https://youtube.com/shorts/h1FAcJInV6A"}, {"ad": "Oturma Planı", "alt": "Sürükle-bırak yerleşim", "ikon": "🪑", "youtube": "https://youtube.com/shorts/-BkXnjM0Z7Y"}, {"ad": "Yıldız Panosu", "alt": "Davranış ödüllendirme", "ikon": "⭐", "youtube": "https://youtube.com/shorts/5XJTHUhuaW8"}, {"ad": "Etkinlikler ve oyunlar", "alt": "Etkinlikler merkezi", "ikon": "🎲", "youtube": "https://youtube.com/shorts/TgNnKC_BIY8"}, {"ad": "LGS ve bilgi araçları", "alt": "LGS, üniversiteler, konu dağılımı", "ikon": "🎯", "youtube": "https://youtube.com/shorts/yJ48epWIFJ0"}, {"ad": "Okul yöneticisi ve duyurular", "alt": "Yönetici sayfası", "ikon": "🏫", "youtube": "https://youtube.com/shorts/VWBA97eNKIE"}, {"ad": "Panonuzu kişiselleştirin", "alt": "Tema ve düzen", "ikon": "🎨", "youtube": "https://youtube.com/shorts/HOSzXeVanfA"}]};
+  SP.youtubeKimlik = function (s) {
+    s = String(s || '').trim(); if (!s) return '';
+    if (/^[\w-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);
+    return m ? m[1] : '';
+  };
+  function liste() {
+    const o = SP.durum.ui.tanitimlar;
+    return (o && Array.isArray(o.videolar) && o.videolar.length ? o : GOMULU || { videolar: [] }).videolar;
+  }
+  let sonYenileme = 0;
+  async function yenile() {
+    if (Date.now() - sonYenileme < 5 * 60 * 1000 || !SP.adresListesi) return false;
+    sonYenileme = Date.now();
+    for (const a of SP.adresListesi()) {
+      try {
+        const k = new AbortController(); const z = setTimeout(() => k.abort(), 6000);
+        const c = await fetch(a + 'tanitimlar.json?t=' + Date.now(), { cache: 'no-store', signal: k.signal }); clearTimeout(z);
+        if (!c.ok) continue;
+        const j = await c.json();
+        if (!j || !Array.isArray(j.videolar)) continue;
+        const once = JSON.stringify(SP.durum.ui.tanitimlar || null);
+        SP.durum.ui.tanitimlar = { videolar: j.videolar.slice(0, 40) }; SP.kaydet();
+        return once !== JSON.stringify(SP.durum.ui.tanitimlar);
+      } catch (h) { /* sıradaki adres */ }
+    }
+    return false;
+  }
+  function ac(v, id) {
+    const adres = /\/shorts\//.test(v.youtube) || !/[?&]v=|youtu\.be\//.test(v.youtube) ? 'https://www.youtube.com/shorts/' + id : 'https://www.youtube.com/watch?v=' + id;
+    const w = window.open(adres, '_blank', 'noopener');
+    if (w === null && !SP.masaustu) location.href = adres;
+    SP.bildir && SP.bildir('▶ Video tarayıcıda açılıyor…');
+  }
+  function kart(v, i) {
+    const id = SP.youtubeKimlik(v.youtube);
+    const yer = el('div', { class: 'tn-yer' }, el('span', null, v.ikon || '🎬'));
+    const kapak = el('div', { class: 'tn-kapak' }, yer);
+    const src = v.kapak || (id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '');
+    if (src) {
+      const img = el('img', { alt: '', loading: 'lazy', src, onload: () => yer.remove(), onerror: () => img.remove() });
+      kapak.prepend(img);
+    }
+    kapak.append(el('b', { class: 'tn-no' }, String(i + 1)), id ? el('span', { class: 'tn-oynat' }, '▶') : el('span', { class: 'tn-yakinda' }, 'Yakında'));
+    return el('button', { class: 'tn-kart' + (id ? '' : ' pasif'), title: v.ad, disabled: id ? null : true, onclick: () => id && ac(v, id) },
+      kapak, el('strong', null, v.ad), v.alt ? el('small', null, v.alt) : null);
+  }
+  SP.tanitimAlani = function () {
+    const serit = el('div', { class: 'tn-serit' });
+    const ciz = () => { serit.replaceChildren(...liste().map(kart)); };
+    ciz();
+    yenile().then(d => { if (d && serit.isConnected) ciz(); });
+    return el('div', { class: 'tn-alan' }, el('div', { class: 'tn-baslik' }, el('b', null, '🎬 Uygulama tanıtımları'), el('small', null, 'Dokunun, video YouTube\'da açılsın')), serit);
+  };
+})();
+
 /* ---- okul.js ---- */
 /* =====================================================================
  * Okul bilgileri, yardım menüsü, geliştiriciye öneri, güncelleme, Etkinlik aracı
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.8.7';
+  SP.SURUM = '3.8.8';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';
@@ -12293,6 +12372,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
   /* ---------- Yardım menüsü ---------- */
   SP.yardim = function () {
     const m = SP.modal('Nasıl kullanılır?', el('div', null,
+      SP.tanitimAlani ? SP.tanitimAlani() : null,
       el('ol', { class: 'yardim-liste' },
         el('li', null, 'Bir araca ', el('b', null, 'dokununca büyür'), '. Büyük görünümde ', el('b', null, '⚙'), ' ile ayarlarını değiştirir, ', el('b', null, '?'), ' ile nasıl çalıştığını okursunuz.'),
         el('li', null, 'Panoyu gizlemek ya da yeniden açmak için ekranın altındaki saatin yanında bulunan ', el('b', null, 'Sınıf Panosu simgesine'), ' dokunun.'),

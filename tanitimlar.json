@@ -1,0 +1,65 @@
+{
+ "aciklama": "YouTube'a yüklediğiniz her videonun bağlantısını 'youtube' alanına yapıştırın. Boş olanlar uygulamada 'Yakında' görünür.",
+ "videolar": [
+  {
+   "ad": "Sınıf Panosu nedir?",
+   "alt": "Uygulamanın amacı",
+   "ikon": "🌟",
+   "youtube": "https://youtube.com/shorts/1Zvfjysqkg4"
+  },
+  {
+   "ad": "Nasıl kurulur?",
+   "alt": "Kurulum ve ilk ayarlar",
+   "ikon": "🛠️",
+   "youtube": "https://youtube.com/shorts/5OEjdYzpj3k"
+  },
+  {
+   "ad": "Zil, saat ve zamanlayıcı",
+   "alt": "Zaman araçları",
+   "ikon": "⏰",
+   "youtube": "https://youtube.com/shorts/sbm2cC-K4yA"
+  },
+  {
+   "ad": "Sınıf yönetimi araçları",
+   "alt": "Yoklama, isim seçici, gruplar",
+   "ikon": "👥",
+   "youtube": "https://youtube.com/shorts/h1FAcJInV6A"
+  },
+  {
+   "ad": "Oturma Planı",
+   "alt": "Sürükle-bırak yerleşim",
+   "ikon": "🪑",
+   "youtube": "https://youtube.com/shorts/-BkXnjM0Z7Y"
+  },
+  {
+   "ad": "Yıldız Panosu",
+   "alt": "Davranış ödüllendirme",
+   "ikon": "⭐",
+   "youtube": "https://youtube.com/shorts/5XJTHUhuaW8"
+  },
+  {
+   "ad": "Etkinlikler ve oyunlar",
+   "alt": "Etkinlikler merkezi",
+   "ikon": "🎲",
+   "youtube": "https://youtube.com/shorts/TgNnKC_BIY8"
+  },
+  {
+   "ad": "LGS ve bilgi araçları",
+   "alt": "LGS, üniversiteler, konu dağılımı",
+   "ikon": "🎯",
+   "youtube": "https://youtube.com/shorts/yJ48epWIFJ0"
+  },
+  {
+   "ad": "Okul yöneticisi ve duyurular",
+   "alt": "Yönetici sayfası",
+   "ikon": "🏫",
+   "youtube": "https://youtube.com/shorts/VWBA97eNKIE"
+  },
+  {
+   "ad": "Panonuzu kişiselleştirin",
+   "alt": "Tema ve düzen",
+   "ikon": "🎨",
+   "youtube": "https://youtube.com/shorts/HOSzXeVanfA"
+  }
+ ]
+}
