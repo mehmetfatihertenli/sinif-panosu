@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.8.6', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.8.7', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1276,6 +1276,10 @@ body:not(.duzenleme) .w:not(.saydam)::after {
 .okul-kurum-durum:empty { display: none; }
 .okul-yonetimden input[disabled] { opacity: .85; background: rgba(201,162,39,.12) !important; border-color: #c9a227 !important; }
 .yp-tahta-secim { max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.tahta-adi-kilitli { flex: 1; font-size: 16px; padding: 10px 12px; border-radius: 10px; background: rgba(201,162,39,.12); border: 1.5px solid #c9a227; }
+.yp-tahta-liste { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.yp-tahta-satir { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(127,127,127,.1); }
+.yp-tahta-satir > span { flex: 1; min-width: 0; font-weight: 700; } .yp-tahta-satir small { opacity: .7; font-weight: 600; }
 
 /* ===================== ETKİNLİKLER (tam ekran) ===================== */
 #etk-kok { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200000; }
@@ -3197,7 +3201,7 @@ function panoAyarlari(g) {
     SP.yonetimAyarGrubu ? SP.yonetimAyarGrubu() : '',
     ui.grup('Sıfırla',
       el('div', { class: 'ayar-satir' },
-        el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla('Panodaki tüm araçlar silinecek ve başlangıç panosu yüklenecek. Önce yedek almanız önerilir.', 'Sıfırla', () => { const tema = SP.durum.ui.tema; SP.durum = bosDurum(); SP.durum.ui.tema = tema; varsayilanPano(); baslat2(); SP.hemenKaydet(); SP.bildir('Pano sıfırlandı'); }) }, '♻ Başlangıç panosu'),
+        el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla('Panodaki tüm araçlar silinecek ve başlangıç panosu yüklenecek. Önce yedek almanız önerilir.', 'Sıfırla', () => { const tema = SP.durum.ui.tema; const eski = SP.durum; SP.durum = bosDurum(); SP.durum.ui.tema = tema; okulBaginiKoru(eski, SP.durum); varsayilanPano(); baslat2(); SP.hemenKaydet(); SP.bildir('Pano sıfırlandı'); }) }, '♻ Başlangıç panosu'),
         el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla('Panodaki tüm araçlar silinecek.', 'Hepsini sil', () => { SP.durum.widgetlar = []; tumunuCiz(); SP.sec(null); SP.hemenKaydet(); }) }, '🧹 Boş pano'))));
 }
 
@@ -3220,6 +3224,12 @@ function yedekAl() {
   indir('sinif-panosu-yedek-' + t.getFullYear() + '-' + SP.iki(t.getMonth() + 1) + '-' + SP.iki(t.getDate()) + '.json', JSON.stringify(SP.durum, null, 1));
   if (!KOPRU) SP.bildir('⬇ Yedek dosyası indirildi');
 }
+/* Kurum kodu girilmiş tahtada okul bağlantısı sıfırlama ve yedekten yüklemeyle değişmez */
+function okulBaginiKoru(eski, yeni) {
+  if (!eski || !eski.okul || !eski.okul.kurum) return;
+  ['okul', 'tahtaId', 'tahtaAdi', 'tahtaAdiYonetim', 'politika', 'gorulenBildirimler'].forEach(k => { if (k in eski) yeni[k] = JSON.parse(JSON.stringify(eski[k])); });
+  if (eski.ui && eski.ui.yonetimAdresi) yeni.ui.yonetimAdresi = eski.ui.yonetimAdresi;
+}
 function yedekYukle() {
   const g = $('#dosya-sec');
   g.onchange = () => {
@@ -3231,7 +3241,7 @@ function yedekYukle() {
         if (!d || !Array.isArray(d.widgetlar)) throw new Error('biçim');
         SP.onayla('Mevcut pano, yedekteki pano ile değiştirilecek.', 'Geri yükle', () => {
           const b = bosDurum(); d.ui = Object.assign(b.ui, d.ui || {});
-          SP.durum = Object.assign(b, d); baslat2(); SP.hemenKaydet(); SP.bildir('✓ Yedek geri yüklendi');
+          const eski = SP.durum; SP.durum = Object.assign(b, d); okulBaginiKoru(eski, SP.durum); baslat2(); SP.hemenKaydet(); SP.bildir('✓ Yedek geri yüklendi');
         });
       } catch (h) { SP.bildir('Bu dosya geçerli bir pano yedeği değil.'); }
     };
@@ -6643,6 +6653,10 @@ SP.baslat = function () {
     try {
       const j = await istek({ islem: 'kontrol', kurum: k, tahta: tahtaKimlik(), ad: (SP.durum.tahtaAdi || SP.durum.baslik || 'Tahta').slice(0, 60) }, true);
       if ('ayar' in j) politikaUygula(j.ayar);
+      if (typeof j.tahtaAdi === 'string') {
+        if (j.tahtaAdi && (SP.durum.tahtaAdi !== j.tahtaAdi || !SP.durum.tahtaAdiYonetim)) { SP.durum.tahtaAdi = j.tahtaAdi; SP.durum.tahtaAdiYonetim = true; SP.kaydet(); SP.yay('tahtaAdi'); }
+        else if (!j.tahtaAdi && SP.durum.tahtaAdiYonetim) { SP.durum.tahtaAdiYonetim = false; SP.kaydet(); SP.yay('tahtaAdi'); }
+      }
       const l = j.bildirimler || [];
       SP.durum.yonetimBildirimleri = l; // araç listesi için
       const goruldu = SP.durum.gorulenBildirimler = SP.durum.gorulenBildirimler || [];
@@ -6881,8 +6895,17 @@ SP.baslat = function () {
     const ciz = () => { icerik.innerHTML = ''; (CIZICI[panelSekme] || CIZICI.duyuru)(); };
     const CIZICI = {
       duyuru() {
-        if (d.tahtalar && d.tahtalar.length) icerik.append(el('details', { class: 'yp-tahtalar' }, el('summary', null, 'Tahtaları göster'),
-          el('div', null, d.tahtalar.sort((a, b) => b.son - a.son).map(t => el('span', { class: 'yp-tahta' + (t.acik ? ' acik' : '') }, (t.acik ? '🟢 ' : '⚪ ') + t.ad)))));
+        if (d.tahtalar && d.tahtalar.length) icerik.append(el('details', { class: 'yp-tahtalar' }, el('summary', null, 'Tahtaları göster ve adlandır'),
+          el('div', { class: 'yp-tahta-liste' }, d.tahtalar.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map(t => el('div', { class: 'yp-tahta-satir' },
+            el('span', null, (t.acik ? '🟢 ' : '⚪ ') + t.ad, t.yonetimAdi ? el('small', null, ' · adı sizden') : null),
+            el('button', { class: 'btn', onclick: () => {
+              const g = el('input', { type: 'text', maxlength: 40, value: t.ad, placeholder: 'ör. 7-B Sınıfı' });
+              SP.modal('✏️ Tahtaya ad ver', el('div', null, SP.ui.grup('Tahta adı', g), el('p', { class: 'ipucu' }, 'Bu ad tahtada kilitlenir; öğretmenler değiştiremez.')), [
+                { ad: 'Vazgeç', fn: () => { } },
+                { ad: 'Kaydet', sinif: 'btn-ana', fn: () => { istek({ islem: 'tahtaAdlandir', anahtar: oturum.anahtar, tahta: t.id, ad: g.value.trim() }).then(() => { SP.bildir('✓ Tahta adı kaydedildi'); yenidenAc('duyuru'); }).catch(h => SP.bildir(h.message)); } }]);
+            } }, '✏️ Ad ver'),
+            el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla('"' + t.ad + '" tahtası listeden silinsin mi? Tahta yeniden açılırsa listeye döner.', 'Sil', () => istek({ islem: 'tahtaSil', anahtar: oturum.anahtar, tahta: t.id }).then(() => yenidenAc('duyuru')).catch(h => SP.bildir(h.message))) }, '🗑')))),
+          el('p', { class: 'ipucu' }, 'Verdiğiniz ad tahtada kilitlenir; öğretmenler değiştiremez.')));
         const baslik = el('input', { type: 'text', maxlength: 120, placeholder: 'Başlık (ör. Toplantı duyurusu)' });
         const metin = el('textarea', { rows: 4, maxlength: 3000, placeholder: 'Bildirim metni' });
         const baglanti = el('input', { type: 'url', placeholder: 'https://… (isteğe bağlı)' });
@@ -7055,10 +7078,57 @@ SP.baslat = function () {
     m.kutu.classList.add('yp-modal');
   }
 
-  SP.yonetimAyarGrubu = function () {
+  SP.yonetimAyarGrubu = function () { return ''; };
+  SP._eskiYonetimAyarGrubu = function () {
     const g = el('input', { type: 'url', placeholder: 'https://script.google.com/macros/s/…/exec', value: SP.durum.ui.yonetimAdresi || '', oninput: e => { SP.durum.ui.yonetimAdresi = e.target.value.trim(); SP.kaydet(); } });
     return el('details', { class: 'gelismis' }, el('summary', null, 'Gelişmiş: okul yönetimi sunucusu'), g,
       el('p', { class: 'ipucu' }, 'Boş bırakılırsa geliştiricinin varsayılan adresi kullanılır.'));
+  };
+
+  /* ---------- Tahta kilidi: kurum kodu ve tahta adı yönetici şifresiyle değişir ---------- */
+  let kilitAcikBitis = 0;
+  SP.tahtaKilitli = () => !!kurum() && Date.now() > kilitAcikBitis;
+  SP.kilidiAc = function (sonra) {
+    const k = kurum();
+    if (!k || Date.now() < kilitAcikBitis) return sonra();
+    if (!adres()) { SP.bildir('Yönetim sunucusuna ulaşılamıyor; kilit açılamadı.'); return; }
+    const sf = sifreKutusu('Yönetici şifresi'), hata = hataKutu();
+    const m = SP.modal('🔒 Yönetici onayı', el('div', null,
+      el('p', { class: 'ipucu', style: { marginTop: 0 } }, 'Kurum kodu ve tahta adı yalnızca okul yöneticisinin şifresiyle değiştirilebilir.'),
+      SP.ui.grup('Kurum ' + k + ' yönetici şifresi', sf), hata), [
+      { ad: 'Vazgeç', fn: () => { } },
+      { ad: 'Onayla', sinif: 'btn-ana', fn: () => {
+        hataYaz(hata, '');
+        istek({ islem: 'dogrula', kurum: k, sifre: sf.value }).then(() => {
+          kilitAcikBitis = Date.now() + 5 * 60 * 1000; m.kapat(); sonra();
+        }).catch(h => hataYaz(hata, /Bilinmeyen işlem/.test(h.message) ? 'Sunucu kodu eski; yöneticinin sunucuyu güncellemesi gerekiyor.' : h.message));
+        return false;
+      } }]);
+    setTimeout(() => sf.focus(), 100);
+  };
+  /* Kilit açıldıktan sonra: kurum kodu ve tahta adı */
+  SP.kurumDegistirModal = function () {
+    SP.kilidiAc(() => {
+      const o = SP.durum.okul = SP.durum.okul || {};
+      const kk = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', value: o.kurum || '', placeholder: 'Yalnızca rakam' });
+      const ad = el('input', { type: 'text', maxlength: 40, value: SP.durum.tahtaAdi || '', placeholder: 'ör. 7-B Sınıfı', disabled: !!SP.durum.tahtaAdiYonetim });
+      SP.modal('🏫 Kurum kodu ve tahta adı', el('div', null,
+        SP.ui.grup('Kurum kodu', kk),
+        SP.ui.grup('Bu tahtanın adı', ad, SP.durum.tahtaAdiYonetim ? el('p', { class: 'ipucu' }, 'Bu ad okul yöneticisi tarafından verildi; yönetici panelinden değiştirilir.') : null)), [
+        { ad: 'Vazgeç', fn: () => { } },
+        { ad: 'Kaydet', sinif: 'btn-ana', fn: () => {
+          const yeni = kk.value.replace(/\D/g, '');
+          if (yeni && !/^\d{5,8}$/.test(yeni)) { SP.bildir('Kurum kodu 5–8 haneli olmalı.'); return false; }
+          if (!SP.durum.tahtaAdiYonetim) SP.durum.tahtaAdi = ad.value.trim();
+          if (yeni !== (o.kurum || '')) {
+            // Başka okula geçiş: eski okulun yönetim ayarları bırakılır
+            SP.durum.okul = { kurum: yeni, soruldu: true }; SP.durum.politika = null; SP.durum.tahtaAdiYonetim = false;
+            stilGuncelle(); SP.okulCiz && SP.okulCiz(); SP.kaydet(); SP.yay('okul');
+            if (yeni) setTimeout(() => SP.okulModal(false), 200);
+          } else { SP.kaydet(); setTimeout(denetle, 300); }
+          SP.bildir('✓ Kaydedildi'); kilitAcikBitis = 0;
+        } }]);
+    });
   };
 
   SP.dinle('basladi', () => {
@@ -11925,7 +11995,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.8.6';
+  SP.SURUM = '3.8.7';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';
@@ -11976,7 +12046,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
           el('div', null, el('b', null, o.ad || ''), el('small', null, [o.koy, o.ilce, o.il].filter(Boolean).join(' / ')))),
         el('p', null, 'Kurum kodu: ', el('b', null, o.kurum || '')),
         el('p', { class: 'ipucu' }, '🔒 Okul bilgileri okul yöneticisi tarafından belirlenir ve tüm tahtalara otomatik gelir. Değişiklik için okul yöneticinize başvurun.')),
-        [{ ad: 'Tamam', sinif: 'btn-ana', fn: () => { } }]);
+        [{ ad: '🔒 Kurum kodunu değiştir', fn: () => { setTimeout(() => SP.kurumDegistirModal(), 150); } }, { ad: 'Tamam', sinif: 'btn-ana', fn: () => { } }]);
       return;
     }
     const alan = (ad, k, yer) => { const g = el('input', { type: 'text', placeholder: yer, value: o[k] || '' }); g.dataset.k = k; return SP.ui.grup(ad, g); };
@@ -11989,6 +12059,8 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
     const logoDugmeleri = [el('button', { class: 'btn', onclick: () => dosya.click() }, '📷 Logo seç'), el('button', { class: 'btn btn-tehlike', onclick: () => { logo = ''; ciz(); } }, 'Kaldır')];
     const kurumG = el('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Yalnızca rakam', value: o.kurum || '' });
     kurumG.dataset.k = 'kurum';
+    const kurumKilitli = SP.tahtaKilitli && SP.tahtaKilitli();
+    if (kurumKilitli) kurumG.disabled = true;
     const durum = el('p', { class: 'ipucu okul-kurum-durum' });
     const alanlar = el('div', null,
       alan('Okul adı', 'ad', 'ör. Atatürk İlkokulu'), alan('İl', 'il', 'ör. Konya'), alan('İlçe', 'ilce', 'ör. Selçuklu'), alan('Köy / mahalle (isteğe bağlı)', 'koy', 'ör. Bosna Hersek Mah.'),
@@ -12024,7 +12096,8 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
     kurumG.addEventListener('input', () => { clearTimeout(zaman); zaman = setTimeout(kurumDenetle, 500); });
     const govde = el('div', null,
       ilk ? el('p', { class: 'ipucu', style: { margin: '0 0 12px' } }, 'Kurum kodunuzu girin; okul yöneticiniz bilgileri girdiyse okul adı, il, ilçe ve logo kendiliğinden gelir.') : null,
-      SP.ui.grup('Kurum kodu', kurumG), durum, alanlar);
+      SP.ui.grup('Kurum kodu', kurumKilitli ? el('div', { class: 'ayar-satir' }, kurumG, el('button', { class: 'btn', onclick: () => { document.querySelectorAll('.modal-arka').forEach(m => m.remove()); SP.kurumDegistirModal(); } }, '🔒 Değiştir')) : kurumG,
+        kurumKilitli ? el('p', { class: 'ipucu' }, 'Kurum kodu yalnızca okul yöneticisinin şifresiyle değiştirilebilir.') : null), durum, alanlar);
     if (o.kurum) kurumDenetle();
     SP.modal(ilk ? '🏫 Okulunuzu tanıyalım' : '🏫 Okul bilgileri', govde, [
       { ad: ilk ? 'Sonra' : 'Vazgeç', fn: () => { if (ilk) { o.soruldu = true; SP.kaydet(); } } },
@@ -12044,9 +12117,17 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
       el('div', null, el('b', null, o.ad || 'Okul adı girilmedi'), el('small', null, [o.koy, o.ilce, o.il].filter(Boolean).join(' / ') || 'İl / ilçe girilmedi'))),
       el('button', { class: 'btn btn-tam', style: { marginTop: '8px' }, onclick: () => SP.okulModal(false) }, SP.okulKilitli && SP.okulKilitli() ? '🔒 Okul bilgileri (yönetimden)' : '✏️ Okul bilgilerini düzenle'),
       (() => {
-        // Yönetici duyuruyu seçili tahtalara gönderirken bu ad görünür
+        // Yönetici duyuruyu seçili tahtalara gönderirken bu ad görünür. Kurum kodu girilmiş tahtada yalnızca yönetici şifresiyle değişir.
+        const kilitli = SP.tahtaKilitli && SP.tahtaKilitli();
+        const ad = SP.durum.tahtaAdi || '';
+        if (kilitli || SP.durum.tahtaAdiYonetim) {
+          return el('div', { style: { marginTop: '12px' } }, el('label', { class: 'ayar-etiket' }, 'Bu tahtanın adı'),
+            el('div', { class: 'ayar-satir' }, el('b', { class: 'tahta-adi-kilitli' }, ad || 'Ad verilmedi'),
+              el('button', { class: 'btn', onclick: () => SP.kurumDegistirModal() }, '🔒 Değiştir')),
+            el('p', { class: 'ipucu' }, SP.durum.tahtaAdiYonetim ? 'Bu ad okul yöneticisi tarafından verildi.' : 'Tahta adı ve kurum kodu yalnızca okul yöneticisinin şifresiyle değiştirilebilir.'));
+        }
         let z = null;
-        const g = el('input', { type: 'text', maxlength: 40, placeholder: 'ör. 7-B Sınıfı, Fen Laboratuvarı', value: SP.durum.tahtaAdi || '' });
+        const g = el('input', { type: 'text', maxlength: 40, placeholder: 'ör. 7-B Sınıfı, Fen Laboratuvarı', value: ad });
         g.oninput = () => { SP.durum.tahtaAdi = g.value.trim(); SP.kaydet(); clearTimeout(z); z = setTimeout(() => SP.yonetimDenetle && SP.yonetimDenetle(), 1500); };
         return el('div', { style: { marginTop: '12px' } }, el('label', { class: 'ayar-etiket' }, 'Bu tahtanın adı'), g,
           el('p', { class: 'ipucu' }, 'Okul yöneticisi duyuruyu belirli tahtalara gönderirken tahtayı bu adla seçer.'));

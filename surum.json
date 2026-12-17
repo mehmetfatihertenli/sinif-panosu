@@ -1,7 +1,7 @@
 {
- "surum": "3.8.6",
+ "surum": "3.8.7",
  "tarih": "2026-12-17",
- "notlar": "Okul yöneticisi duyuruyu seçili tahtalara gönderebilir; tahtaya ad verilebilir.",
+ "notlar": "Tahta kilidi: kurum kodu ve tahta adı yalnızca yönetici şifresiyle değişir; yönetici tahtalara uzaktan ad verebilir.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }

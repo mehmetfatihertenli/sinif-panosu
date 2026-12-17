@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sınıf Panosu · Okul Yöneticisi</title>
+<style>
+  :root { --altin: #c9a227; --altin2: #e8c766; --ink: #1f2937; --soluk: #6b7280; --kart: #ffffff; --zemin: #f5f3ff; --ana: #5b2c83; --tehlike: #dc2626; --yesil: #16a34a;
+    --kabartma: inset 0 -3px 0 rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.45); }
+  * { box-sizing: border-box; }
+  html { margin: 0; min-height: 100%; background: linear-gradient(160deg, #1e1b4b 0%, #4c1d95 55%, #831843 100%) #4c1d95; }
+  body { margin: 0; }
+  body { font-family: "Inter", "Segoe UI", "Noto Sans", "DejaVu Sans", system-ui, sans-serif; color: var(--ink); min-height: 100vh;
+    background: transparent; padding: 16px 14px 40px; }
+  .kap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; align-items: center; gap: 12px; color: #fff; padding: 4px 2px 6px; }
+  header .logo { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; background: linear-gradient(160deg, #fbbf24, #b45309);
+    box-shadow: var(--kabartma), 0 0 0 2px var(--altin2); }
+  header b { display: block; font-size: 20px; } header small { color: var(--altin2); font-weight: 700; }
+  header .cikis { margin-left: auto; }
+  .kart { background: var(--kart); border-radius: 20px; padding: 18px; border: 3px solid var(--altin); box-shadow: inset 0 0 0 1px rgba(255,236,170,.6), 0 12px 30px rgba(0,0,0,.25); }
+  .kart h2 { margin: 0 0 12px; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+  label { display: block; font-size: 13px; font-weight: 800; color: var(--soluk); margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .03em; }
+  input, textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #e5e7eb; background: #fafafa; color: var(--ink); outline: 0; }
+  input:focus, textarea:focus, select:focus { border-color: var(--altin); box-shadow: 0 0 0 3px rgba(201,162,39,.25); background: #fff; }
+  textarea { resize: vertical; min-height: 110px; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  .btn { min-height: 48px; padding: 0 18px; border-radius: 99px; font-weight: 800; font-size: 15px; background: #f3f4f6; color: var(--ink); box-shadow: var(--kabartma), inset 0 0 0 1.5px #e5e7eb;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn:active { transform: scale(.97); } .btn:disabled { opacity: .5; }
+  .btn.ana { background: linear-gradient(160deg, #7b8cff, #5b2c83); color: #fff; box-shadow: var(--kabartma), 0 0 0 2px var(--altin); }
+  .btn.altin { background: var(--altin); color: #1f2937; }
+  .btn.tehlike { color: var(--tehlike); }
+  .btn.tam { width: 100%; margin-top: 16px; }
+  .btn.kucuk { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .satir { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .satir > * { flex: 1 1 auto; }
+  .hata { color: var(--tehlike); font-weight: 700; margin: 10px 0 0; }
+  .uyari { background: #fef3c7; color: #78350f; border-radius: 12px; padding: 12px 14px; font-weight: 700; margin: 0 0 4px; }
+  .ipucu { color: var(--soluk); font-size: 14px; margin: 8px 0 0; }
+  .sayilar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sayilar div { background: #fff; border: 2px solid var(--altin); border-radius: 16px; padding: 12px 6px; text-align: center; box-shadow: var(--kabartma); }
+  .sayilar b { display: block; font-size: 28px; line-height: 1.1; } .sayilar small { font-weight: 700; color: var(--soluk); font-size: 12px; }
+  details { margin-top: 12px; } summary { cursor: pointer; font-weight: 800; color: var(--ana); }
+  .tahtalar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tahtalar span { padding: 6px 12px; border-radius: 99px; background: #f3f4f6; font-size: 14px; font-weight: 700; }
+  .onizle { display: flex; align-items: center; gap: 10px; margin-top: 10px; } .onizle img { max-height: 120px; max-width: 60%; border-radius: 12px; border: 2px solid var(--altin); }
+  .liste { display: flex; flex-direction: column; gap: 8px; }
+  .oge { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #faf7ff; border: 1.5px solid #ede9fe; }
+  .oge > div { flex: 1; min-width: 0; } .oge b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .oge small { color: var(--soluk); }
+  .oge.bitti { opacity: .55; }
+  .bildirim { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #111827; color: #fff; padding: 12px 20px; border-radius: 99px; font-weight: 700;
+    border: 2px solid var(--altin); box-shadow: 0 10px 30px rgba(0,0,0,.4); z-index: 10; max-width: 92vw; text-align: center; }
+  .kime { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kime label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 12px; border: 1.5px solid #e5e7eb; background: #fafafa; cursor: pointer; }
+  .kime input { width: 20px; height: 20px; accent-color: var(--altin); }
+  .kime label:has(input:checked) { border-color: var(--altin); background: #fffbeb; }
+  .secim { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 10px; max-height: 300px; overflow-y: auto; }
+  .secim label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; background: #f3f4f6; cursor: pointer; font-weight: 700; }
+  .secim input { width: 20px; height: 20px; flex: none; accent-color: var(--altin); }
+  .secim span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .secim-ara { display: flex; gap: 6px; margin-top: 8px; }
+  [hidden] { display: none !important; }
+  footer { color: rgba(255,255,255,.7); text-align: center; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="kap">
+  <header>
+    <div class="logo">⭐</div>
+    <div><b>Okul Yöneticisi</b><small id="ust-kurum">Sınıf Panosu</small></div>
+    <button class="btn kucuk cikis" id="cikis" hidden>Çıkış</button>
+  </header>
+
+  <!-- Giriş -->
+  <form class="kart" id="giris" autocomplete="off">
+    <h2>🏫 Yönetici girişi</h2>
+    <p class="ipucu" style="margin-top:0">Aynı kurum koduna bağlı tüm akıllı tahtalara buradan duyuru gönderebilirsiniz.</p>
+    <label for="g-kurum">Kurum kodu</label>
+    <input id="g-kurum" inputmode="numeric" autocomplete="off" placeholder="Kurum kodu">
+    <label for="g-sifre">Şifre</label>
+    <input id="g-sifre" type="password" autocomplete="current-password" placeholder="Şifre">
+    <p class="hata" id="g-hata" hidden></p>
+    <button class="btn ana tam" type="submit" id="g-btn">Giriş yap</button>
+  </form>
+
+  <!-- Şifre değiştir -->
+  <form class="kart" id="sifre" hidden autocomplete="off">
+    <h2>🔐 Şifre değiştir</h2>
+    <p class="uyari" id="s-zorunlu" hidden>Güvenliğiniz için varsayılan şifreyi değiştirmeniz gerekiyor. Değiştirmeden duyuru gönderilemez.</p>
+    <div id="s-eski-kap"><label for="s-eski">Mevcut şifre</label><input id="s-eski" type="password" autocomplete="current-password"></div>
+    <label for="s-yeni">Yeni şifre (en az 6 karakter)</label><input id="s-yeni" type="password" autocomplete="new-password">
+    <label for="s-tekrar">Yeni şifre (tekrar)</label><input id="s-tekrar" type="password" autocomplete="new-password">
+    <p class="hata" id="s-hata" hidden></p>
+    <div class="satir" style="margin-top:16px"><button class="btn" type="button" id="s-vazgec">Vazgeç</button><button class="btn ana" type="submit" id="s-btn">Kaydet</button></div>
+  </form>
+
+  <!-- Panel -->
+  <div id="panel" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="kart">
+      <h2>📊 Tahtalar</h2>
+      <div class="sayilar">
+        <div><b id="p-kayitli">0</b><small>kayıtlı tahta</small></div>
+        <div><b id="p-acik">0</b><small>şu an açık</small></div>
+        <div><b id="p-etkin">0</b><small>etkin duyuru</small></div>
+      </div>
+      <details id="p-tahta-kap"><summary>Tahtaları göster</summary><div class="tahtalar" id="p-tahtalar"></div></details>
+    </div>
+
+    <form class="kart" id="duyuru" autocomplete="off">
+      <h2>📣 Yeni duyuru</h2>
+      <label for="d-baslik">Başlık</label><input id="d-baslik" maxlength="120" placeholder="ör. Öğretmenler kurulu">
+      <label for="d-metin">Metin</label><textarea id="d-metin" maxlength="3000" placeholder="Duyuru metni"></textarea>
+      <label>Görsel (isteğe bağlı)</label>
+      <div class="satir"><button class="btn" type="button" id="d-gorsel-sec">🖼️ Görsel seç / fotoğraf çek</button></div>
+      <input type="file" id="d-gorsel" accept="image/*" hidden>
+      <div class="onizle" id="d-onizle" hidden><img id="d-onizle-img" alt=""><button class="btn tehlike kucuk" type="button" id="d-gorsel-kaldir">Kaldır</button></div>
+      <label for="d-baglanti">Bağlantı (isteğe bağlı)</label><input id="d-baglanti" type="url" inputmode="url" placeholder="https://…">
+      <label>Kime gönderilsin?</label>
+      <div class="kime">
+        <label><input type="radio" name="kime" value="hepsi" checked> Tüm tahtalar</label>
+        <label><input type="radio" name="kime" value="secili"> Seçili tahtalar</label>
+      </div>
+      <div id="d-secim-kap" hidden>
+        <div class="secim-ara"><button class="btn kucuk" type="button" id="d-hepsini">Hepsini seç</button><button class="btn kucuk" type="button" id="d-hicbiri">Temizle</button><button class="btn kucuk" type="button" id="d-acik">Yalnız açık olanlar</button></div>
+        <div class="secim" id="d-secim"></div>
+        <p class="ipucu" id="d-secim-bos" hidden>Henüz kayıtlı tahta yok. Tahtalara kurum kodu girildiğinde burada görünür.</p>
+      </div>
+      <label for="d-sure">Tahtalarda gösterim süresi</label>
+      <select id="d-sure"><option value="1">1 saat</option><option value="6">6 saat</option><option value="24" selected>1 gün</option><option value="72">3 gün</option><option value="168">1 hafta</option></select>
+      <p class="hata" id="d-hata" hidden></p>
+      <button class="btn ana tam" type="submit" id="d-btn">📣 Tüm tahtalara gönder</button>
+      <p class="ipucu">Tahtalar duyuruyu en geç 1 dakika içinde ekranda gösterir.</p>
+    </form>
+
+    <div class="kart">
+      <h2>🗂️ Gönderilenler</h2>
+      <div class="liste" id="p-gecmis"><p class="ipucu">Henüz duyuru gönderilmedi.</p></div>
+    </div>
+
+    <div class="kart">
+      <h2>🔐 Hesap</h2>
+      <div class="satir"><button class="btn" id="p-sifre">Şifreyi değiştir</button><button class="btn tehlike" id="p-cikis">Çıkış yap</button></div>
+    </div>
+  </div>
+
+  <footer>Sınıf Panosu · Okul Yöneticisi</footer>
+</div>
+<div class="bildirim" id="bildirim" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  /* Sunucu adresi: sayfa Google'ın sunucusundan açıldıysa doğrudan çağrılır; ayrı bir siteden açıldıysa bu adres kullanılır */
+  var API = 'https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var oturum = null, bosZaman = null, sifreZorunlu = false, gorsel = '', tahtaListesi = [];
+
+  function api(veri) {
+    return new Promise(function (coz, red) {
+      var bitti = function (j) { if (j && j.hata) red(new Error(j.hata)); else coz(j || {}); };
+      if (window.google && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(bitti).withFailureHandler(function (h) { red(new Error((h && h.message) || 'Sunucuya ulaşılamadı')); }).sayfaIstek(veri);
+      } else {
+        if (!/^https:\/\//.test(API)) return red(new Error('Sunucu adresi ayarlanmamış.'));
+        fetch(API, { method: 'POST', body: JSON.stringify(veri), redirect: 'follow' })
+          .then(function (c) { if (!c.ok) throw new Error('Sunucu yanıtı: HTTP ' + c.status); return c.json(); }).then(bitti, function (h) { red(new Error(h.message || 'İnternet bağlantısını kontrol edin')); });
+      }
+    });
+  }
+  function bildir(m) { var b = $('bildirim'); b.textContent = m; b.hidden = false; clearTimeout(bildir.z); bildir.z = setTimeout(function () { b.hidden = true; }, 3500); }
+  function hata(id, m) { var e = $(id); e.textContent = m || ''; e.hidden = !m; }
+  function goster(ad) {
+    ['giris', 'sifre', 'panel'].forEach(function (k) { $(k).hidden = k !== ad; });
+    $('panel').style.display = ad === 'panel' ? 'flex' : 'none';
+    $('cikis').hidden = !oturum;
+    $('ust-kurum').textContent = oturum ? 'Kurum kodu ' + oturum.kurum : 'Sınıf Panosu';
+    window.scrollTo(0, 0);
+  }
+  function bosSay() { clearTimeout(bosZaman); bosZaman = setTimeout(function () { if (oturum) { cikis(); bildir('🔒 15 dakika işlem yapılmadığı için çıkış yapıldı.'); } }, 15 * 60 * 1000); }
+  function sakla() { try { if (oturum) sessionStorage.setItem('yonetici', JSON.stringify(oturum)); else sessionStorage.removeItem('yonetici'); } catch (h) { } }
+  function cikis() { if (oturum) api({ islem: 'cikis', anahtar: oturum.anahtar }).catch(function () { }); oturum = null; sakla(); clearTimeout(bosZaman); $('g-sifre').value = ''; goster('giris'); }
+  ['click', 'input', 'keydown', 'touchstart'].forEach(function (o) { document.addEventListener(o, function () { if (oturum) bosSay(); }, { passive: true }); });
+
+  /* Giriş */
+  $('giris').addEventListener('submit', function (e) {
+    e.preventDefault(); hata('g-hata', '');
+    var k = $('g-kurum').value.replace(/\D/g, ''), s = $('g-sifre').value;
+    if (!/^\d{5,8}$/.test(k)) return hata('g-hata', 'Kurum kodu yalnızca rakamlardan oluşmalı.');
+    if (!s) return hata('g-hata', 'Şifreyi girin.');
+    var b = $('g-btn'); b.disabled = true; b.textContent = 'Denetleniyor…';
+    api({ islem: 'giris', kurum: k, sifre: s }).then(function (j) {
+      oturum = { anahtar: j.anahtar, kurum: j.kurum }; sakla(); bosSay(); $('g-sifre').value = '';
+      if (!j.degisti) sifreAc(true, s); else panelYukle();
+    }, function (h) { hata('g-hata', h.message); }).then(function () { b.disabled = false; b.textContent = 'Giriş yap'; });
+  });
+
+  /* Şifre */
+  var eskiOtomatik = '';
+  function sifreAc(zorunlu, eski) {
+    sifreZorunlu = zorunlu; eskiOtomatik = eski || '';
+    $('s-zorunlu').hidden = !zorunlu; $('s-eski-kap').hidden = !!eski; $('s-eski').value = ''; $('s-yeni').value = ''; $('s-tekrar').value = '';
+    $('s-vazgec').textContent = zorunlu ? 'Çıkış' : 'Vazgeç'; hata('s-hata', ''); goster('sifre');
+  }
+  $('s-vazgec').addEventListener('click', function () { if (sifreZorunlu) cikis(); else goster('panel'); });
+  $('sifre').addEventListener('submit', function (e) {
+    e.preventDefault(); hata('s-hata', '');
+    var y = $('s-yeni').value;
+    if (y.length < 6) return hata('s-hata', 'Yeni şifre en az 6 karakter olmalı.');
+    if (y !== $('s-tekrar').value) return hata('s-hata', 'Yeni şifreler aynı değil.');
+    var b = $('s-btn'); b.disabled = true;
+    api({ islem: 'sifreDegistir', anahtar: oturum && oturum.anahtar, eski: eskiOtomatik || $('s-eski').value, yeni: y })
+      .then(function () { bildir('✓ Şifre değiştirildi'); panelYukle(); }, function (h) { hata('s-hata', h.message); if (/Oturum/.test(h.message)) cikis(); })
+      .then(function () { b.disabled = false; });
+  });
+  $('p-sifre').addEventListener('click', function () { sifreAc(false); });
+  $('p-cikis').addEventListener('click', function () { cikis(); bildir('🔒 Çıkış yapıldı'); });
+  $('cikis').addEventListener('click', function () { cikis(); bildir('🔒 Çıkış yapıldı'); });
+
+  /* Panel */
+  function tarih(t) { return new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  function panelYukle() {
+    if (!oturum) return goster('giris');
+    api({ islem: 'durum', anahtar: oturum.anahtar }).then(function (d) {
+      if (!d.degisti) return sifreAc(true);
+      $('p-kayitli').textContent = d.tahtaSayisi || 0; $('p-acik').textContent = d.acikTahta || 0;
+      var l = d.bildirimler || [], simdi = Date.now();
+      $('p-etkin').textContent = l.filter(function (b) { return b.durum !== 'kaldirildi' && b.bitis > simdi; }).length;
+      var tk = $('p-tahtalar'); tk.innerHTML = '';
+      (d.tahtalar || []).sort(function (a, b) { return b.son - a.son; }).forEach(function (t) { var s = document.createElement('span'); s.textContent = (t.acik ? '🟢 ' : '⚪ ') + t.ad; tk.appendChild(s); });
+      $('p-tahta-kap').hidden = !(d.tahtalar || []).length;
+      tahtaListesi = (d.tahtalar || []).slice().sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); }); secimCiz();
+      var g = $('p-gecmis'); g.innerHTML = '';
+      if (!l.length) { var p = document.createElement('p'); p.className = 'ipucu'; p.textContent = 'Henüz duyuru gönderilmedi.'; g.appendChild(p); }
+      l.forEach(function (b) {
+        var etkin = b.durum !== 'kaldirildi' && b.bitis > simdi;
+        var o = document.createElement('div'); o.className = 'oge' + (etkin ? '' : ' bitti');
+        var m = document.createElement('div'), bb = document.createElement('b'), sm = document.createElement('small');
+        bb.textContent = b.baslik || (b.metin || '').slice(0, 60) || (b.gorsel ? 'Görsel' : 'Bağlantı');
+        sm.textContent = tarih(b.tarih) + ' · ' + (b.hedef && b.hedef.length ? b.hedef.length + ' tahtaya' : 'tüm tahtalara') + (etkin ? ' · etkin' : b.durum === 'kaldirildi' ? ' · kaldırıldı' : ' · süresi doldu');
+        m.appendChild(bb); m.appendChild(sm); o.appendChild(m);
+        if (etkin) {
+          var k = document.createElement('button'); k.className = 'btn tehlike kucuk'; k.textContent = 'Kaldır';
+          k.onclick = function () { k.disabled = true; api({ islem: 'kaldir', anahtar: oturum.anahtar, id: b.id }).then(function () { bildir('Duyuru tahtalardan kaldırıldı'); panelYukle(); }, function (h) { bildir(h.message); k.disabled = false; }); };
+          o.appendChild(k);
+        }
+        g.appendChild(o);
+      });
+      goster('panel');
+    }, function (h) { bildir(h.message); if (/Oturum|giriş/i.test(h.message)) cikis(); });
+  }
+
+  /* Görsel: telefonda galeriden ya da kameradan; gönderilmeden önce küçültülür */
+  $('d-gorsel-sec').addEventListener('click', function () { $('d-gorsel').click(); });
+  $('d-gorsel').addEventListener('change', function () {
+    var f = this.files[0]; this.value = ''; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var o = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * o); c.height = Math.round(img.height * o);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        var q = .85, v = c.toDataURL('image/jpeg', q); while (v.length > 1400000 && q > .4) { q -= .15; v = c.toDataURL('image/jpeg', q); }
+        gorsel = v; $('d-onizle-img').src = v; $('d-onizle').hidden = false;
+      };
+      img.onerror = function () { bildir('Bu resim açılamadı'); };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  });
+  $('d-gorsel-kaldir').addEventListener('click', function () { gorsel = ''; $('d-onizle').hidden = true; });
+
+  $('duyuru').addEventListener('submit', function (e) {
+    e.preventDefault(); hata('d-hata', '');
+    var v = { islem: 'gonder', anahtar: oturum && oturum.anahtar, baslik: $('d-baslik').value.trim(), metin: $('d-metin').value.trim(), baglanti: $('d-baglanti').value.trim(), sureSaat: +$('d-sure').value, gorsel: gorsel };
+    if (kime() === 'secili') { v.hedefler = secililer(); if (!v.hedefler.length) return hata('d-hata', 'Duyurunun gideceği en az bir tahta seçin.'); }
+    if (!v.baslik && !v.metin && !v.gorsel && !v.baglanti) return hata('d-hata', 'Başlık, metin, görsel ya da bağlantıdan en az birini girin.');
+    if (v.baglanti && !/^https?:\/\//i.test(v.baglanti)) return hata('d-hata', 'Bağlantı http:// ya da https:// ile başlamalı.');
+    var b = $('d-btn'); b.disabled = true; b.textContent = 'Gönderiliyor…';
+    api(v).then(function () {
+      bildir('✓ Duyuru ' + (v.hedefler ? v.hedefler.length : $('p-kayitli').textContent) + ' tahtaya gönderildi');
+      $('d-baslik').value = ''; $('d-metin').value = ''; $('d-baglanti').value = ''; gorsel = ''; $('d-onizle').hidden = true; panelYukle();
+    }, function (h) { hata('d-hata', h.message); if (/Oturum/.test(h.message)) cikis(); })
+      .then(function () { b.disabled = false; dugmeYaz(); });
+  });
+
+  /* Kime: tüm tahtalar ya da seçilenler */
+  function kime() { var r = document.querySelector('input[name=kime]:checked'); return r ? r.value : 'hepsi'; }
+  function secililer() { return Array.prototype.map.call(document.querySelectorAll('#d-secim input:checked'), function (c) { return c.value; }); }
+  function dugmeYaz() { var n = secililer().length; $('d-btn').textContent = kime() === 'secili' ? '📣 Seçili ' + n + ' tahtaya gönder' : '📣 Tüm tahtalara gönder'; }
+  function secimCiz() {
+    var onceki = {}; secililer().forEach(function (i) { onceki[i] = 1; });
+    var k = $('d-secim'); k.innerHTML = '';
+    tahtaListesi.forEach(function (t) {
+      var l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span');
+      c.type = 'checkbox'; c.value = t.id; c.checked = !!onceki[t.id]; c.addEventListener('change', dugmeYaz);
+      s.textContent = (t.acik ? '🟢 ' : '⚪ ') + t.ad; l.title = t.acik ? 'Şu an açık' : 'Şu an kapalı'; l.appendChild(c); l.appendChild(s); k.appendChild(l);
+    });
+    $('d-secim-bos').hidden = !!tahtaListesi.length; dugmeYaz();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=kime]'), function (r) { r.addEventListener('change', function () { $('d-secim-kap').hidden = kime() !== 'secili'; dugmeYaz(); }); });
+  function hepsi(fn) { Array.prototype.forEach.call(document.querySelectorAll('#d-secim input'), function (c, i) { c.checked = fn(tahtaListesi[i]); }); dugmeYaz(); }
+  $('d-hepsini').addEventListener('click', function () { hepsi(function () { return true; }); });
+  $('d-hicbiri').addEventListener('click', function () { hepsi(function () { return false; }); });
+  $('d-acik').addEventListener('click', function () { hepsi(function (t) { return t.acik; }); });
+
+  /* Sayfa yenilenirse oturum sürer (aynı sekmede) */
+  try { oturum = JSON.parse(sessionStorage.getItem('yonetici') || 'null'); } catch (h) { oturum = null; }
+  if (oturum) { bosSay(); panelYukle(); } else goster('giris');
+})();
+</script>
+</body>
+</html>
