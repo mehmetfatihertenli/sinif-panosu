@@ -1,7 +1,7 @@
 {
- "surum": "3.7.0",
- "tarih": "2026-12-16",
- "notlar": "Okul yöneticisi: zil saatleri, araç ve etkinlik görünürlüğü, okul bilgileri ve logo tüm tahtalara otomatik uygulanır.",
+ "surum": "3.8.6",
+ "tarih": "2026-12-17",
+ "notlar": "Okul yöneticisi duyuruyu seçili tahtalara gönderebilir; tahtaya ad verilebilir.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }
