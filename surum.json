@@ -1,7 +1,7 @@
 {
- "surum": "3.8.9",
+ "surum": "3.9.0",
  "tarih": "2026-12-21",
- "notlar": "Alt panel (görev çubuğu) artık pano yüzünden kaybolmuyor; panel gelip gidince pano kendini yeniden yerleştiriyor.",
+ "notlar": "Sınıflar: 5-A, 5-B gibi ayrı sınıflar oluşturun; her sınıfın öğrenci listesi, yıldız puanları, oturma planı ve yoklaması ayrı tutulur. Üst çubuktan sınıf değiştirilir.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }

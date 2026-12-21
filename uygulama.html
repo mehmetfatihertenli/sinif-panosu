@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.8.9', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.9.0', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1298,6 +1298,23 @@ body:not(.duzenleme) .w:not(.saydam)::after {
 .tn-kart small { font-size: 11px; line-height: 1.2; color: var(--p-muted, #8e8e93); }
 .tn-kart.pasif { cursor: default; }
 .tn-kart.pasif .tn-kapak { filter: saturate(.5); opacity: .75; }
+/* Sınıflar (5-A, 5-B…) */
+.snf-sekmeler { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.snf-sekme { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 2px solid var(--p-cizgi, rgba(128,128,128,.25)); background: var(--p-kart, #fff); color: var(--p-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.snf-sekme small { font-size: 11px; font-weight: 700; background: rgba(128,128,128,.18); border-radius: 10px; padding: 1px 7px; }
+.snf-sekme.secili { border-color: #e0b84a; background: linear-gradient(135deg, #fff6d6, #ffe7a3); color: #5a3d00; box-shadow: 0 2px 8px rgba(224,184,74,.35); }
+.snf-sekme.snf-yeni { border-style: dashed; color: var(--p-accent, #6d4aff); }
+.snf-araclar { align-items: center; gap: 8px; flex-wrap: wrap; }
+.snf-araclar .ipucu { margin: 0 auto 0 0; }
+.snf-oneri { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.snf-secici { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.snf-kart { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 84px; border-radius: 16px; border: 2px solid var(--p-cizgi, rgba(128,128,128,.25)); background: var(--p-kart, #fff); color: var(--p-ink); font: inherit; cursor: pointer; }
+.snf-kart b { font-size: 24px; }
+.snf-kart small { font-size: 12px; color: var(--p-muted, #8e8e93); }
+.snf-kart.secili { border-color: #e0b84a; background: linear-gradient(135deg, #fff6d6, #ffe7a3); color: #5a3d00; }
+.snf-kart:active { transform: scale(.96); }
+.ust-sinif { font-weight: 800; }
+.ust-sinif[hidden] { display: none; }
 
 /* ===================== ETKİNLİKLER (tam ekran) ===================== */
 #etk-kok { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 200000; }
@@ -3405,6 +3422,7 @@ function baslat2() {
   SP.secili = null;
   tumunuCiz();
   izgaraCizgiGuncelle();
+  SP.yay('durumYuklendi');
   SP.aktifAyarla(true); // aktif/pasif ayrımı yok: araçlar her zaman kullanılabilir
   SP.modAyarla(false); // açılışta düzenleme modu kapalı: araca dokununca büyür
   // Faz 1 gibi düşük güçlü tahtalarda ağır görsel efektleri kapat
@@ -6399,7 +6417,7 @@ SP.baslat = function () {
             if (!SP.ogrenciListesi) return satirCoz((SP.durum.sinif || []).join('\n'));
             return SP.ogrenciListesi().map(function (o) { return { ad: (o.ad + ' ' + o.soyad).trim(), no: o.no || '', sy: o.soyad || '' }; });
           },
-          sinifAdi: function () { return 'Sınıfım'; },
+          sinifAdi: function () { return SP.aktifSinifAdi ? SP.aktifSinifAdi() : 'Sınıfım'; },
           dinle: function (f) { return SP.dinle('sinif', f); },
           kaydet: function () { ctx.kaydet(); SP.yay('oturma'); }
         });
@@ -6517,21 +6535,137 @@ SP.baslat = function () {
   SP.sinifDosyasiOku = async dosya => (await SP.sinifDosyasiOkuDetay(dosya)).map(o => (o.ad + ' ' + o.soyad).trim());
   SP.sinifMetniOku = metin => temizle(satirlardanOgrenciler(metin.split(/\r?\n/).map(s => s.split(/\t|;/))));
 
-  /* ---------- Ortak öğrenci listesi: {no, ad, soyad} ---------- */
+  /* ---------- Sınıflar (5-A, 5-B…): her sınıfın kendi öğrenci listesi ve kendi araç verileri ----------
+     SP.durum.ogrenciler / SP.durum.sinif her zaman ETKİN sınıfın listesidir; araçlar bunu kullanır.
+     Sınıf değişince öğrenciye bağlı araçların verisi (yıldız puanları, oturma planı, yoklama, isim seçici,
+     gruplar) o sınıfa ait kayıtla değiştirilir; böylece sınıflar birbirinin öğrencilerini görmez. */
   const tamAd = o => (o.ad + ' ' + o.soyad).trim();
-  SP.ogrenciListesi = function () {
+  const BAGLI = ['isim', 'grup', 'yoklama', 'yildizlar', 'oturma'];
+  const GORUNUM = ['baslik', 'tasarim', 'arkaRenk'];
+  const kopya = x => JSON.parse(JSON.stringify(x));
+  function eskiListe(d) {
+    if (Array.isArray(d.ogrenciler)) return d.ogrenciler;
+    // Eski düz isim listesinden çevir
+    return temizle((d.sinif || []).map(x => { const b = hucreBol(String(x)); const o = adAyir(b ? b[1] : String(x)); o.no = b ? b[0] : ''; return o; }));
+  }
+  function siniflariHazirla() {
     const d = SP.durum;
-    if (!Array.isArray(d.ogrenciler)) {
-      // Eski düz isim listesinden çevir
-      d.ogrenciler = temizle((d.sinif || []).map(x => { const b = hucreBol(String(x)); const o = adAyir(b ? b[1] : String(x)); o.no = b ? b[0] : ''; return o; }));
+    if (!Array.isArray(d.siniflar) || !d.siniflar.length) {
+      d.ogrenciler = eskiListe(d);
+      d.siniflar = [{ id: SP.uid(), ad: 'Sınıfım', ogrenciler: kopya(d.ogrenciler), veriler: {} }];
+      d.aktifSinif = d.siniflar[0].id;
     }
-    return d.ogrenciler.slice();
-  };
+    if (!d.siniflar.some(x => x.id === d.aktifSinif)) d.aktifSinif = d.siniflar[0].id;
+    const a = d.siniflar.find(x => x.id === d.aktifSinif);
+    if (!Array.isArray(d.ogrenciler)) d.ogrenciler = kopya(a.ogrenciler || []);
+    d.siniflar.forEach(x => { x.ogrenciler = x.ogrenciler || []; x.veriler = x.veriler || {}; });
+    return d.siniflar;
+  }
+  SP.siniflar = () => siniflariHazirla();
+  SP.aktifSinif = () => { const l = siniflariHazirla(); return l.find(x => x.id === SP.durum.aktifSinif) || l[0]; };
+  SP.aktifSinifAdi = () => SP.aktifSinif().ad;
+
+  SP.ogrenciListesi = function () { siniflariHazirla(); return SP.durum.ogrenciler.slice(); };
   SP.ogrenciKaydet = function (l) {
-    SP.durum.ogrenciler = l.map(o => ({ no: String(o.no || '').replace(/\D/g, '').slice(0, 6), ad: String(o.ad || '').trim(), soyad: String(o.soyad || '').trim() })).filter(o => o.ad);
-    SP.durum.sinif = SP.durum.ogrenciler.map(tamAd);
+    const d = SP.durum, a = SP.aktifSinif();
+    const eskiAdlar = (d.sinif || []).slice();
+    d.ogrenciler = l.map(o => ({ no: String(o.no || '').replace(/\D/g, '').slice(0, 6), ad: String(o.ad || '').trim(), soyad: String(o.soyad || '').trim() })).filter(o => o.ad);
+    d.sinif = d.ogrenciler.map(tamAd);
+    a.ogrenciler = kopya(d.ogrenciler);
+    // İsim Seçici ve Grup Oluşturucu sınıf listesini izlesin (elle özel liste yazılmışsa dokunma)
+    const yeniAdlar = d.sinif;
+    (d.widgetlar || []).forEach(w => {
+      if ((w.tur !== 'isim' && w.tur !== 'grup') || !w.veri) return;
+      const v = w.veri, il = v.isimler || [];
+      if (il.length && !il.every(x => eskiAdlar.indexOf(x) >= 0)) return;
+      if (JSON.stringify(il) === JSON.stringify(yeniAdlar)) return;
+      v.isimler = yeniAdlar.slice();
+      if (v.secilenler) v.secilenler = v.secilenler.filter(x => yeniAdlar.indexOf(x) >= 0);
+      if (v.son && yeniAdlar.indexOf(v.son) < 0) v.son = '';
+      if (v.gruplar) v.gruplar = [];
+      SP.widgetCiz && SP.widgetCiz(w);
+    });
     SP.kaydet(); SP.yay('sinif');
   };
+
+  function bagliVerileriDegistir(eski, yeni) {
+    const d = SP.durum, varOlan = {};
+    d.widgetlar.forEach(w => {
+      varOlan[w.id] = 1;
+      if (BAGLI.indexOf(w.tur) < 0) return;
+      eski.veriler[w.id] = w.veri;
+      let v = yeni.veriler[w.id];
+      if (!v) {
+        const t = SP.turler[w.tur];
+        v = t && t.varsayilan ? t.varsayilan() : {};
+        GORUNUM.forEach(k => { if (w.veri && w.veri[k] != null) v[k] = w.veri[k]; });
+        if ('isimler' in v) v.isimler = d.sinif.slice();
+      }
+      delete yeni.veriler[w.id];
+      w.veri = v;
+    });
+    // Panodan kaldırılmış araçların artık kayıtlarını temizle
+    d.siniflar.forEach(x => Object.keys(x.veriler).forEach(id => { if (!varOlan[id]) delete x.veriler[id]; }));
+  }
+  SP.sinifSec = function (id, sessiz) {
+    const d = SP.durum, eski = SP.aktifSinif(), yeni = d.siniflar.find(x => x.id === id);
+    if (!yeni || yeni === eski) return;
+    SP.buyutKapat && SP.buyutKapat();
+    eski.ogrenciler = kopya(d.ogrenciler);
+    d.ogrenciler = kopya(yeni.ogrenciler); d.sinif = d.ogrenciler.map(tamAd);
+    bagliVerileriDegistir(eski, yeni);
+    d.aktifSinif = yeni.id;
+    d.widgetlar.forEach(w => { if (BAGLI.indexOf(w.tur) >= 0 && SP.widgetCiz) SP.widgetCiz(w); });
+    SP.kaydet(); SP.yay('sinif'); SP.yay('oturma'); SP.yay('sinifDegisti', yeni);
+    if (!sessiz) SP.bildir('👥 ' + yeni.ad + ' sınıfı açıldı (' + d.ogrenciler.length + ' öğrenci)');
+  };
+  const adTemizle = ad => String(ad || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  SP.sinifEkle = function (ad) {
+    ad = adTemizle(ad); if (!ad) return null;
+    const l = siniflariHazirla();
+    if (l.some(x => x.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))) { SP.bildir('Bu adla bir sınıf zaten var.'); return null; }
+    if (l.length >= 40) { SP.bildir('En fazla 40 sınıf eklenebilir.'); return null; }
+    const s = { id: SP.uid(), ad, ogrenciler: [], veriler: {} };
+    l.push(s); SP.sinifSec(s.id, true); SP.kaydet();
+    return s;
+  };
+  SP.sinifAdlandir = function (id, ad) {
+    ad = adTemizle(ad); const s = siniflariHazirla().find(x => x.id === id); if (!s || !ad) return;
+    if (SP.durum.siniflar.some(x => x !== s && x.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'))) { SP.bildir('Bu adla bir sınıf zaten var.'); return; }
+    s.ad = ad; SP.kaydet(); SP.yay('sinif'); SP.yay('sinifDegisti', SP.aktifSinif());
+  };
+  SP.sinifSil = function (id) {
+    const l = siniflariHazirla(); if (l.length < 2) return;
+    if (SP.durum.aktifSinif === id) SP.sinifSec(l.find(x => x.id !== id).id, true);
+    SP.durum.siniflar = l.filter(x => x.id !== id); SP.kaydet(); SP.yay('sinifDegisti', SP.aktifSinif());
+  };
+  SP.sinifAdiSor = function (baslik, deger, tamam) {
+    const el = SP.el;
+    const g = el('input', { type: 'text', value: deger || '', maxlength: 24, placeholder: 'Örn. 5-A', autocomplete: 'off' });
+    const oneriler = el('div', { class: 'snf-oneri' }, ['5-A', '5-B', '5-C', '6-A', '7-A', '8-A'].map(x => el('button', { class: 'btn', onclick: () => { g.value = x; g.focus(); } }, x)));
+    SP.modal(baslik, el('div', null, el('label', { class: 'ipucu' }, 'Sınıf / şube adı'), g, deger ? null : oneriler),
+      [{ ad: 'Vazgeç', fn: () => { } }, { ad: 'Kaydet', sinif: 'btn-ana', fn: () => { if (!adTemizle(g.value)) { SP.bildir('Sınıf adını yazın.'); return false; } return tamam(g.value); } }]);
+    setTimeout(() => g.focus(), 100);
+  };
+  /* Üst çubuktaki hızlı sınıf seçici */
+  SP.sinifSeciciAc = function () {
+    const el = SP.el, l = siniflariHazirla();
+    let m = null;
+    const kutu = el('div', { class: 'snf-secici' }, l.map(x => el('button', { class: 'snf-kart' + (x.id === SP.durum.aktifSinif ? ' secili' : ''), onclick: () => { m && m.kapat(); SP.sinifSec(x.id); } },
+      el('b', null, x.ad), el('small', null, (x.id === SP.durum.aktifSinif ? SP.durum.ogrenciler : x.ogrenciler).length + ' öğrenci'))));
+    m = SP.modal('👥 Sınıf seçin', el('div', null, kutu, el('p', { class: 'ipucu' }, 'Yıldız puanları, oturma planı, yoklama ve gruplar her sınıf için ayrı tutulur.')),
+      [{ ad: '✎ Sınıfları düzenle', fn: () => { SP.panelAc && SP.panelAc('pano'); setTimeout(() => { const g = document.querySelector('.snf-sekmeler'); g && g.scrollIntoView({ block: 'center' }); }, 300); } }, { ad: 'Kapat', sinif: 'btn-ana', fn: () => { } }]);
+  };
+  function ustDugme() {
+    const ust = document.querySelector('#ustbar .ust-sag'); if (!ust) return;
+    let b = document.getElementById('btn-sinif');
+    if (!b) { b = SP.el('button', { id: 'btn-sinif', class: 'ust-btn ust-sinif', title: 'Sınıf seç', onclick: () => SP.sinifSeciciAc() }); ust.prepend(b); }
+    const l = siniflariHazirla();
+    b.hidden = l.length < 2;
+    b.textContent = '👥 ' + SP.aktifSinifAdi();
+  }
+  SP.dinle('durumYuklendi', () => setTimeout(ustDugme, 0));
+  SP.dinle('basladi', () => { siniflariHazirla(); ustDugme(); SP.dinle('sinifDegisti', ustDugme); SP.dinle('sinif', ustDugme); });
 
   /* Ayarlar → Sınıf listesi: okul no / ad / soyad tablosu */
   SP.sinifListesiEditoru = function () {
@@ -6540,7 +6674,7 @@ SP.baslat = function () {
     const kutu = el('div', { class: 'ogr-tablo' }), sayac = el('p', { class: 'ipucu' });
     let zaman = null;
     const kaydet = () => { clearTimeout(zaman); zaman = setTimeout(() => SP.ogrenciKaydet(l), 350); sayacYaz(); };
-    const sayacYaz = () => { sayac.textContent = l.filter(o => o.ad).length + ' öğrenci. İsim Seçici, Grup Oluşturucu, E-Yoklama, Yıldız Panosu ve Oturma Planı bu listeyi kullanır.'; };
+    const sayacYaz = () => { const sk = kutu.parentNode && kutu.parentNode.querySelector('.snf-sekme.secili small'); if (sk) sk.textContent = String(l.filter(o => o.ad).length); sayac.textContent = SP.aktifSinifAdi() + ': ' + l.filter(o => o.ad).length + ' öğrenci. İsim Seçici, Grup Oluşturucu, E-Yoklama, Yıldız Panosu ve Oturma Planı bu listeyi kullanır.'; };
     function ciz() {
       kutu.innerHTML = '';
       kutu.append(el('div', { class: 'ogr-satir ogr-baslik' }, el('span', null, 'Okul no'), el('span', null, 'Adı'), el('span', null, 'Soyadı'), el('span')));
@@ -6557,7 +6691,7 @@ SP.baslat = function () {
       try {
         const y = await SP.sinifDosyasiOkuDetay(f);
         if (!y.length) { SP.bildir('Dosyada öğrenci adı bulunamadı.'); return; }
-        SP.onayla(y.length + ' öğrenci bulundu: ' + y.slice(0, 3).map(o => (o.no ? o.no + ' ' : '') + tamAd(o)).join(', ') + (y.length > 3 ? '…' : '') + '. Mevcut liste bununla değiştirilsin mi?', 'Listeyi yükle', () => {
+        SP.onayla(SP.aktifSinifAdi() + ' için ' + y.length + ' öğrenci bulundu: ' + y.slice(0, 3).map(o => (o.no ? o.no + ' ' : '') + tamAd(o)).join(', ') + (y.length > 3 ? '…' : '') + '. Bu sınıfın listesi bununla değiştirilsin mi?', 'Listeyi yükle', () => {
           l = y; SP.ogrenciKaydet(l); ciz(); SP.bildir('✓ ' + l.length + ' öğrenci yüklendi');
         });
       } catch (h) { SP.bildir(h.message || 'Dosya okunamadı'); }
@@ -6571,14 +6705,28 @@ SP.baslat = function () {
         } }]);
       setTimeout(() => t.focus(), 100);
     }
-    ciz();
-    return el('div', null, kutu,
+    const sekmeler = el('div', { class: 'snf-sekmeler' });
+    function sekmeCiz() {
+      const ls = SP.siniflar(), a = SP.aktifSinif();
+      sekmeler.replaceChildren(
+        ...ls.map(x => el('button', { class: 'snf-sekme' + (x === a ? ' secili' : ''), onclick: () => { if (x !== a) { SP.sinifSec(x.id); l = SP.ogrenciListesi(); ciz(); sekmeCiz(); } } },
+          x.ad, el('small', null, String((x === a ? SP.durum.ogrenciler : x.ogrenciler).length)))),
+        el('button', { class: 'snf-sekme snf-yeni', onclick: () => SP.sinifAdiSor('＋ Yeni sınıf', '', ad => { if (!SP.sinifEkle(ad)) return false; l = SP.ogrenciListesi(); ciz(); sekmeCiz(); SP.bildir('✓ ' + SP.aktifSinifAdi() + ' oluşturuldu. Şimdi öğrencilerini ekleyin.'); }) }, '＋ Yeni sınıf'));
+      sinifAraclari.replaceChildren(
+        el('span', { class: 'ipucu' }, 'Düzenlenen sınıf: ', el('b', null, a.ad)),
+        el('button', { class: 'btn', onclick: () => SP.sinifAdiSor('✎ Sınıfın adı', a.ad, ad => { SP.sinifAdlandir(a.id, ad); sekmeCiz(); }) }, '✎ Adı'),
+        ls.length > 1 ? el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla(a.ad + ' sınıfı, öğrenci listesi ve bu sınıfa ait yıldız puanları, oturma planı ve yoklamalarla birlikte silinsin mi?', 'Sınıfı sil', () => { SP.sinifSil(a.id); l = SP.ogrenciListesi(); ciz(); sekmeCiz(); }) }, '🗑 Sınıfı sil') : null);
+    }
+    const sinifAraclari = el('div', { class: 'ayar-satir snf-araclar' });
+    const sinifDinle = SP.dinle('sinifDegisti', () => { if (!sekmeler.isConnected) { sinifDinle(); return; } l = SP.ogrenciListesi(); ciz(); sekmeCiz(); });
+    ciz(); sekmeCiz();
+    return el('div', null, sekmeler, sinifAraclari, kutu,
       el('div', { class: 'ayar-satir ogr-dugmeler' },
         el('button', { class: 'btn', onclick: () => { l.push({ no: '', ad: '', soyad: '' }); ciz(); const s = kutu.querySelectorAll('.ogr-satir'); const son = s[s.length - 1]; son && son.querySelector('input').focus(); } }, '＋ Öğrenci ekle'),
         el('button', { class: 'btn', onclick: yapistir }, '📋 Toplu yapıştır'),
         el('button', { class: 'btn', onclick: () => dosya.click() }, '📄 Dosyadan yükle'), dosya,
         el('button', { class: 'btn', onclick: () => { l.sort((a, b) => (Number(a.no) || 1e9) - (Number(b.no) || 1e9) || tamAd(a).localeCompare(tamAd(b), 'tr')); SP.ogrenciKaydet(l); ciz(); } }, '↕ Numaraya göre sırala'),
-        el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla('Sınıf listesindeki tüm öğrenciler silinsin mi?', 'Listeyi temizle', () => { l = []; SP.ogrenciKaydet(l); ciz(); }) }, '🗑 Temizle')),
+        el('button', { class: 'btn btn-tehlike', onclick: () => SP.onayla(SP.aktifSinifAdi() + ' sınıfındaki tüm öğrenciler silinsin mi?', 'Listeyi temizle', () => { l = []; SP.ogrenciKaydet(l); ciz(); }) }, '🗑 Temizle')),
       sayac);
   };
 })();
@@ -12074,7 +12222,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.8.9';
+  SP.SURUM = '3.9.0';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';
