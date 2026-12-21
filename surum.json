@@ -1,7 +1,7 @@
 {
- "surum": "3.8.8",
- "tarih": "2026-12-17",
- "notlar": "Yardım (?) menüsüne Uygulama tanıtımları eklendi: videolar YouTube’da açılır, uygulamada yer kaplamaz.",
+ "surum": "3.8.9",
+ "tarih": "2026-12-21",
+ "notlar": "Alt panel (görev çubuğu) artık pano yüzünden kaybolmuyor; panel gelip gidince pano kendini yeniden yerleştiriyor.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }

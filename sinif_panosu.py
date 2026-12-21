@@ -285,12 +285,7 @@ class PanoPenceresi(Gtk.ApplicationWindow):
     def _yerles(self):
         if self.pencere_modu:
             return
-        ekran = Gdk.Display.get_default()
-        monitor = ekran.get_primary_monitor() or ekran.get_monitor(0)
-        alan = monitor.get_workarea()  # paneller (görev çubuğu) hariç alan
-        if alan.width < 200 or alan.height < 200:
-            alan = monitor.get_geometry()
-        geo = monitor.get_geometry()
+        alan, geo = self._kullanilabilir_alan()
         self._alan, self._geo = alan, geo
         if self.gizli:
             # Gizliyken pencere kapatılmaz (yeniden açınca donmasın diye), köşede 1 piksele iner
@@ -310,6 +305,68 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         self.move(x, y)
         if hasattr(self, "web"):
             self._calistir("SP.zeminKonum && SP.zeminKonum(%d, %d);" % (x - geo.x, y - geo.y))
+
+    def _kullanilabilir_alan(self):
+        """Görev çubuğu (alt panel) hariç alanı verir; panel hiçbir koşulda örtülmez.
+        Oturum açılışında pano panelden önce başlayabilir ya da panel bir an kaybolabilir; o sırada
+        çalışma alanı tüm ekran görünür. Pano tüm ekranı kaplarsa pencere yöneticisi onu tam ekran sayar
+        ve alt paneli gizler. Bu yüzden son bilinen panel alanı kullanılır, o da yoksa pano ekrandan
+        en az bir piksel kısa tutulur (tam ekran sayılmaz). Çalışma alanı düzelince bekçi yeniden yerleştirir."""
+        ekran = Gdk.Display.get_default()
+        monitor = ekran.get_primary_monitor() or ekran.get_monitor(0)
+        geo, alan = monitor.get_geometry(), monitor.get_workarea()
+        ham = (alan.x, alan.y, alan.width, alan.height)
+        self._ham_alan = ham
+        if alan.width < 200 or alan.height < 200:
+            alan = geo
+        tam_ekran = alan.width >= geo.width and alan.height >= geo.height
+        anahtar = "%dx%d+%d+%d" % (geo.width, geo.height, geo.x, geo.y)
+        if not tam_ekran:
+            if self._son_alan_oku().get(anahtar) != [alan.x, alan.y, alan.width, alan.height]:
+                self._son_alan_yaz(anahtar, [alan.x, alan.y, alan.width, alan.height])
+            return alan, geo
+        k = self._son_alan_oku().get(anahtar)
+        r = Gdk.Rectangle()
+        if k and len(k) == 4 and k[2] >= 200 and k[3] >= 200:
+            r.x, r.y, r.width, r.height = k
+        else:
+            r.x, r.y, r.width, r.height = geo.x, geo.y, geo.width, geo.height - 1
+        return r, geo
+
+    def _son_alan_oku(self):
+        if getattr(self, "_alan_bellek", None) is None:
+            try:
+                with open(os.path.join(VERI_DIZINI, "calisma-alani.json"), encoding="utf-8") as f:
+                    self._alan_bellek = json.load(f) or {}
+            except (OSError, ValueError):
+                self._alan_bellek = {}
+        return self._alan_bellek
+
+    def _son_alan_yaz(self, anahtar, deger):
+        self._son_alan_oku()[anahtar] = deger
+        try:
+            os.makedirs(VERI_DIZINI, exist_ok=True)
+            atomik_yaz(os.path.join(VERI_DIZINI, "calisma-alani.json"), json.dumps(self._alan_bellek))
+        except OSError:
+            pass
+
+    def _alan_degisti_mi(self):
+        try:
+            ekran = Gdk.Display.get_default()
+            monitor = ekran.get_primary_monitor() or ekran.get_monitor(0)
+            a, g = monitor.get_workarea(), monitor.get_geometry()
+            simdi = (a.x, a.y, a.width, a.height)
+            eski = getattr(self, "_ham_alan", None)
+            geo = getattr(self, "_geo", None)
+            return simdi != eski or geo is None or (g.x, g.y, g.width, g.height) != (geo.x, geo.y, geo.width, geo.height)
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _tam_ekrandan_cik(self):
+        # Pencere yöneticisi panoyu tam ekrana aldıysa (alt panel gizlenir) geri al
+        p = self.get_window()
+        if p is not None and p.get_state() & Gdk.WindowState.FULLSCREEN:
+            self.unfullscreen()
 
     def _odaklan(self, *_):
         # Klavyenin (ekran klavyesi dahil) panoya yazabilmesi için tıklanınca odağı al
@@ -431,6 +488,12 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             print("Pencere sırası denetlenemedi:", h, file=sys.stderr)
 
     def _bekci(self):
+        if not self.pencere_modu and self._alan_degisti_mi():
+            # Alt panel geldi/gitti ya da boyutu değişti: panoyu yeni alana yerleştir
+            self._ekran_degisti()
+            return True
+        if not self.pencere_modu:
+            self._tam_ekrandan_cik()
         if not self.gizli and self.get_visible():
             if self._hedef:
                 x, y, g, h = self._hedef
