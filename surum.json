@@ -1,7 +1,7 @@
 {
- "surum": "3.9.3",
+ "surum": "3.9.4",
  "tarih": "2026-12-22",
- "notlar": "Yeni etkinlik: Güneş Sistemi (kamerayla el hareketleri ya da dokunarak 3B gezegenler). Etkinlik giriş ekranları yenilendi; kamera gibi gereksinimi olan etkinlikler açılmadan önce uyarı verir.",
+ "notlar": "Güneş Sistemi artık tahtanın tarayıcısında (Chrome/Chromium) açılıyor; el tanıma orada çalışır.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }

@@ -666,11 +666,13 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         elif tur == "tani":
             self._tani_gonder(str(m.get("metin") or ""))
         elif tur == "yetenek":
-            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "py": paket_surumu()}) + ");")
+            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "disac": 1, "py": paket_surumu()}) + ");")
         elif tur == "oyun_ac":
             adres = str(m.get("adres") or "")
             if adres.startswith("file://") and "/sinif-panosu/" in adres:
                 OyunPenceresi(self, adres, str(m.get("baslik") or "Etkinlik"))
+        elif tur == "tarayici_ac":
+            self._tarayicida_ac(str(m.get("adres") or ""))
         elif tur == "ek":
             threading.Thread(target=self._ek_indir, args=(m,), daemon=True).start()
         elif tur == "hava":
@@ -790,6 +792,36 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         except OSError:
             yol = ""
         self._calistir("window.SP && SP.taniGonder && SP.taniGonder(" + json.dumps(metin) + "," + json.dumps(yol) + ");")
+
+    def _tarayicida_ac(self, adres):
+        """Kamerayla el tanıyan etkinlikleri (MediaPipe) sistem tarayıcısında açar: gömülü WebKit
+        kamera görüntüsünü el tanımaya aktaramayabiliyor. Önce Chrome/Chromium, yoksa varsayılan tarayıcı."""
+        def yanit(tamam, ne):
+            self._calistir("window.SP && SP.tarayiciSonuc && SP.tarayiciSonuc(" + ("true" if tamam else "false") + "," + json.dumps(ne) + ");")
+        try:
+            yol = GLib.filename_from_uri(adres)[0] if adres.startswith("file://") else ""
+        except GLib.Error:
+            yol = ""
+        izinli = [os.path.realpath(os.path.join(VERI_DIZINI, "ekler")), os.path.realpath(os.path.join(PROGRAM_DIZINI, "ekler"))]
+        gercek = os.path.realpath(yol) if yol else ""
+        if not gercek.endswith(".html") or not os.path.isfile(gercek) or not any(gercek.startswith(d + os.sep) for d in izinli):
+            return yanit(False, "geçersiz dosya")
+        uri = GLib.filename_to_uri(gercek, None)
+        import shutil
+        for ad in ("google-chrome-stable", "google-chrome", "chromium", "chromium-browser"):
+            yolu = shutil.which(ad)
+            if yolu:
+                try:
+                    subprocess.Popen([yolu, "--app=" + uri, "--start-fullscreen", "--autoplay-policy=no-user-gesture-required"],
+                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                    return yanit(True, ad)
+                except OSError:
+                    pass
+        try:
+            Gio.AppInfo.launch_default_for_uri(uri, None)
+            return yanit(True, "varsayilan")
+        except GLib.Error as h:
+            return yanit(False, str(h))
 
     def _ek_indir(self, m):
         """Büyük ek dosyaları (ör. 3B kodlama oyunu) bir kez indirip kullanıcı klasöründe saklar."""

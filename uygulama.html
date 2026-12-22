@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.9.3', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.9.4', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -12243,7 +12243,23 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
         el('button', { class: 'etk-btn ana buyuk', onclick: () => KOPRU.postMessage(JSON.stringify({ tur: 'oyun_ac', adres: adres + ek, baslik: o.baslik })) }, '▶ Tekrar aç'));
       SP.oyunKapandi = () => { SP.oyunKapandi = null; if (ETK.merkez) ETK.merkez(); };
     };
+    const tarayicida = adres => {
+      // Kamerayla el tanıyan etkinlik: sistem tarayıcısında (Chrome/Chromium) açılır
+      const yeniden = () => KOPRU.postMessage(JSON.stringify({ tur: 'tarayici_ac', adres }));
+      SP.tarayiciSonuc = (tamam, ne) => {
+        if (!tamam) { yazi.textContent = 'Tarayıcı açılamadı. Etkinliği panonun içinde açabilirsiniz; el tanıma orada çalışmayabilir.'; return; }
+        yukleme.innerHTML = '';
+        yukleme.append(el('div', { class: 'ka-ikon' }, o.ikon), el('h2', null, o.baslik + ' tarayıcıda açıldı'),
+          el('p', null, (ne === 'varsayilan' ? 'Etkinlik tahtanın tarayıcısında açıldı.' : 'Etkinlik Chrome penceresinde açıldı.') + ' Tarayıcı kamera izni sorarsa “İzin ver”e dokunun. Bitince tarayıcı penceresini kapatıp panoya dönün.'),
+          el('div', { class: 'etk-satir', style: { justifyContent: 'center' } },
+            el('button', { class: 'etk-btn ana buyuk', onclick: yeniden }, '▶ Tekrar aç'),
+            el('button', { class: 'etk-btn', onclick: () => ayriPencere(adres) }, 'Panonun içinde aç (el tanıma çalışmayabilir)')));
+      };
+      yazi.textContent = 'Tarayıcıda açılıyor…'; cubuk.style.width = '100%';
+      yeniden();
+    };
     const ac = adres => {
+      if (o.tarayicida && KOPRU && SP.yetenek && SP.yetenek.disac && /^file:/.test(adres)) return tarayicida(adres);
       if (KOPRU && SP.yetenek && SP.yetenek.oyun && /^file:/.test(adres)) return ayriPencere(adres);
       const f = el('iframe', { class: 'ka-cerceve', src: adres + ek, allow: 'fullscreen; autoplay; camera', title: o.baslik });
       f.addEventListener('load', () => yukleme.remove());
@@ -12296,7 +12312,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
       'Gezegen kartında boyutunu Dünya ile karşılaştır, “Keşfet” bölümündeki özelliklere dokun.',
       'İlk açılışta etkinlik dosyası (yaklaşık 25 MB) bir kez indirilir; sonra internet olmadan da açılır.',
     ],
-    ac() { SP.ekEtkinlikAc({ ad: 'gunes-sistemi.html', baslik: 'Güneş Sistemi', ust: 'FEN VE KEŞİF', ikon: '🪐', sinif: 'etk-koyu' }); },
+    ac() { SP.ekEtkinlikAc({ ad: 'gunes-sistemi.html', baslik: 'Güneş Sistemi', ust: 'FEN VE KEŞİF', ikon: '🪐', sinif: 'etk-koyu', tarayicida: true }); },
   });
 })();
 
@@ -13836,7 +13852,7 @@ window.KS_FONT_CSS = "@font-face{font-family:'KS Fredoka';font-weight:600;font-d
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.9.3';
+  SP.SURUM = '3.9.4';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';
