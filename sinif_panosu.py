@@ -666,7 +666,7 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         elif tur == "tani":
             self._tani_gonder(str(m.get("metin") or ""))
         elif tur == "yetenek":
-            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "disac": 1, "py": paket_surumu()}) + ");")
+            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "disac": 1, "ekJson": 1, "py": paket_surumu()}) + ");")
         elif tur == "oyun_ac":
             adres = str(m.get("adres") or "")
             if adres.startswith("file://") and "/sinif-panosu/" in adres:
@@ -833,7 +833,7 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         def yanit(tamam, deger):
             GLib.idle_add(self._calistir, "window.SP && SP.ekYanit && SP.ekYanit(" + json.dumps(no) + "," + ("true" if tamam else "false") + "," + json.dumps(deger) + ");")
         try:
-            if not ad.endswith(".html") or not re.match(r"^[0-9a-f]{6,40}$", ozet):
+            if not ad.endswith((".html", ".json")) or not re.match(r"^[0-9a-f]{6,40}$", ozet):
                 raise ValueError("geçersiz istek")
             for aday in (yol, os.path.join(PROGRAM_DIZINI, "ekler", ad)):
                 if os.path.isfile(aday):
