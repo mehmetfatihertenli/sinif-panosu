@@ -1,7 +1,7 @@
 {
- "surum": "3.9.4",
+ "surum": "3.9.5",
  "tarih": "2026-12-22",
- "notlar": "Güneş Sistemi artık tahtanın tarayıcısında (Chrome/Chromium) açılıyor; el tanıma orada çalışır.",
+ "notlar": "Güneş Sistemi hafifletildi ve yeniden panonun içinde açılıyor; el tanıma Pardus tahtalarda çalışır, elde yalnızca parmak ucu yuvarlağı görünür.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }
