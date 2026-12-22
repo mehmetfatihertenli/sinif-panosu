@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.9.2', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.9.3', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -2344,6 +2344,67 @@ body.dusuk-guc .etk-patlama i:nth-child(n+8) { display: none; }
 .etk.etk-koyu .etk-panel-kart, .etk.etk-koyu .etk-pgrup { --e-ink: #eef0f3; --e-soluk: #a7b0bd; --e-cizgi: #2f3747; color: var(--e-ink); }
 .etk.etk-koyu .etk-modal-ust, .etk.etk-koyu .etk-modal-govde { color: #eef0f3; }
 .etk.etk-koyu .etk-durum small { color: #5eead4; }
+
+/* ---------- Etkinlik giriş ekranı: solda etkinliğin kendi renginde afiş, sağda bilgi ve Başlat ---------- */
+.etk-giris-alan.etk-giris-yeni { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: stretch; gap: clamp(16px, 2.4vw, 32px); padding: clamp(14px, 2.6vh, 30px) clamp(16px, 4vw, 64px) clamp(18px, 3vh, 34px); max-width: 1380px; width: 100%; margin: 0 auto; }
+.etk-giris-alan.etk-giris-yeni::before { opacity: .08; }
+.etk-afis { position: relative; overflow: hidden; border-radius: 32px; background: var(--z); color: #fff; padding: clamp(20px, 3vw, 36px); display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 0; box-shadow: 0 18px 40px rgba(20,20,40,.22), inset 0 0 0 1px rgba(255,255,255,.18); isolation: isolate; }
+.etk-afis::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.28) 100%); z-index: -1; }
+.etk-afis-desen { position: absolute; inset: -10% -10% auto auto; width: 75%; height: 80%; display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; transform: rotate(-12deg); opacity: .16; z-index: -1; pointer-events: none; }
+.etk-afis-desen span { font-size: clamp(40px, 6vw, 84px); filter: grayscale(1) brightness(3); }
+.etk-afis-ust { position: absolute; top: clamp(16px, 2.4vw, 26px); left: clamp(16px, 2.4vw, 26px); right: clamp(16px, 2.4vw, 26px); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.etk-afis-kat { background: rgba(255,255,255,.22); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.35); border-radius: 99px; padding: 7px 14px; font-weight: 800; font-size: 15px; }
+.etk-afis-yeni { background: #fde047; color: #422006; border-radius: 12px; padding: 6px 12px; font-weight: 900; font-size: 15px; transform: rotate(4deg); box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+.etk-afis-rozet { width: clamp(110px, 13vw, 168px); aspect-ratio: 1; border-radius: 34%; background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.45); display: flex; align-items: center; justify-content: center; margin-bottom: auto; margin-top: clamp(44px, 7vh, 70px); box-shadow: 0 14px 30px rgba(0,0,0,.18); animation: etk-afis-yuz 5s ease-in-out infinite; }
+.etk-afis-rozet span { font-size: clamp(64px, 8vw, 104px); line-height: 1; filter: drop-shadow(0 8px 12px rgba(0,0,0,.22)); }
+@keyframes etk-afis-yuz { 50% { transform: translateY(-8px) rotate(-3deg); } }
+.etk-afis h1 { margin: 0; font-size: clamp(40px, 5.2vw, 76px); font-weight: 900; line-height: .95; letter-spacing: -.03em; text-shadow: 0 4px 18px rgba(0,0,0,.25); text-wrap: balance; }
+.etk-afis-alt { margin: 0; font-size: clamp(16px, 1.4vw, 20px); font-weight: 700; opacity: .92; }
+.etk-giris2 { background: var(--e-kart); color: var(--e-ink); border: 1px solid var(--e-cizgi); border-radius: 32px; box-shadow: var(--e-golge); padding: clamp(20px, 2.6vw, 34px); display: flex; flex-direction: column; gap: clamp(12px, 1.8vh, 18px); min-height: 0; overflow: auto; }
+.etk-giris2-acik { margin: 0; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; color: var(--e-ink); max-width: 62ch; }
+.etk-giris2-blok h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--e-soluk); }
+.etk-beceriler, .etk-gerekler { display: flex; flex-wrap: wrap; gap: 8px; }
+.etk-beceriler span { padding: 8px 14px; border-radius: 99px; background: color-mix(in srgb, var(--e-ana) 12%, transparent); color: color-mix(in srgb, var(--e-ana) 80%, var(--e-ink)); font-weight: 800; font-size: 15px; border: 1px solid color-mix(in srgb, var(--e-ana) 25%, transparent); }
+.etk-gerekler span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 14px; background: var(--e-yuzey2, #f4f1ec); font-weight: 700; font-size: 15px; border: 1px solid var(--e-cizgi); }
+.etk-gerekler i { font-style: normal; width: 30px; height: 30px; border-radius: 10px; background: var(--e-kart); display: inline-flex; align-items: center; justify-content: center; }
+.etk-giris2-oyuncu { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: var(--e-yuzey2, #f4f1ec); border: 1px solid var(--e-cizgi); margin-top: auto; }
+.etk-giris2-oyuncu > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.etk-giris2-oyuncu b { font-size: 18px; }
+.etk-giris2-oyuncu small { color: var(--e-soluk); font-size: 14px; font-weight: 600; }
+.etk-giris-yeni .etk-baslat { min-height: 74px; font-size: 26px; border-radius: 22px; gap: 14px; justify-content: center; transition: transform .1s, box-shadow .1s; }
+.etk-baslat-ok { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.25); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; transition: transform .2s; }
+.etk-giris-yeni .etk-baslat:hover .etk-baslat-ok { transform: translateX(4px); }
+.etk-giris-yeni .etk-btn:active { transform: scale(.96); }
+.etk-giris-yeni .etk-satir .etk-btn { flex: 1; min-height: 54px; }
+.etk-giris-yeni .etk-giris2 > .etk-baslat:first-of-type { margin-top: auto; }
+.etk-giris-yeni .etk-giris2-oyuncu + .etk-baslat { margin-top: 0; }
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .etk-giris-alan.etk-giris-yeni { grid-template-columns: 1fr; overflow: auto; }
+  .etk-afis { min-height: 260px; }
+}
+/* Açılmadan önce izin uyarısı */
+.etk-izin-modal { width: min(520px, 94vw); }
+.etk-izin-modal .etk-modal-ust { border: 0; padding-bottom: 0; }
+.etk-izin { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.etk-izin-ikon { position: relative; width: 112px; height: 112px; border-radius: 50%; background: color-mix(in srgb, var(--e-ana) 14%, transparent); display: flex; align-items: center; justify-content: center; font-size: 56px; animation: etk-izin-nabiz 1.8s ease-in-out infinite; }
+.etk-izin-ikon i { position: absolute; right: -4px; bottom: -4px; width: 46px; height: 46px; border-radius: 50%; background: var(--e-kart); box-shadow: 0 0 0 3px var(--e-kart), 0 4px 10px rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; font-size: 26px; font-style: normal; }
+@keyframes etk-izin-nabiz { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--e-ana) 10%, transparent); } }
+.etk-izin h2 { margin: 6px 0 0; font-size: 26px; font-weight: 900; }
+.etk-izin p { margin: 0; font-size: 17px; color: var(--e-soluk); }
+.etk-gerek-liste { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; text-align: left; }
+.etk-gerek { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--e-cizgi); background: var(--e-yuzey2, #f4f1ec); }
+.etk-gerek-ikon { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 14px; background: var(--e-kart); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.etk-gerek > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; }
+.etk-gerek b { font-size: 17px; }
+.etk-gerek small { font-size: 14px; color: var(--e-soluk); line-height: 1.35; }
+.etk-gerek em { font-style: normal; font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.etk-gerek.tamam em { background: #dcfce7; color: #166534; }
+.etk-gerek.yok { border-color: #fecaca; background: #fef2f2; }
+.etk-gerek.yok em { background: #fee2e2; color: #b91c1c; }
+.etk-gerek.sor em { background: #fef3c7; color: #92400e; }
+.etk-izin-sor { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--e-soluk); margin-top: 4px; cursor: pointer; }
+.etk-izin-sor input { width: 22px; height: 22px; accent-color: var(--e-ana); }
+@media (prefers-reduced-motion: reduce) { .etk-afis-rozet, .etk-izin-ikon { animation: none; } }
 
 </style>
 </head>
@@ -8072,7 +8133,7 @@ SP.baslat = function () {
     o = o || {};
     const arka = el('div', { class: 'etk-modal-arka' });
     const kapat = () => { arka.remove(); if (o.kapaninca) o.kapaninca(); };
-    arka.append(el('div', { class: 'etk-modal' + (o.genis ? ' genis' : '') },
+    arka.append(el('div', { class: 'etk-modal' + (o.genis ? ' genis' : '') + (o.sinif ? ' ' + o.sinif : '') },
       el('div', { class: 'etk-modal-ust' }, o.geri ? el('button', { class: 'etk-ikon', onclick: () => { arka.remove(); o.geri(); } }, '←') : null, el('h3', null, baslik), o.kapatma === false ? null : el('button', { class: 'etk-ikon', onclick: kapat }, '✕')),
       el('div', { class: 'etk-modal-govde' }, icerik),
       o.alt ? el('div', { class: 'etk-modal-alt' }, o.alt) : null));
@@ -8233,18 +8294,71 @@ SP.baslat = function () {
       t.tur === 'tur' ? ETK.turSec(t) : ETK.modSec(t);
     };
     // Her başlatışta oynayan öğrenci seçilir (sıralama tablosu buna göre tutulur)
-    const oyna = () => t.oyuncusuz ? basla() : ETK.oyuncuSec(basla);
-    const kart = el('div', { class: 'etk-giris' },
-      el('div', { class: 'etk-giris-ust' }, el('span', null, kategori.ad || '')),
-      el('h1', null, t.ad), el('p', null, t.uzun || t.aciklama),
-      el('div', { class: 'etk-ayrac' }, el('i')),
-      el('button', { class: 'etk-btn ana buyuk etk-baslat', onclick: oyna }, '▶ Başlat'),
+    const oyuncuIle = () => t.oyuncusuz ? basla() : ETK.oyuncuSec(basla);
+    const oyna = () => t.gereksinim && t.gereksinim.length ? ETK.gereksinimSor(t, oyuncuIle) : oyuncuIle();
+    const beceriler = String(t.beceri || '').split(/\s*,\s*|\s+ve\s+/).map(x => x.trim()).filter(Boolean);
+    const p = t.oyuncusuz ? {} : ilerleme(t.id);
+    const yildiz = Object.keys(p).reduce((a, k) => /^(b\d|t-)/.test(k) ? a + (p[k] || 0) : a, 0);
+    const gIkon = { internet: '📶', kamera: '📷', mikrofon: '🎙️', hesap: '🔑', ses: '🔊', bilgi: '🔒' };
+    // Sol: etkinliğin kendi renginde büyük afiş. Sağ: bilgi ve başlat.
+    const afis = el('div', { class: 'etk-afis', style: { '--z': t.zemin || 'var(--e-hero)' } },
+      el('div', { class: 'etk-afis-desen', 'aria-hidden': 'true' }, Array.from({ length: 6 }, () => el('span', null, t.ikon))),
+      el('div', { class: 'etk-afis-ust' }, el('span', { class: 'etk-afis-kat' }, (kategori.ikon || '') + ' ' + (kategori.ad || '')), t.yeni ? el('span', { class: 'etk-afis-yeni' }, 'Yeni') : null),
+      el('div', { class: 'etk-afis-rozet' }, el('span', null, t.ikon)),
+      el('h1', null, t.ad),
+      t.altBaslik ? el('p', { class: 'etk-afis-alt' }, t.altBaslik) : null);
+    const bilgi = el('div', { class: 'etk-giris2' },
+      el('p', { class: 'etk-giris2-acik' }, t.uzun || t.aciklama),
+      beceriler.length ? el('div', { class: 'etk-giris2-blok' }, el('h3', null, 'Geliştirdiği beceriler'), el('div', { class: 'etk-beceriler' }, beceriler.map(b => el('span', null, b.charAt(0).toLocaleUpperCase('tr') + b.slice(1))))) : null,
+      t.gereksinim && t.gereksinim.length ? el('div', { class: 'etk-giris2-blok' }, el('h3', null, 'Açmak için gerekenler'),
+        el('div', { class: 'etk-gerekler' }, t.gereksinim.map(g => el('span', null, el('i', null, gIkon[g.tur] || 'ℹ️'), g.baslik)))) : null,
+      t.oyuncusuz ? null : el('div', { class: 'etk-giris2-oyuncu' },
+        el('span', { class: 'etk-avatar' }, (v.oyuncu || '?')[0]),
+        el('span', null, el('b', null, v.oyuncu || 'Oyuncu seçilmedi'), el('small', null, v.oyuncu ? (yildiz ? '⭐ ' + yildiz + ' yıldız topladın' : 'Henüz oynamadın') : 'Başlatınca adını seçeceksin')),
+        el('button', { class: 'etk-link', onclick: () => ETK.oyuncuSec(() => ETK.baslangic(t)) }, 'Değiştir')),
+      el('button', { class: 'etk-btn ana buyuk etk-baslat', onclick: oyna }, el('span', { class: 'etk-baslat-ok' }, '▶'), t.baslatYazi || 'Başlat'),
       el('div', { class: 'etk-satir' },
         el('button', { class: 'etk-btn', onclick: () => ETK.nasil(t) }, t.oyuncusuz ? '? Nasıl kullanılır' : '? Nasıl oynanır'),
-        t.oyuncusuz ? null : el('button', { class: 'etk-btn', onclick: () => ETK.siralama(t) }, '🏆 Sıralama')),
-      t.oyuncusuz ? null : el('div', { class: 'etk-giris-oyuncu' }, el('span', { class: 'etk-avatar' }, (v.oyuncu || '?')[0]), el('span', null, v.oyuncu || 'Oyuncu seçilmedi'),
-        el('button', { class: 'etk-link', onclick: () => ETK.oyuncuSec(() => ETK.baslangic(t)) }, 'Değiştir')));
-    cerceve(t.ad, kategori.ad, el('div', { class: 'etk-giris-alan etk-giris-orta', style: { '--z': t.zemin } }, kart));
+        t.oyuncusuz ? null : el('button', { class: 'etk-btn', onclick: () => ETK.siralama(t) }, '🏆 Sıralama')));
+    cerceve(t.ad, kategori.ad, el('div', { class: 'etk-giris-alan etk-giris-yeni', style: { '--z': t.zemin } }, afis, bilgi));
+  };
+  /* Açılıştan önce izin/gereksinim uyarısı (kamera izni ister gibi): internet, kamera, mikrofon, hesap */
+  ETK.gereksinimSor = function (t, devam) {
+    const v = veri(); v.gerekGoruldu = v.gerekGoruldu || {};
+    const cevrimici = navigator.onLine !== false;
+    const satirlar = t.gereksinim.map(g => {
+      const cihaz = g.tur === 'kamera' || g.tur === 'mikrofon';
+      const durum = g.tur === 'internet' ? (cevrimici ? ['tamam', 'Bağlısın'] : ['yok', 'Bağlantı yok']) : cihaz ? ['sor', 'Bakılıyor…'] : ['bilgi', ''];
+      const rozet = durum[1] ? el('em', null, durum[1]) : null;
+      const satir = el('div', { class: 'etk-gerek ' + durum[0] }, el('span', { class: 'etk-gerek-ikon' }, ({ internet: '📶', kamera: '📷', mikrofon: '🎙️', hesap: '🔑', ses: '🔊', bilgi: '🔒' })[g.tur] || 'ℹ️'),
+        el('span', null, el('b', null, g.baslik), el('small', null, g.aciklama || '')), rozet);
+      if (cihaz) {
+        // Tahtada kamera/mikrofon takılı mı? (izin istemeden yalnızca sayar)
+        const tur = g.tur === 'kamera' ? 'videoinput' : 'audioinput';
+        const yaz = (var_) => { satir.className = 'etk-gerek ' + (var_ ? 'tamam' : g.istege ? 'sor' : 'yok'); rozet.textContent = var_ ? (g.tur === 'kamera' ? 'Kamera bulundu' : 'Mikrofon bulundu') : (g.istege ? 'Bulunamadı, dokunarak kullan' : 'Bulunamadı'); };
+        try { navigator.mediaDevices.enumerateDevices().then(l => yaz(l.some(d => d.kind === tur)), () => yaz(false)); } catch (h) { yaz(false); }
+      }
+      return satir;
+    });
+    const internetYok = t.gereksinim.some(g => g.tur === 'internet') && !cevrimici;
+    const birDaha = el('input', { type: 'checkbox' });
+    const anaIkon = (t.gereksinim.find(g => g.tur === 'kamera') && '📷') || (t.gereksinim.find(g => g.tur === 'internet') && '📶') || '🔑';
+    const izinIste = async () => {
+      const k = t.gereksinim.some(g => g.tur === 'kamera' && !g.istege), mk = t.gereksinim.some(g => g.tur === 'mikrofon' && !g.istege);
+      if (!k && !mk) return true;
+      try { const akis = await navigator.mediaDevices.getUserMedia({ video: k, audio: mk }); akis.getTracks().forEach(x => x.stop()); return true; }
+      catch (h) { SP.bildir((k ? 'Kamera' : 'Mikrofon') + ' izni verilmedi. Bu etkinlik izin olmadan açılamaz.'); return false; }
+    };
+    if (v.gerekGoruldu[t.id] && !internetYok && !t.gereksinim.some(g => (g.tur === 'kamera' || g.tur === 'mikrofon') && !g.istege)) return devam();
+    const m = ETK.modal('', el('div', { class: 'etk-izin' },
+      el('div', { class: 'etk-izin-ikon' }, el('span', null, anaIkon), el('i', null, t.ikon)),
+      el('h2', null, internetYok ? 'İnternet bağlantısı yok' : anaIkon === '📷' ? 'Bu etkinlik kamera kullanır' : t.ad + ' açılmadan önce'),
+      el('p', null, internetYok ? 'Bu etkinlik çevrimiçi çalışır. Tahtanın internete bağlı olduğundan emin ol, sonra yeniden dene.' : anaIkon === '📷' ? t.ad + ' için kameraya ihtiyacın var. Açılınca kamera izni istenebilir.' : 'Bu etkinliği açmak için şunlara ihtiyacın var:'),
+      el('div', { class: 'etk-gerek-liste' }, satirlar),
+      internetYok ? null : el('label', { class: 'etk-izin-sor' }, birDaha, 'Bu tahtada bir daha sorma')),
+      { sinif: 'etk-izin-modal', alt: [el('button', { class: 'etk-btn', onclick: () => m.kapat() }, 'Vazgeç'),
+        internetYok ? el('button', { class: 'etk-btn ana', onclick: () => { m.kapat(); ETK.gereksinimSor(t, devam); } }, '↻ Yeniden dene')
+          : el('button', { class: 'etk-btn ana', onclick: async () => { if (!(await izinIste())) return; if (birDaha.checked) { v.gerekGoruldu[t.id] = 1; SP.kaydet(); } m.kapat(); devam(); } }, 'Anladım, aç')] });
   };
   ETK.nasil = function (t) {
     ETK.modal('Nasıl oynanır?', el('ol', { class: 'etk-adimlar' }, (t.nasil || []).map((a, i) => el('li', null, el('b', null, i + 1), el('span', null, a)))), { genis: true });
@@ -12070,26 +12184,25 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
 })();
 
 /* ---- etkinlikler/kodlama.js ---- */
-/* ===== Kodlama Atölyesi (Bt-Rehberi): ayrı dosya olarak bir kez indirilir, sonra çevrimdışı açılır ===== */
+/* ===== Büyük ek etkinlikler (Kodlama Atölyesi, Güneş Sistemi): ayrı dosya olarak bir kez indirilir, sonra çevrimdışı açılır ===== */
 (function () {
   const el = SP.el, ETK = SP.ETK;
-  const EKLER = {"kodlama-atolyesi.html": {"ozet": "5e46cb1d8614", "boyut": 6236570}};
-  const AD = 'kodlama-atolyesi.html';
+  const EKLER = {"gunes-sistemi.html": {"ozet": "b9f86720d438", "boyut": 25472616}, "kodlama-atolyesi.html": {"ozet": "5e46cb1d8614", "boyut": 6236570}};
   const KOPRU = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pano) || null;
-  const bekleyen = {}; let sira = 0, bellek = null;
+  const bekleyen = {}; let sira = 0; const bellek = {};
   SP.ekYanit = (no, tamam, deger) => { const b = bekleyen[no]; if (!b) return; delete bekleyen[no]; tamam ? b.coz(deger) : b.red(new Error(deger)); };
   SP.ekIlerleme = (no, oran) => { const b = bekleyen[no]; if (b && b.ilerle) b.ilerle(oran); };
   const boyutYaz = n => (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
 
-  function masaustundenAl(bilgi, ilerle) {
+  function masaustundenAl(AD, bilgi, ilerle) {
     return new Promise((coz, red) => {
       const no = ++sira; bekleyen[no] = { coz, red, ilerle };
       KOPRU.postMessage(JSON.stringify({ tur: 'ek', no, ad: AD, ozet: bilgi.ozet, adresler: SP.adresListesi ? SP.adresListesi() : [] }));
       setTimeout(() => { if (bekleyen[no]) { delete bekleyen[no]; red(new Error('zaman aşımı')); } }, 300000);
     });
   }
-  async function agdanAl(bilgi, ilerle) {
-    if (bellek) return bellek;
+  async function agdanAl(AD, bilgi, ilerle) {
+    if (bellek[AD]) return bellek[AD];
     const adresler = (SP.adresListesi ? SP.adresListesi() : []).map(a => a + AD);
     adresler.unshift(AD); // web sürümünde aynı klasörde
     let son = null;
@@ -12104,12 +12217,50 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
           metin = new TextDecoder('utf-8').decode(await new Blob(parcalar).arrayBuffer());
         } else metin = await c.text();
         if (metin.length < 100000 || metin.indexOf('<html') < 0) throw new Error('dosya eksik');
-        bellek = URL.createObjectURL(new Blob([metin], { type: 'text/html' }));
-        return bellek;
+        bellek[AD] = URL.createObjectURL(new Blob([metin], { type: 'text/html' }));
+        return bellek[AD];
       } catch (h) { son = h; }
     }
     throw son || new Error('indirilemedi');
   }
+
+  /* Ek dosyayı indirir (gerekirse) ve açar. o: { ad, baslik, ust, ikon, ek, sinif, kimlik, hakkinda } */
+  SP.ekEtkinlikAc = function (o) {
+    const AD = o.ad, bilgi = EKLER[AD];
+    const cubuk = el('i'), yazi = el('p', null, 'Hazırlanıyor…');
+    const yukleme = el('div', { class: 'ka-yukleme' }, el('div', { class: 'ka-ikon' }, o.ikon), el('h2', null, o.baslik), yazi, el('div', { class: 'ka-cubuk' }, cubuk));
+    const kap = el('div', { class: 'ka-kap' }, yukleme);
+    ETK.cerceve(o.baslik, o.ust, kap, { sinif: o.sinif || 'etk-acik-tema' });
+    if (!bilgi) { yazi.textContent = 'Bu etkinliğin dosyası bu sürümde yok.'; return; }
+    const ek = o.ek || '';
+    const ilerle = x => { cubuk.style.width = Math.round(x * 100) + '%'; yazi.textContent = 'İndiriliyor (yalnızca ilk açılışta): %' + Math.round(x * 100) + ' · ' + boyutYaz(bilgi.boyut); };
+    const ayriPencere = adres => {
+      // Masaüstü programı etkinliği ekran kartını kullanan ayrı, tam ekran bir pencerede açar (akıcı çalışsın diye)
+      KOPRU.postMessage(JSON.stringify({ tur: 'oyun_ac', adres: adres + ek, baslik: o.baslik }));
+      yukleme.innerHTML = '';
+      yukleme.append(el('div', { class: 'ka-ikon' }, o.ikon), el('h2', null, o.baslik + ' açıldı'),
+        el('p', null, 'Etkinlik tam ekran ayrı pencerede çalışıyor. Üstteki “✕ Panoya dön” düğmesiyle buraya dönersiniz.'),
+        el('button', { class: 'etk-btn ana buyuk', onclick: () => KOPRU.postMessage(JSON.stringify({ tur: 'oyun_ac', adres: adres + ek, baslik: o.baslik })) }, '▶ Tekrar aç'));
+      SP.oyunKapandi = () => { SP.oyunKapandi = null; if (ETK.merkez) ETK.merkez(); };
+    };
+    const ac = adres => {
+      if (KOPRU && SP.yetenek && SP.yetenek.oyun && /^file:/.test(adres)) return ayriPencere(adres);
+      const f = el('iframe', { class: 'ka-cerceve', src: adres + ek, allow: 'fullscreen; autoplay; camera', title: o.baslik });
+      f.addEventListener('load', () => yukleme.remove());
+      kap.append(f);
+      yazi.textContent = 'Açılıyor…'; cubuk.style.width = '100%';
+    };
+    const hata = h => {
+      console.warn(o.baslik + ' açılamadı:', h);
+      yazi.textContent = 'Dosya indirilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.';
+      yukleme.append(el('button', { class: 'etk-btn ana', onclick: () => SP.ekEtkinlikAc(o) }, '↻ Tekrar dene'));
+    };
+    (async () => {
+      if (KOPRU && SP.yetenekBekle) await SP.yetenekBekle();
+      if (KOPRU && SP.yetenek && SP.yetenek.ek) return masaustundenAl(AD, bilgi, ilerle).then(ac, () => agdanAl(AD, bilgi, ilerle).then(ac));
+      return agdanAl(AD, bilgi, ilerle).then(ac);
+    })().catch(hata);
+  };
 
   SP.etkinlik('kodlamaatolyesi', {
     ad: 'Kodlama Atölyesi', kategori: 'zeka', tur: 'ozel', oyuncusuz: true, ikon: '🚗', yeni: true, zemin: 'linear-gradient(135deg,#ef4444,#7f1d1d)', beceri: 'Algoritma ve kodlama',
@@ -12121,42 +12272,31 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
       'İlk açılışta oyun dosyası (yaklaşık 6 MB) bir kez indirilir; sonra internet olmadan da açılır.',
     ],
     ac() {
-      const bilgi = EKLER[AD];
-      const cubuk = el('i'), yazi = el('p', null, 'Hazırlanıyor…');
-      const yukleme = el('div', { class: 'ka-yukleme' }, el('div', { class: 'ka-ikon' }, '🚗'), el('h2', null, 'Kodlama Atölyesi'), yazi, el('div', { class: 'ka-cubuk' }, cubuk));
-      const kap = el('div', { class: 'ka-kap' }, yukleme);
-      ETK.cerceve('Kodlama Atölyesi', 'ZEKÂ OYUNLARI', kap, { sinif: 'etk-acik-tema' });
-      if (!bilgi) { yazi.textContent = 'Oyun dosyası bu sürümde yok.'; return; }
       const tema = ((SP.durum.ui || {}).tema === 'lise') ? 'dark' : 'light';
-      const ilerle = o => { cubuk.style.width = Math.round(o * 100) + '%'; yazi.textContent = 'Oyun indiriliyor (yalnızca ilk açılışta): %' + Math.round(o * 100) + ' · ' + boyutYaz(bilgi.boyut); };
-      const ek = '#tema=' + tema + '&hafif=1';
-      const ayriPencere = adres => {
-        // Masaüstü programı oyunu ekran kartını kullanan ayrı, tam ekran bir pencerede açar (akıcı çalışsın diye)
-        KOPRU.postMessage(JSON.stringify({ tur: 'oyun_ac', adres: adres + ek, baslik: 'Kodlama Atölyesi' }));
-        yukleme.innerHTML = '';
-        yukleme.append(el('div', { class: 'ka-ikon' }, '🚗'), el('h2', null, 'Kodlama Atölyesi açıldı'),
-          el('p', null, 'Oyun tam ekran ayrı pencerede çalışıyor. Üstteki “✕ Panoya dön” düğmesiyle buraya dönersiniz.'),
-          el('button', { class: 'etk-btn ana buyuk', onclick: () => KOPRU.postMessage(JSON.stringify({ tur: 'oyun_ac', adres: adres + ek, baslik: 'Kodlama Atölyesi' })) }, '▶ Tekrar aç'));
-        SP.oyunKapandi = () => { SP.oyunKapandi = null; if (ETK.merkez) ETK.merkez(); };
-      };
-      const ac = adres => {
-        if (KOPRU && SP.yetenek && SP.yetenek.oyun && /^file:/.test(adres)) return ayriPencere(adres);
-        const f = el('iframe', { class: 'ka-cerceve', src: adres + ek, allow: 'fullscreen; autoplay', title: 'Kodlama Atölyesi' });
-        f.addEventListener('load', () => yukleme.remove());
-        kap.append(f);
-        yazi.textContent = 'Oyun açılıyor…'; cubuk.style.width = '100%';
-      };
-      const hata = h => {
-        console.warn('Kodlama Atölyesi açılamadı:', h);
-        yazi.textContent = 'Oyun indirilemedi. İnternet bağlantısını kontrol edip tekrar deneyin.';
-        yukleme.append(el('button', { class: 'etk-btn ana', onclick: () => SP.ETK.oyunlar.kodlamaatolyesi.ac() }, '↻ Tekrar dene'));
-      };
-      (async () => {
-        if (KOPRU && SP.yetenekBekle) await SP.yetenekBekle();
-        if (KOPRU && SP.yetenek && SP.yetenek.ek) return masaustundenAl(bilgi, ilerle).then(ac, () => agdanAl(bilgi, ilerle).then(ac));
-        return agdanAl(bilgi, ilerle).then(ac);
-      })().catch(hata);
+      SP.ekEtkinlikAc({ ad: 'kodlama-atolyesi.html', baslik: 'Kodlama Atölyesi', ust: 'ZEKÂ OYUNLARI', ikon: '🚗', ek: '#tema=' + tema + '&hafif=1' });
     },
+  });
+
+  SP.etkinlik('gunesSistemi', {
+    ad: 'Güneş Sistemi', kategori: 'fen', tur: 'ozel', oyuncusuz: true, ikon: '🪐', yeni: true,
+    zemin: 'linear-gradient(135deg,#0b1026 0%,#2b1e6b 55%,#f59e0b 120%)', beceri: 'Uzay bilimi, gözlem ve el-göz koordinasyonu',
+    altBaslik: 'Gezegenleri ellerinle büyüt, çevir ve yakından tanı',
+    aciklama: 'Üç boyutlu Güneş Sistemi: gezegenleri kameraya el hareketi yaparak ya da dokunarak büyüt, çevir ve tanı.',
+    uzun: 'Güneş, sekiz gezegen ve Ay üç boyutlu olarak karşında. Kameranın önünde ellerinle gezegenleri büyüt, çevir, aralarında gez; her gök cisminin kartında boyutunu, uzaklığını ve ilginç özelliklerini incele. Kamera yoksa her şeyi dokunarak da yapabilirsin.',
+    baslatYazi: 'Güneş Sistemi\'ni aç',
+    gereksinim: [
+      { tur: 'kamera', baslik: 'Kamera', aciklama: 'Gezegenleri el hareketleriyle kontrol etmek için. Kamera yoksa dokunarak da kullanılır.', istege: true },
+      { tur: 'bilgi', baslik: 'Kamera görüntüsü kaydedilmez', aciklama: 'Görüntü yalnızca bu tahtada işlenir, hiçbir yere gönderilmez.' },
+    ],
+    nasil: [
+      'Açılışta “Kamerayla başla”ya dokun. Tahtada kamera yoksa “Yalnızca dokunarak”ı seç.',
+      'İki elinin parmaklarını birleştirip ellerini yan yana getir, sonra iki yana aç: Güneş Sistemi açılır.',
+      'Bir gezegeni seçmek için alt şeritteki adına dokun ya da parmağınla göster.',
+      'Soldaki düğmelerle büyüt, küçült, durdur; “Uzay arkası” ile kamera görüntüsünü gizle.',
+      'Gezegen kartında boyutunu Dünya ile karşılaştır, “Keşfet” bölümündeki özelliklere dokun.',
+      'İlk açılışta etkinlik dosyası (yaklaşık 25 MB) bir kez indirilir; sonra internet olmadan da açılır.',
+    ],
+    ac() { SP.ekEtkinlikAc({ ad: 'gunes-sistemi.html', baslik: 'Güneş Sistemi', ust: 'FEN VE KEŞİF', ikon: '🪐', sinif: 'etk-koyu' }); },
   });
 })();
 
@@ -13696,7 +13836,7 @@ window.KS_FONT_CSS = "@font-face{font-family:'KS Fredoka';font-weight:600;font-d
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.9.2';
+  SP.SURUM = '3.9.3';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';

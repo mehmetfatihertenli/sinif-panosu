@@ -590,7 +590,7 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         return web
 
     def _izin(self, _web, istek):
-        # Yalnızca mikrofon/kamera (gürültü ölçer) iznini ver
+        # Yalnızca mikrofon/kamera (gürültü ölçer, Güneş Sistemi) iznini ver
         if isinstance(istek, WebKit2.UserMediaPermissionRequest) or (
                 hasattr(WebKit2, "DeviceInfoPermissionRequest") and isinstance(istek, WebKit2.DeviceInfoPermissionRequest)):
             istek.allow()
@@ -925,11 +925,14 @@ class OyunPenceresi(Gtk.Window):
         a = web.get_settings()
         a.set_enable_javascript(True)
         a.set_allow_file_access_from_file_urls(True)
-        for ad, deger in (("enable-webgl", True), ("enable-webaudio", True), ("enable-back-forward-navigation-gestures", False)):
+        for ad, deger in (("enable-webgl", True), ("enable-webaudio", True), ("enable-back-forward-navigation-gestures", False),
+                          ("enable-media-stream", True), ("enable-mediasource", True)):
             try:
                 a.set_property(ad, deger)
             except TypeError:
                 pass
+        # Kamerayla çalışan etkinlikler (ör. Güneş Sistemi) bu pencerede de kamera izni alabilsin
+        web.connect("permission-request", pano._izin)
         if os.environ.get("SINIF_PANOSU_OYUN_GPU") != "0":
             try:
                 a.set_hardware_acceleration_policy(WebKit2.HardwareAccelerationPolicy.ALWAYS)
