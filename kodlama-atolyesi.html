@@ -4393,7 +4393,7 @@ const TIPS=[
 ];
 
 /* ============================== KAYIT ============================== */
-const SKEY='modifiye_kodla_100_v1';
+const SKEY='modifiye_kodla_100_v1'+((location.hash.match(/ogrenci=([^&]+)/)||['',''])[1].replace(/^(?=.)/,'.'));
 let save={unlocked:1,stars:{},last:1,sound:true,speed:1,weather:'auto',time:'auto',ui:null,togg:{...MOD_DEFAULT}};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s){save={...save,...s,togg:{...MOD_DEFAULT,...(s.togg||{})}}}}catch(e){}
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
