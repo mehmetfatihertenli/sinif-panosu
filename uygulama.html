@@ -8,7 +8,7 @@
 <script>
 /* Kendini güncelleyen HTML: yeni sürüm indirilince tarayıcı belleğine yazılır ve açılışta onu çalıştırır. */
 (function () {
-  var GOMULU = '3.9.8', A = 'sinifPanosu.guncel';
+  var GOMULU = '3.9.9', A = 'sinifPanosu.guncel';
   function kars(a, b) { a = String(a).split('.').map(Number); b = String(b).split('.').map(Number); for (var i = 0; i < 3; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y ? 1 : -1; } return 0; }
   window.SP_YUKLEYICI = {
     guncelle: function (adres, surum) {
@@ -1370,6 +1370,16 @@ body:not(.duzenleme) .w:not(.saydam)::after {
 @media (max-width: 640px) { .oc-gezinti { grid-template-columns: 1fr 1fr; } .oc-ysatir { grid-template-columns: 2em 1fr; } .oc-ytarih { display: none; } }
 .dd-oc { display: inline-flex; align-items: center; height: 30px; margin-right: -8px; padding: 0 12px; border-radius: 99px; background: #fff; color: #1d4ed8; font-weight: 800; font-size: 13.5px; cursor: pointer; touch-action: manipulation; }
 .dd-oc:active { transform: scale(.95); }
+.dd-oc[hidden], .dd-sure[hidden] { display: none; }
+.ders-durum b.dd-ders { max-width: 320px; padding: 6px 2px; }
+.dd-ders[data-sec="1"] { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 4px; cursor: pointer; }
+.snf-sonuc { font-size: 34px; font-weight: 900; text-align: center; padding: 6px 0 2px; }
+.snf-sec { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.snf-sec .btn { min-width: 58px; min-height: 52px; font-size: 20px; font-weight: 800; justify-content: center; }
+.snf-sec .btn.secili { background: #2563eb; color: #fff; border-color: #2563eb; }
+.snf-baska summary { cursor: pointer; padding: 8px 0; }
+.snf-ekle { border-style: dashed; }
+.pd-cip.secili { outline: 3px solid currentColor; outline-offset: 2px; }
 .oc-alan + .oc-alan, .oc-hafta-ust + .oc-alan { margin-top: 4px; }
 .oc-alan > div:not(.oc-ciktilar) { padding: 0 2px; }
 
@@ -1928,6 +1938,10 @@ body:not(.duzenleme) .w:not(.saydam)::after {
 .etk-koyu .etk-yuvarlak { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.12); }
 .etk-kapat, .t-koyu .etk-kapat { background: #fee2e2; color: #b91c1c; border-color: transparent; }
 .t-koyu .etk-kapat { background: rgba(239,68,68,.18); color: #fca5a5; }
+/* Açık temalarda oyun ekranının zemini de açıktır: üst çubuk koyu yazılı kalır, kapatma düğmesi hep kırmızıdır */
+.etk.etk-koyu:not(.t-koyu) .etk-ust { color: var(--e-ink); }
+.etk.etk-koyu:not(.t-koyu) .etk-yuvarlak { background: #fff; color: #1c1917; border-color: var(--e-cizgi); }
+.etk .etk-ust .etk-yuvarlak.etk-kapat { background: #dc2626; color: #fff; border-color: #dc2626; }
 
 /* Ortak düğmeler ve yüzeyler temaya uysun */
 .etk-btn { background: var(--e-yuzey); color: var(--e-ink); border: 1.5px solid var(--e-cizgi); border-radius: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: transform .12s, background .15s; }
@@ -4550,8 +4564,28 @@ SP.baslat = function () {
   SP.zilUret = uret;
   function programWidget() { return SP.durum.widgetlar.find(w => w.tur === 'dersprogrami' && !w.gizli); }
   SP.dersAdi = function (gunNo, sira) { // gunNo: 1=Pzt … 6=Cmt
-    const p = programWidget(); if (!p) return '';
-    return (p.veri.hucreler || {})[(gunNo - 1) + '-' + sira] || '';
+    const p = programWidget(), k = (gunNo - 1) + '-' + sira, s = SP.aktifSinif ? SP.aktifSinif() : {};
+    return (p && (p.veri.hucreler || {})[k]) || (s.program || {})[k] || '';
+  };
+  SP.dersAta = function (gunNo, sira, ad) {
+    const p = programWidget(), k = (gunNo - 1) + '-' + sira, s = SP.aktifSinif(); s.program = s.program || {};
+    if (p) { p.veri.hucreler = p.veri.hucreler || {}; delete s.program[k]; }
+    const h = p ? p.veri.hucreler : s.program;
+    if (ad) h[k] = ad; else delete h[k];
+    SP.kaydet(); if (p && SP.widgetCiz) SP.widgetCiz(p); SP.yay('dersprogrami');
+  };
+  /* Üst çubuktaki ders adına dokununca: bu saatin dersi listeden seçilir, her hafta aynı saatte hatırlanır */
+  SP.dersSecAc = function () {
+    const d = SP.zilDurumu(), g = new Date().getDay(), no = d.tur === 'ders' ? d.no : d.sonraki && d.sonraki[0] ? d.sonraki[0].no : 0;
+    if (!no) return SP.zilModal();
+    const p = programWidget(), simdiki = SP.dersAdi(g, no - 1); let m = null;
+    const sec = ad => { SP.dersAta(g, no - 1, ad); m.kapat(); };
+    m = SP.modal('📘 ' + SP.aktifSinifAdi() + ' · ' + GUN_UZUN[g] + ' ' + no + '. ders', el('div', null,
+      el('p', { class: 'ipucu', style: { marginTop: 0 } }, 'Dersi seçin. Her hafta ' + GUN_UZUN[g].toLocaleLowerCase('tr') + ' bu saatte kendiliğinden yazılır.'),
+      el('div', { class: 'pd-cipler' }, dersListesi(p ? p.veri : {}).map(ad => el('button', { class: 'pd-cip' + (ad === simdiki ? ' secili' : ''), style: { '--dr': SP.dersRenk(ad) }, onclick: () => sec(ad) }, ad)),
+        el('button', { class: 'pd-cip pd-bos', onclick: () => sec('') }, '⌫ Boş bırak'))),
+      [{ ad: '🔔 Zil saatleri', fn: () => { SP.zilModal(); } }, { ad: 'Kapat', sinif: 'btn-ana', fn: () => { } }]);
+    m.kutu.classList.add('modal-genis');
   };
   /* Şu anki durum: ders / teneffüs / öğle / başlamadı / bitti / tatil */
   SP.zilDurumu = function (t) {
@@ -4679,7 +4713,7 @@ SP.baslat = function () {
         const anahtar = kucukMu ? 'k' : 'b';
         let b = ocDugumler[anahtar];
         if (!b) b = ocDugumler[anahtar] = el('button', { class: 'zk-oc' + (kucukMu ? ' kucuk' : ''), title: 'Bu haftanın öğrenme çıktıları' });
-        const yazi = kucukMu ? '' : (uygun ? ad + ' · bu haftanın öğrenme çıktıları' : 'Bu haftanın öğrenme çıktıları');
+        const yazi = kucukMu ? '' : (uygun ? ad + ' kazanımı için tıklayınız' : 'Kazanımlar için tıklayınız');
         if (b.dataset.ders !== ad || b.dataset.yazi !== yazi) {
           b.dataset.ders = ad; b.dataset.yazi = yazi; b.innerHTML = '';
           b.append(el('span', { class: 'zk-oc-ikon' }, '📘'), yazi ? el('span', null, yazi) : null);
@@ -4689,7 +4723,8 @@ SP.baslat = function () {
       let son = '';
       function tik() {
         const d = SP.zilDurumu();
-        const k = d.tur + d.kalan + d.baslik + boy;
+        const snf = SP.ogrenmeSinifBul && SP.ogrenmeSinifBul(SP.aktifSinifAdi()) ? SP.aktifSinifAdi() : '';
+        const k = d.tur + d.kalan + d.baslik + boy + snf;
         if (k === son) return; son = k;
         govde.innerHTML = '';
         govde.className = 'wgovde zk-govde zk-' + boy + ' zk-t-' + tsr + ' zk-d-' + d.tur + (d.kalan != null && d.kalan <= 60 ? ' son-dakika' : '');
@@ -4699,7 +4734,7 @@ SP.baslat = function () {
         if (tsr === 'halka') { gosterge = el('div', { class: 'zk-gosterge' }); gosterge.innerHTML = halka(d.oran, 44); gosterge.append(el('div', { class: 'zk-ic' }, kalan, boy === 'k' ? etiket : null)); }
         else if (tsr === 'kum') { gosterge = el('div', { class: 'zk-gosterge zk-kum' }); gosterge.innerHTML = kumSaati(d.oran || 0, d.tur === 'ders'); }
         const bar = el('div', { class: 'zk-bar' }, el('i', { style: { width: Math.round((d.oran || 0) * 100) + '%' } }));
-        const baslik = el('div', { class: 'zk-baslik' }, d.ust && d.ad ? el('small', null, d.ust) : null, el('b', null, d.baslik), el('span', null, d.altMetin));
+        const baslik = el('div', { class: 'zk-baslik' }, d.ust && d.ad || snf ? el('small', null, [snf, d.ad ? d.ust : ''].filter(Boolean).join(' · ')) : null, el('b', null, d.baslik), el('span', null, d.altMetin));
         if (boy === 'k') {
           const ocK = ocDugme(d, true); if (ocK) govde.append(ocK);
           if (tsr === 'halka') govde.append(gosterge);
@@ -4770,6 +4805,8 @@ SP.baslat = function () {
   // Okul türü: tablo ayarı, yoksa okul adından tahmin (İlkokulu / Ortaokulu / Lisesi)
   function kademe(v) {
     if (v && v.kademe) return v.kademe;
+    const s = SP.ogrenmeSinifBul && SP.aktifSinifAdi ? SP.ogrenmeSinifBul(SP.aktifSinifAdi()) : null;
+    if (s) return s === 'H' || +s > 8 ? 'lise' : +s > 4 ? 'ortaokul' : 'ilkokul';
     const ad = ((SP.durum.okul || {}).ad || '').toLocaleLowerCase('tr');
     return /lise/.test(ad) ? 'lise' : /ortaokul/.test(ad) ? 'ortaokul' : /ilkokul/.test(ad) ? 'ilkokul' : 'ortaokul';
   }
@@ -4866,7 +4903,7 @@ SP.baslat = function () {
         const simdiS = d.tur === 'ders' ? d.no - 1 : -1;
         const tikla = (g, s) => ctx.yazilabilir() ? () => SP.programDuzenle(ctx, g, s) : null;
         const bos = !Object.keys(v.hucreler).length;
-        govde.append(el('div', { class: 'dp-ust' }, el('b', null, '📋 ' + (v.baslik || 'Ders Programı')),
+        govde.append(el('div', { class: 'dp-ust' }, el('b', null, '📋 ' + (v.baslik || 'Ders Programı') + (SP.ogrenmeSinifBul && SP.ogrenmeSinifBul(SP.aktifSinifAdi()) ? ' · ' + SP.aktifSinifAdi() : '')),
           ctx.yazilabilir() ? el('button', { class: 'wbtn kucuk', onclick: () => SP.programDuzenle(ctx, Math.max(0, bugunG), 0) }, '✎ Doldur') : null));
         if (boy === 'g') {
           const tablo = el('div', { class: 'dp-tablo', style: { gridTemplateColumns: (v.saatGoster ? 'minmax(3.2em,auto)' : 'auto') + ' repeat(' + v.gunSayisi + ', 1fr)', gridTemplateRows: 'auto repeat(' + n + ', 1fr)' } });
@@ -4911,44 +4948,42 @@ SP.baslat = function () {
   });
 })();
 
-/* ---------- Üst çubuk: şu anki ders ve zile kalan süre (her zaman görünür) ---------- */
+/* ---------- Üst çubuk: zile kalan süre / ders adı / kazanım (her zaman görünür) ---------- */
 (function () {
   SP.dinle('basladi', () => {
     const d = document.getElementById('ders-durum'); if (!d) return;
-    // "Öğrenme çıktıları" bölümü: aynı düğüm korunur, dokunuş her saniyeki yenilemede kaybolmaz
-    const oc = SP.el('span', { class: 'dd-oc', role: 'button', title: 'Bu haftanın öğrenme çıktıları' }, '📘 Bu hafta');
-    oc.addEventListener('click', e => { e.stopPropagation(); if (SP.ogrenmeCiktilari) SP.ogrenmeCiktilari({ ders: oc.dataset.ders || '' }); });
-    d.addEventListener('click', () => {
+    // Düğümler korunur, yalnızca yazıları değişir; dokunuş her saniyeki yenilemede kaybolmaz
+    const ikon = SP.el('span', { class: 'dd-ikon' }), sure = SP.el('span', { class: 'dd-sure' });
+    const ders = SP.el('b', { class: 'dd-ders', role: 'button' }), oc = SP.el('span', { class: 'dd-oc', role: 'button' });
+    d.replaceChildren(ikon, sure, ders, oc);
+    d.addEventListener('click', e => {
+      if (e.target.closest('.dd-oc')) { if (SP.ogrenmeCiktilari) SP.ogrenmeCiktilari({ ders: oc.dataset.ders || '' }); return; }
+      if (e.target.closest('.dd-ders') && ders.dataset.sec) return SP.dersSecAc();
       const w = SP.durum.widgetlar.find(x => x.tur === 'zilsaati' && !x.gizli);
       if (w && SP.buyutAc) SP.buyutAc(w.id); else SP.zilModal();
     });
     let son = '';
     const tik = () => {
-      const z = SP.zilDurumu(); let ikon = '', ad = '', sure = '';
-      const k = SP.kalanYaz(z.kalan);
-      if (z.tur === 'ders') { ikon = '📘'; ad = z.ad || z.no + '. ders'; sure = 'Zile ' + k; }
-      else if (z.tur === 'teneffus') { ikon = '⚽'; ad = 'Teneffüs'; sure = 'Derse ' + k; }
-      else if (z.tur === 'ogle') { ikon = '🍽'; ad = 'Öğle arası'; sure = 'Derse ' + k; }
-      else if (z.tur === 'once') { ikon = '🏫'; ad = 'İlk ders'; sure = k; }
-      else if (z.tur === 'bitti') { ikon = '🏁'; ad = 'Dersler bitti'; }
-      else if (z.tur === 'tatil') { ikon = '🌤'; ad = 'Bugün ders yok'; }
-      else { ikon = '🔔'; ad = 'Zil saatlerini girin'; }
-      // Şu anki ders, değilse sıradaki dersin öğrenme çıktıları
-      let ocAd = '';
-      if (SP.ogrenmeDersAnahtari && !(SP.durum.ui && SP.durum.ui.ocCipGizle)) {
-        if (z.tur === 'ders' && SP.ogrenmeDersAnahtari(z.ad)) ocAd = z.ad;
-        else if (['teneffus', 'ogle', 'once'].includes(z.tur)) ocAd = ((z.sonraki || []).find(x => SP.ogrenmeDersAnahtari(x.ad)) || {}).ad || '';
-      }
-      const anahtar = ikon + ad + sure + ocAd;
+      const z = SP.zilDurumu(), k = SP.kalanYaz(z.kalan), sonraki = (z.sonraki || [])[0], gun = new Date().getDay();
+      const anahtarVar = ad => !!(ad && SP.ogrenmeDersAnahtari && SP.ogrenmeDersAnahtari(ad));
+      let i = '🔔', s = '', a = '', sec = false, ocAd = '';
+      if (z.tur === 'ders') { i = '📘'; s = 'Zile ' + k; a = z.ad || z.no + '. ders: ders seçin'; sec = true; ocAd = z.ad; }
+      else if (z.tur === 'teneffus' || z.tur === 'ogle' || z.tur === 'once') {
+        i = z.tur === 'teneffus' ? '⚽' : z.tur === 'ogle' ? '🍽' : '🏫'; s = 'Derse ' + k; ocAd = sonraki ? SP.dersAdi(gun, sonraki.no - 1) : ''; sec = !!sonraki;
+        a = 'Sıradaki: ' + (ocAd || (sonraki ? sonraki.no + '. ders, ders seçin' : ''));
+      } else if (z.tur === 'bitti') { i = '🏁'; a = 'Dersler bitti'; }
+      else if (z.tur === 'tatil') { i = '🌤'; a = 'Bugün ders yok'; }
+      else a = 'Zil saatlerini girin';
+      const gizle = SP.durum.ui && SP.durum.ui.ocCipGizle, genel = z.tur === 'bitti' || z.tur === 'tatil';
+      const o = gizle || !SP.ogrenmeCiktilari ? '' : anahtarVar(ocAd) ? 'Kazanımı için tıklayınız' : genel ? 'Kazanımlar için tıklayınız' : '';
+      const anahtar = [i, s, a, o, ocAd].join('|');
       if (anahtar === son) return; son = anahtar;
-      d.hidden = !ad;
+      d.hidden = false;
       d.classList.toggle('son-dakika', z.kalan != null && z.kalan <= 60);
-      d.innerHTML = '';
-      d.append(SP.el('span', { class: 'dd-ikon' }, ikon), SP.el('b', null, ad));
-      if (sure) d.append(SP.el('span', { class: 'dd-sure' }, sure));
-      if (ocAd) { oc.dataset.ders = ocAd; oc.title = ocAd + ' · bu haftanın öğrenme çıktıları'; d.append(oc); }
+      ikon.textContent = i; sure.textContent = s; sure.hidden = !s; ders.textContent = a; ders.dataset.sec = sec ? '1' : ''; ders.title = sec ? 'Dersi değiştir' : '';
+      oc.textContent = o; oc.hidden = !o; oc.dataset.ders = anahtarVar(ocAd) ? ocAd : ''; oc.title = 'Bu haftanın kazanımları';
     };
-    tik(); setInterval(tik, 1000);
+    tik(); setInterval(tik, 1000); SP.dinle('dersprogrami', tik); SP.dinle('sinifDegisti', tik);
   });
 })();
 
@@ -4959,7 +4994,7 @@ SP.baslat = function () {
 (function () {
   const el = SP.el;
   const AD = 'ogrenme-ciktilari.json';
-  const EKLER = {"gunes-sistemi.html": {"ozet": "d4e7968a5ae4", "boyut": 22783675}, "kodlama-atolyesi.html": {"ozet": "5e46cb1d8614", "boyut": 6236570}, "ogrenme-ciktilari.json": {"ozet": "850d4249db06", "boyut": 5126389}, "fen-laboratuvari.html": {"ozet": "fa89815cb0b9", "boyut": 18988614}, "fen-vucut-aynasi.html": {"ozet": "ddc0353145ae", "boyut": 14290326}};
+  const EKLER = {"gunes-sistemi.html": {"ozet": "d4e7968a5ae4", "boyut": 22783675}, "kodlama-atolyesi.html": {"ozet": "53d5875c7854", "boyut": 6236647}, "ogrenme-ciktilari.json": {"ozet": "850d4249db06", "boyut": 5126389}, "fen-laboratuvari.html": {"ozet": "91475e27ad8a", "boyut": 19051677}, "fen-vucut-aynasi.html": {"ozet": "f368c1c4e2cb", "boyut": 14353389}};
   const KOPRU = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pano) || null;
   let veri = null, yukleniyor = null;
 
@@ -5034,7 +5069,7 @@ SP.baslat = function () {
   SP.ogrenmeSinifBul = function (metin) {
     const k = kucuk(metin);
     if (/hazırlık|hazirlik/.test(k)) return 'H';
-    const m = /(?:^|[^0-9])(1[0-2]|[1-9])\s*(?:[-/ ]?\s*[a-zçğıöşü]\b|\s*sınıf|\s*sinif|$)/.exec(k);
+    const m = /(?:^|[^0-9])(1[0-2]|[1-9])\s*(?:[-/ ]?\s*[a-zçğıöşü](?![a-zçğıöşü])|\s*sınıf|\s*sinif|$)/.exec(k);
     return m ? m[1] : null;
   };
   function ui() { SP.durum.ui = SP.durum.ui || {}; return (SP.durum.ui.ogrenme = SP.durum.ui.ogrenme || { sinif: {} }); }
@@ -5117,7 +5152,7 @@ SP.baslat = function () {
       else if (d0.sonraki && d0.sonraki.length) { const s = d0.sonraki.find(x => SP.ogrenmeDersAnahtari(x.ad)); if (s) dersAdi = s.ad; }
     }
     const govde = el('div', { class: 'oc-kok' }, el('div', { class: 'oc-yukleniyor' }, el('div', { class: 'oc-donen' }), el('p', null, 'Öğrenme çıktıları hazırlanıyor…')));
-    const m = SP.modal('📘 Haftanın öğrenme çıktıları', govde, null);
+    const m = SP.modal('📘 ' + (SP.aktifSinifAdi && SP.ogrenmeSinifBul(SP.aktifSinifAdi()) ? SP.aktifSinifAdi() + ' · ' : '') + 'Haftanın kazanımları (öğrenme çıktıları)', govde, null);
     m.kutu.classList.add('oc-modal');
     SP.ogrenmeVerisi().then(v => ciz(v), h => {
       console.warn(h);
@@ -5132,7 +5167,7 @@ SP.baslat = function () {
       if (!D[anahtar]) anahtar = Object.keys(D)[0];
       const sinifTahmin = () => {
         const varOlan = Object.keys(D[anahtar].s);
-        const adaylar = [u.sinif[anahtar], SP.ogrenmeSinifBul(dersAdi), SP.aktifSinifAdi ? SP.ogrenmeSinifBul(SP.aktifSinifAdi()) : null, u.sonSinif];
+        const adaylar = [SP.aktifSinifAdi ? SP.ogrenmeSinifBul(SP.aktifSinifAdi()) : null, SP.ogrenmeSinifBul(dersAdi), u.sinif[anahtar], u.sonSinif];
         for (const a of adaylar) if (a && varOlan.includes(a)) return a;
         return varOlan.includes('lise') ? 'lise' : varOlan.includes('9') && !varOlan.includes('1') ? '9' : varOlan.sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0))[0];
       };
@@ -6960,8 +6995,8 @@ SP.baslat = function () {
      Sınıf değişince öğrenciye bağlı araçların verisi (yıldız puanları, oturma planı, yoklama, isim seçici,
      gruplar) o sınıfa ait kayıtla değiştirilir; böylece sınıflar birbirinin öğrencilerini görmez. */
   const tamAd = o => (o.ad + ' ' + o.soyad).trim();
-  const BAGLI = ['isim', 'grup', 'yoklama', 'yildizlar', 'oturma'];
-  const GORUNUM = ['baslik', 'tasarim', 'arkaRenk'];
+  const BAGLI = ['isim', 'grup', 'yoklama', 'yildizlar', 'oturma', 'dersprogrami'];
+  const GORUNUM = ['baslik', 'tasarim', 'arkaRenk', 'gunSayisi', 'saatGoster', 'ekDersler'];
   const kopya = x => JSON.parse(JSON.stringify(x));
   function eskiListe(d) {
     if (Array.isArray(d.ogrenciler)) return d.ogrenciler;
@@ -6979,6 +7014,16 @@ SP.baslat = function () {
     const a = d.siniflar.find(x => x.id === d.aktifSinif);
     if (!Array.isArray(d.ogrenciler)) d.ogrenciler = kopya(a.ogrenciler || []);
     d.siniflar.forEach(x => { x.ogrenciler = x.ogrenciler || []; x.veriler = x.veriler || {}; });
+    if (!d.sinifAyri) { // bir kez: ders programı ve oyun ilerlemeleri artık sınıflara ayrı tutulur
+      d.sinifAyri = 1;
+      const il = (d.etk && d.etk.ilerleme) || {}, benim = {}; d.ogrenciler.forEach(o => { benim[tamAd(o)] = 1; });
+      d.siniflar.forEach(x => {
+        if (x === a) return;
+        (d.widgetlar || []).forEach(w => { if (w.tur === 'dersprogrami' && !x.veriler[w.id]) x.veriler[w.id] = kopya(w.veri || {}); });
+        x.etkIlerleme = x.etkIlerleme || {};
+        x.ogrenciler.map(tamAd).filter(ad => !benim[ad]).forEach(ad => Object.keys(il).forEach(oy => { if (il[oy] && il[oy][ad]) { (x.etkIlerleme[oy] = x.etkIlerleme[oy] || {})[ad] = kopya(il[oy][ad]); } }));
+      });
+    }
     return d.siniflar;
   }
   SP.siniflar = () => siniflariHazirla();
@@ -7018,7 +7063,7 @@ SP.baslat = function () {
       if (!v) {
         const t = SP.turler[w.tur];
         v = t && t.varsayilan ? t.varsayilan() : {};
-        GORUNUM.forEach(k => { if (w.veri && w.veri[k] != null) v[k] = w.veri[k]; });
+        GORUNUM.forEach(k => { if (w.veri && w.veri[k] != null) v[k] = kopya(w.veri[k]); });
         if ('isimler' in v) v.isimler = d.sinif.slice();
       }
       delete yeni.veriler[w.id];
@@ -7034,9 +7079,11 @@ SP.baslat = function () {
     eski.ogrenciler = kopya(d.ogrenciler);
     d.ogrenciler = kopya(yeni.ogrenciler); d.sinif = d.ogrenciler.map(tamAd);
     bagliVerileriDegistir(eski, yeni);
+    // Oyun ilerlemeleri de sınıfla birlikte değişir: 5/A'daki Yusuf ile 6/C'deki Yusuf karışmaz
+    d.etk = d.etk || {}; eski.etkIlerleme = d.etk.ilerleme || {}; d.etk.ilerleme = yeni.etkIlerleme || {}; delete yeni.etkIlerleme; d.etk.oyuncu = '';
     d.aktifSinif = yeni.id;
     d.widgetlar.forEach(w => { if (BAGLI.indexOf(w.tur) >= 0 && SP.widgetCiz) SP.widgetCiz(w); });
-    SP.kaydet(); SP.yay('sinif'); SP.yay('oturma'); SP.yay('sinifDegisti', yeni);
+    SP.kaydet(); SP.yay('sinif'); SP.yay('oturma'); SP.yay('dersprogrami'); SP.yay('sinifDegisti', yeni);
     if (!sessiz) SP.bildir('👥 ' + yeni.ad + ' sınıfı açıldı (' + d.ogrenciler.length + ' öğrenci)');
   };
   const adTemizle = ad => String(ad || '').replace(/\s+/g, ' ').trim().slice(0, 24);
@@ -7059,30 +7106,50 @@ SP.baslat = function () {
     if (SP.durum.aktifSinif === id) SP.sinifSec(l.find(x => x.id !== id).id, true);
     SP.durum.siniflar = l.filter(x => x.id !== id); SP.kaydet(); SP.yay('sinifDegisti', SP.aktifSinif());
   };
+  /* Sınıf adı listeden seçilir: önce sınıf, sonra şube (6 → C → 6/C) */
+  const SUBELER = ['A', 'B', 'C', 'Ç', 'D', 'E', 'F', 'G', 'H', 'I', 'İ', 'J', 'K', 'L', 'M'];
   SP.sinifAdiSor = function (baslik, deger, tamam) {
-    const el = SP.el;
-    const g = el('input', { type: 'text', value: deger || '', maxlength: 24, placeholder: 'Örn. 5-A', autocomplete: 'off' });
-    const oneriler = el('div', { class: 'snf-oneri' }, ['5-A', '5-B', '5-C', '6-A', '7-A', '8-A'].map(x => el('button', { class: 'btn', onclick: () => { g.value = x; g.focus(); } }, x)));
-    SP.modal(baslik, el('div', null, el('label', { class: 'ipucu' }, 'Sınıf / şube adı'), g, deger ? null : oneriler),
-      [{ ad: 'Vazgeç', fn: () => { } }, { ad: 'Kaydet', sinif: 'btn-ana', fn: () => { if (!adTemizle(g.value)) { SP.bildir('Sınıf adını yazın.'); return false; } return tamam(g.value); } }]);
-    setTimeout(() => g.focus(), 100);
+    const el = SP.el, m = /^\s*(1[0-2]|[1-9])\s*[-\/. ]\s*([A-ZÇĞİÖŞÜ])\s*$/i.exec(deger || '');
+    let no = m ? m[1] : '', sube = m ? m[2].toLocaleUpperCase('tr') : '';
+    const g = el('input', { type: 'text', value: deger && !m ? deger : '', maxlength: 24, placeholder: 'Örn. Hazırlık, Özel Eğitim', autocomplete: 'off' });
+    const sonuc = el('div', { class: 'snf-sonuc' }), nolar = el('div', { class: 'snf-sec' }), subeler = el('div', { class: 'snf-sec' });
+    const ad = () => adTemizle(g.value) || (no && sube ? no + '/' + sube : '');
+    const ciz = () => {
+      sonuc.textContent = ad() || (no ? no + '/… şubeyi seçin' : 'Sınıfı seçin');
+      nolar.replaceChildren(...Array.from({ length: 12 }, (_, i) => String(i + 1)).map(x => el('button', { class: 'btn' + (x === no && !g.value ? ' secili' : ''), onclick: () => { no = x; g.value = ''; ciz(); } }, x)));
+      subeler.replaceChildren(...SUBELER.map(x => el('button', { class: 'btn' + (x === sube && !g.value ? ' secili' : ''), onclick: () => { sube = x; g.value = ''; ciz(); } }, x)));
+    };
+    g.oninput = ciz; ciz();
+    SP.modal(baslik, el('div', null, sonuc, el('label', { class: 'ipucu' }, 'Sınıf'), nolar, el('label', { class: 'ipucu' }, 'Şube'), subeler,
+      el('details', { class: 'snf-baska', open: !!g.value }, el('summary', null, 'Listede olmayan bir ad'), g)),
+      [{ ad: 'Vazgeç', fn: () => { } }, { ad: 'Kaydet', sinif: 'btn-ana', fn: () => { if (!ad()) { SP.bildir('Sınıfı ve şubeyi seçin.'); return false; } return tamam(ad()); } }]);
+  };
+  const adsiz = l => l.length === 1 && l[0].ad === 'Sınıfım';
+  SP.sinifEkleSec = function () {
+    SP.sinifAdiSor('👥 Sınıf seçin', '', ad => {
+      const l = siniflariHazirla(), varOlan = l.find(x => x.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'));
+      if (varOlan) return SP.sinifSec(varOlan.id);
+      if (adsiz(l)) SP.sinifAdlandir(l[0].id, ad); // ilk seçimde adsız sınıf ve öğrenci listesi bu adı alır
+      else if (!SP.sinifEkle(ad)) return false;
+      SP.bildir('👥 ' + ad + ' sınıfı açıldı');
+    });
   };
   /* Üst çubuktaki hızlı sınıf seçici */
   SP.sinifSeciciAc = function () {
     const el = SP.el, l = siniflariHazirla();
+    if (adsiz(l)) return SP.sinifEkleSec();
     let m = null;
     const kutu = el('div', { class: 'snf-secici' }, l.map(x => el('button', { class: 'snf-kart' + (x.id === SP.durum.aktifSinif ? ' secili' : ''), onclick: () => { m && m.kapat(); SP.sinifSec(x.id); } },
-      el('b', null, x.ad), el('small', null, (x.id === SP.durum.aktifSinif ? SP.durum.ogrenciler : x.ogrenciler).length + ' öğrenci'))));
-    m = SP.modal('👥 Sınıf seçin', el('div', null, kutu, el('p', { class: 'ipucu' }, 'Yıldız puanları, oturma planı, yoklama ve gruplar her sınıf için ayrı tutulur.')),
+      el('b', null, x.ad), el('small', null, (x.id === SP.durum.aktifSinif ? SP.durum.ogrenciler : x.ogrenciler).length + ' öğrenci'))),
+      el('button', { class: 'snf-kart snf-ekle', onclick: () => { m && m.kapat(); SP.sinifEkleSec(); } }, el('b', null, '＋'), el('small', null, 'Sınıf ekle')));
+    m = SP.modal('👥 Sınıf seçin', el('div', null, kutu, el('p', { class: 'ipucu' }, 'Ders programı, oyun ilerlemeleri, yıldız puanları, oturma planı, yoklama ve gruplar her sınıf için ayrı tutulur.')),
       [{ ad: '✎ Sınıfları düzenle', fn: () => { SP.panelAc && SP.panelAc('pano'); setTimeout(() => { const g = document.querySelector('.snf-sekmeler'); g && g.scrollIntoView({ block: 'center' }); }, 300); } }, { ad: 'Kapat', sinif: 'btn-ana', fn: () => { } }]);
   };
   function ustDugme() {
-    const ust = document.querySelector('#ustbar .ust-sag'); if (!ust) return;
+    const ust = document.querySelector('#ustbar .ust-sag'), dd = document.getElementById('ders-durum'); if (!ust) return;
     let b = document.getElementById('btn-sinif');
-    if (!b) { b = SP.el('button', { id: 'btn-sinif', class: 'ust-btn ust-sinif', title: 'Sınıf seç', onclick: () => SP.sinifSeciciAc() }); ust.prepend(b); }
-    const l = siniflariHazirla();
-    b.hidden = l.length < 2;
-    b.textContent = '👥 ' + SP.aktifSinifAdi();
+    if (!b) { b = SP.el('button', { id: 'btn-sinif', class: 'ust-btn ust-sinif', title: 'Sınıf seç', onclick: () => SP.sinifSeciciAc() }); dd ? dd.before(b) : ust.prepend(b); }
+    b.textContent = adsiz(siniflariHazirla()) ? '👥 Sınıf seçin' : '👥 ' + SP.aktifSinifAdi() + ' ▾';
   }
   SP.dinle('durumYuklendi', () => setTimeout(ustDugme, 0));
   SP.dinle('basladi', () => { siniflariHazirla(); ustDugme(); SP.dinle('sinifDegisti', ustDugme); SP.dinle('sinif', ustDugme); });
@@ -7131,7 +7198,7 @@ SP.baslat = function () {
       sekmeler.replaceChildren(
         ...ls.map(x => el('button', { class: 'snf-sekme' + (x === a ? ' secili' : ''), onclick: () => { if (x !== a) { SP.sinifSec(x.id); l = SP.ogrenciListesi(); ciz(); sekmeCiz(); } } },
           x.ad, el('small', null, String((x === a ? SP.durum.ogrenciler : x.ogrenciler).length)))),
-        el('button', { class: 'snf-sekme snf-yeni', onclick: () => SP.sinifAdiSor('＋ Yeni sınıf', '', ad => { if (!SP.sinifEkle(ad)) return false; l = SP.ogrenciListesi(); ciz(); sekmeCiz(); SP.bildir('✓ ' + SP.aktifSinifAdi() + ' oluşturuldu. Şimdi öğrencilerini ekleyin.'); }) }, '＋ Yeni sınıf'));
+        el('button', { class: 'snf-sekme snf-yeni', onclick: () => SP.sinifAdiSor('＋ Yeni sınıf', '', ad => { const ls = SP.siniflar(); if (adsiz(ls)) SP.sinifAdlandir(ls[0].id, ad); else if (!SP.sinifEkle(ad)) return false; l = SP.ogrenciListesi(); ciz(); sekmeCiz(); SP.bildir('✓ ' + SP.aktifSinifAdi() + ' oluşturuldu. Şimdi öğrencilerini ekleyin.'); }) }, '＋ Yeni sınıf'));
       sinifAraclari.replaceChildren(
         el('span', { class: 'ipucu' }, 'Düzenlenen sınıf: ', el('b', null, a.ad)),
         el('button', { class: 'btn', onclick: () => SP.sinifAdiSor('✎ Sınıfın adı', a.ad, ad => { SP.sinifAdlandir(a.id, ad); sekmeCiz(); }) }, '✎ Adı'),
@@ -7755,52 +7822,6 @@ SP.baslat = function () {
     }
   }
 
-  /* ---------- Metin ---------- */
-  SP.tur('metin', {
-    ad: 'Metin', ikon: '🔤', sira: 7, aciklama: 'Serbest metin kutusu', ozelRenk: true,
-    boyutlar: [[1, 1], [2, 1], [2, 2]], varsayilanBoyut: 1,
-    varsayilan: () => ({ html: 'Metninizi buraya yazın', metinOzet: 'Metninizi buraya yazın', punto: 18, renk: '', arka: '', ustAlt: 14, solSag: 18, hiza: 'left', yaziTipi: 'sans' }),
-    olustur(ctx) {
-      const v = ctx.veri;
-      if (v.arka) ctx.kutu.style.setProperty('--w-bg', v.arka);
-      const alan = el('div', { class: 'mt-alan', spellcheck: 'false', html: v.html });
-      Object.assign(alan.style, { fontSize: (v.punto / 12) + 'em', color: v.renk || '', textAlign: v.hiza, padding: (v.ustAlt / 16) + 'em ' + (v.solSag / 16) + 'em', fontFamily: YAZI_TIPLERI[v.yaziTipi || 'sans'][1] });
-      alan.addEventListener('input', () => { v.html = alan.innerHTML; v.metinOzet = alan.innerText.slice(0, 40); ctx.kaydet(); });
-      alan.addEventListener('paste', duzYapistir);
-      ctx.kok.append(alan);
-      const o = {
-        alan,
-        secimDegisti() { alan.contentEditable = ctx.yazilabilir() ? 'true' : 'false'; },
-      };
-      ctx.kutu._metin = o;
-      return o;
-    },
-    ayarlar(ctx, g, ui) {
-      const v = ctx.veri;
-      const alan = () => ctx.kutu._metin && ctx.kutu._metin.alan;
-      const komut = (k) => {
-        const a = alan(); if (!a) return;
-        a.contentEditable = 'true';
-        if (k !== 'undo' && k !== 'redo') secimYoksaHepsi(a); else a.focus();
-        document.execCommand(k, false, null);
-        v.html = a.innerHTML; ctx.kaydet();
-      };
-      const kd = (etiket, k, stil) => el('button', { class: 'btn', style: Object.assign({ minWidth: '48px' }, stil || {}), onpointerdown: e => e.preventDefault(), onclick: () => komut(k) }, etiket);
-      g.append(
-        ui.adimli(ctx, 'punto', 'Yazı boyutu (punto)', 8, 120, 2),
-        ui.grup('Biçim', el('div', { class: 'ayar-satir' },
-          kd('B', 'bold', { fontWeight: 900 }), kd('I', 'italic', { fontStyle: 'italic' }), kd('U', 'underline', { textDecoration: 'underline' }),
-          el('span', { class: 'ac-ayrac' }), kd('↶', 'undo'), kd('↷', 'redo')),
-          el('p', { class: 'ipucu' }, 'Metinde bir bölüm seçip düğmeye basın; seçim yoksa tüm metne uygulanır.')),
-        ui.secenek(ctx, 'hiza', 'Hizalama', [['left', '⇤ Sol'], ['center', '↔ Orta'], ['right', 'Sağ ⇥'], ['justify', '☰ İki yana']]),
-        yaziTipiSec(ctx, 'yaziTipi', 'Yazı tipi', ui),
-        ui.renk(ctx, 'arka', 'Kutu rengi (boş: tema rengi)', SP.PASTEL),
-        ui.renk(ctx, 'renk', 'Yazı rengi (boş: tema rengi)', ['#1f2937', '#ffffff', '#db2777', '#7c3aed', '#2563eb', '#059669', '#d97706', '#dc2626']),
-        ui.kaydirici(ctx, 'ustAlt', 'Dolgu: üst-alt', 0, 80, 2, ' px'),
-        ui.kaydirici(ctx, 'solSag', 'Dolgu: sol-sağ', 0, 80, 2, ' px'));
-    },
-  });
-
   /* ---------- Not ---------- */
   SP.tur('not', {
     ad: 'Not', ikon: '📝', sira: 18, aciklama: 'Hızlı sınıf notu', ozelRenk: true,
@@ -7894,7 +7915,7 @@ SP.baslat = function () {
 })();
 
 /* ---- widgetlar/araclar.js ---- */
-/* ===== Matematik Araçları ve Oyunlar ===== */
+/* ===== Oyunlar ===== */
 (function () {
   const el = SP.el;
   function sekmeler(ctx, liste, cizici) {
@@ -7913,75 +7934,6 @@ SP.baslat = function () {
     ac(v.sekme || liste[0][0]);
     return { durdur: () => { if (temizle) temizle(); } };
   }
-
-  /* ---------- Matematik ---------- */
-  const ZAR = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-  SP.tur('matematik', {
-    ad: 'Matematik Araçları', ikon: '🧮', sira: 16, aciklama: 'Hesap, zar, rastgele sayı',
-    boyutlar: [[2, 2], [2, 3]], varsayilanBoyut: 1,
-    varsayilan: () => ({ sekme: 'hesap', zarSayisi: 2, min: 1, max: 100 }),
-    olustur(ctx) {
-      const v = ctx.veri;
-      return sekmeler(ctx, [['hesap', '🧮 Hesap'], ['zar', '🎲 Zar'], ['sayi', '🔢 Sayı']], {
-        hesap(g) {
-          let ifade = '';
-          const ekran = el('div', { class: 'hm-ekran' }, '0');
-          const yaz = () => { ekran.textContent = ifade.replace(/\*/g, '×').replace(/\//g, '÷') || '0'; };
-          const bas = t => {
-            if (t === 'C') ifade = '';
-            else if (t === '⌫') ifade = ifade.slice(0, -1);
-            else if (t === '=') {
-              if (!/^[0-9+\-*/(). ]+$/.test(ifade)) return;
-              try { const s = Function('"use strict";return (' + ifade + ')')(); ifade = Number.isFinite(s) ? String(Math.round(s * 1e10) / 1e10) : ''; if (!ifade) ekran.textContent = 'Hata'; }
-              catch (h) { ekran.textContent = 'Hata'; ifade = ''; return; }
-            } else ifade += t;
-            yaz();
-          };
-          const tuslar = el('div', { class: 'hm-tuslar' });
-          ['C', '⌫', '(', ')', '7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', '0', '.', '=', '+'].forEach(t =>
-            tuslar.append(el('button', { class: /[+\-*/()C⌫]/.test(t) ? 'op' : (t === '=' ? 'esit' : ''), onclick: () => bas(t) }, t === '*' ? '×' : t === '/' ? '÷' : t)));
-          g.append(ekran, tuslar);
-        },
-        zar(g) {
-          const alan = el('div', { class: 'zr-alan' });
-          const toplam = el('div', { class: 'th-ekran' });
-          let id = null;
-          const goster = (dizi) => { alan.innerHTML = ''; dizi.forEach(d => alan.append(el('span', null, ZAR[d - 1]))); };
-          const at = () => {
-            if (id) return;
-            alan.classList.add('atiyor'); let n = 0;
-            id = setInterval(() => {
-              const d = Array.from({ length: v.zarSayisi }, () => 1 + Math.floor(Math.random() * 6));
-              goster(d); SP.ses.cal('tik');
-              if (++n > 9) { clearInterval(id); id = null; alan.classList.remove('atiyor'); toplam.textContent = v.zarSayisi > 1 ? 'Toplam: ' + d.reduce((a, b) => a + b, 0) : 'Gelen: ' + d[0]; }
-            }, 70);
-          };
-          const sayi = el('b', null, v.zarSayisi + ' zar');
-          g.append(alan, toplam, el('div', { class: 'zm-dugmeler' },
-            el('button', { class: 'wbtn kucuk', onclick: () => { v.zarSayisi = Math.max(1, v.zarSayisi - 1); sayi.textContent = v.zarSayisi + ' zar'; ctx.kaydet(); } }, '−'), sayi,
-            el('button', { class: 'wbtn kucuk', onclick: () => { v.zarSayisi = Math.min(4, v.zarSayisi + 1); sayi.textContent = v.zarSayisi + ' zar'; ctx.kaydet(); } }, '+'),
-            el('button', { class: 'wbtn pembe', onclick: at }, '🎲 At')));
-          goster(Array.from({ length: v.zarSayisi }, () => 6));
-          return () => { clearInterval(id); };
-        },
-        sayi(g) {
-          const sonuc = el('div', { class: 'abc-harf', style: { textAlign: 'center', fontSize: '4.5em', flex: '1', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, '?');
-          const aralik = el('div', { class: 'th-ekran' });
-          const yaz = () => { aralik.textContent = v.min + ' ile ' + v.max + ' arası'; };
-          const ayar = (k, f) => el('button', { class: 'wbtn kucuk', onclick: () => { v[k] = SP.sinirla(v[k] + f, -9999, 9999); if (v.min > v.max) v.max = v.min; yaz(); ctx.kaydet(); } }, (f > 0 ? '+' : '−') + Math.abs(f));
-          let id = null;
-          g.append(sonuc, aralik,
-            el('div', { class: 'zm-dugmeler' }, el('span', { class: 'abc-sira' }, 'En az'), ayar('min', -1), ayar('min', 1), el('span', { class: 'abc-sira' }, 'En çok'), ayar('max', -10), ayar('max', 10)),
-            el('div', { class: 'zm-dugmeler', style: { marginTop: '.3em' } }, el('button', { class: 'wbtn pembe', onclick: () => {
-              if (id) return; let n = 0;
-              id = setInterval(() => { sonuc.textContent = v.min + Math.floor(Math.random() * (v.max - v.min + 1)); if (++n > 10) { clearInterval(id); id = null; SP.ses.cal('ding'); } }, 60);
-            } }, '🔢 Sayı seç')));
-          yaz();
-          return () => clearInterval(id);
-        },
-      });
-    },
-  });
 
   /* ---------- Oyunlar ---------- */
   const HAFIZA_SETLERI = {
@@ -8317,11 +8269,9 @@ SP.baslat = function () {
     skor: 'Takımlar ya da gruplar için puan tablosudur. + ve − ile puan verin.',
     kontrol: 'Yapılacaklar listesidir. Maddeye dokunarak işaretleyin. Maddeleri ⚙ ile ekleyip silin.',
     not: 'Kısa not ya da duyuru yazmak içindir. Yazıya dokunup klavyeyle yazın.',
-    metin: 'Büyük başlık ya da metin göstermek içindir.',
     etiket: 'Panoya küçük bir etiket ya da başlık koyar.',
     abc: 'Harf ve hece çalışması için büyük harf kartları gösterir.',
     ogle: 'Öğle yemeği menüsünü ya da yemek saatini gösterir.',
-    matematik: 'Hızlı matematik soruları üretir; cevabı göstermek için dokunun.',
     oyunlar: 'Taş-kağıt-makas, yazı-tura, zar gibi hızlı sınıf oyunları.',
     etkinlik: 'Oyun ve etkinliklere kısayoldur. Dokununca etkinlik tam ekran açılır.',
     kaynak: 'Sık kullandığınız internet bağlantılarının listesidir.',
@@ -8628,7 +8578,7 @@ SP.baslat = function () {
   ETK.oyuncuSec = function (sonra) {
     const v = veri();
     const g = el('input', { type: 'text', placeholder: 'Adını yaz', value: v.oyuncu || '', maxlength: 20 });
-    const sec = ad => { ad = String(ad || '').trim(); if (!ad) { g.focus(); return; } v.oyuncu = ad; SP.kaydet(); m.kapat(); if (sonra) sonra(); };
+    const sec = ad => { ad = String(ad || '').trim(); if (!ad) { g.focus(); return; } ad = (SP.durum.sinif || []).find(x => x.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr')) || ad; v.oyuncu = ad; SP.kaydet(); m.kapat(); if (sonra) sonra(); };
     const liste = el('div', { class: 'etk-isimler' }, (SP.durum.sinif || []).map(ad => el('button', { class: ad === v.oyuncu ? 'secili' : '', onclick: () => sec(ad) }, ad)));
     g.addEventListener('keydown', e => { if (e.key === 'Enter') sec(g.value); });
     const m = ETK.modal('Kim oynuyor?', el('div', null, liste, el('div', { class: 'etk-satir' }, g, el('button', { class: 'etk-btn ana', onclick: () => sec(g.value) }, 'Tamam'))), { genis: true });
@@ -10954,7 +10904,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
       const klavye = el('div', { class: 'kd-klavye' });
       const sayac = el('div', { class: 'kd-sayac' });
       alan.append(el('div', { class: 'kd-kap' }, izgara, mesaj, klavye));
-      const st = ETK.veri(); st.kelimeAvi = st.kelimeAvi || { kazanilan: 0, oynanan: 0, seri: 0 };
+      const q = ETK.ilerleme('kelimeav'); q.avi = q.avi || { kazanilan: 0, oynanan: 0, seri: 0 }; const st = { kelimeAvi: q.avi };
       function yeni() {
         const l = KELIMELER[ay.n];
         let k; do { k = l[Math.floor(Math.random() * l.length)]; } while (l.length > 1 && k === gizli);
@@ -12541,7 +12491,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
 /* ===== Büyük ek etkinlikler (Kodlama Atölyesi, Güneş Sistemi): ayrı dosya olarak bir kez indirilir, sonra çevrimdışı açılır ===== */
 (function () {
   const el = SP.el, ETK = SP.ETK;
-  const EKLER = {"gunes-sistemi.html": {"ozet": "d4e7968a5ae4", "boyut": 22783675}, "kodlama-atolyesi.html": {"ozet": "5e46cb1d8614", "boyut": 6236570}, "ogrenme-ciktilari.json": {"ozet": "850d4249db06", "boyut": 5126389}, "fen-laboratuvari.html": {"ozet": "fa89815cb0b9", "boyut": 18988614}, "fen-vucut-aynasi.html": {"ozet": "ddc0353145ae", "boyut": 14290326}};
+  const EKLER = {"gunes-sistemi.html": {"ozet": "d4e7968a5ae4", "boyut": 22783675}, "kodlama-atolyesi.html": {"ozet": "53d5875c7854", "boyut": 6236647}, "ogrenme-ciktilari.json": {"ozet": "850d4249db06", "boyut": 5126389}, "fen-laboratuvari.html": {"ozet": "91475e27ad8a", "boyut": 19051677}, "fen-vucut-aynasi.html": {"ozet": "f368c1c4e2cb", "boyut": 14353389}};
   const KOPRU = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pano) || null;
   const bekleyen = {}; let sira = 0; const bellek = {};
   SP.ekYanit = (no, tamam, deger) => { const b = bekleyen[no]; if (!b) return; delete bekleyen[no]; tamam ? b.coz(deger) : b.red(new Error(deger)); };
@@ -12635,7 +12585,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
   };
 
   SP.etkinlik('kodlamaatolyesi', {
-    ad: 'Kodlama Atölyesi', kategori: 'zeka', tur: 'ozel', oyuncusuz: true, ikon: '🚗', yeni: true, zemin: 'linear-gradient(135deg,#ef4444,#7f1d1d)', beceri: 'Algoritma ve kodlama',
+    ad: 'Kodlama Atölyesi', kategori: 'zeka', tur: 'ozel', ikon: '🚗', yeni: true, zemin: 'linear-gradient(135deg,#ef4444,#7f1d1d)', beceri: 'Algoritma ve kodlama',
     aciklama: 'Blok komutlarla aracını bitiş bayrağına sür. 100 bölüm, farklı dünyalar ve garajda açılan modifiye parçaları.',
     nasil: [
       'İleri git, Sola dön, Sağa dön, Tekrarla gibi blokları sırayla dizerek bir program yaz.',
@@ -12645,7 +12595,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
     ],
     ac() {
       const tema = ((SP.durum.ui || {}).tema === 'lise') ? 'dark' : 'light';
-      SP.ekEtkinlikAc({ ad: 'kodlama-atolyesi.html', baslik: 'Kodlama Atölyesi', ust: 'ZEKÂ OYUNLARI', ikon: '🚗', ek: '#tema=' + tema + '&hafif=1' });
+      SP.ekEtkinlikAc({ ad: 'kodlama-atolyesi.html', baslik: 'Kodlama Atölyesi', ust: 'ZEKÂ OYUNLARI', ikon: '🚗', ek: '#tema=' + tema + '&hafif=1' + ((ETK.veri().oyuncu || 'Misafir') === 'Misafir' ? '' : '&ogrenci=' + encodeURIComponent(SP.aktifSinif().id + '.' + ETK.veri().oyuncu)) });
     },
   });
 
@@ -12690,7 +12640,7 @@ SP.TIMSAH_GORSEL = {"buyuk": "data:image/webp;base64,UklGRgokAABXRUJQVlA4WAoAAAA
     {"kimlik":"fen_elektriklenme","dosya":"fen-laboratuvari.html","ek":"#etkinlik=elektriklenme","ikon":"🎈","ad":"Elektriklenme","renk":["#101626","#8fb8ff"],"beceri":"Deney yapma, gözlem","alt":"Balonu yüne sürt, neler çektiğini gör","aciklama":"7. sınıf. Balonu yüne sürt, neler çektiğini gör.","uzun":"Balonu yün kazağa sürt, elektronların geçişini izle. Balon duvara nasıl yapışır, elektroskop nasıl çalışır, kendin dene. 7. sınıf · Elektriklenme.","kamera":"El hareketleriyle kullanmak için. Kamera yoksa her şeyi dokunarak yapabilirsin.","nasil":["Açılan sayfada “Kamerayla başla”ya dokun. Tahtada kamera yoksa “Yalnızca dokunarak”ı seç.","Sürt: Balonu tut ve yün kazağın üstünde ileri geri götür.","Bırak: Balonu duvarın yanında bırak: yapışacak mı?","Yaklaştır: Balonları ya da çubuğu birbirine yaklaştırıp uzaklaştır.","Sağdaki panelde görevler var. Tamamladıkça kendiliğinden işaretlenir. “Mini test” 5 sorudur.","İlk açılışta ortak etkinlik dosyası (yaklaşık 19 MB) bir kez indirilir; diğer fen etkinlikleri de aynı dosyayı kullanır ve internet olmadan açılır."]},
     {"kimlik":"fen_kuvvet_halati","dosya":"fen-laboratuvari.html","ek":"#etkinlik=kuvvet-halati","ikon":"💪","ad":"Kuvvet Halatı","renk":["#131a20","#ffa24d"],"beceri":"Ölçme, iş birliği","alt":"İki öğrenci çeker, net kuvvet değişir","aciklama":"6. sınıf. İki öğrenci çeker, net kuvvet değişir.","uzun":"İki öğrenci iki yandan halatı çeksin. Net kuvvetin yönünü ve büyüklüğünü gör, kuvvetleri dengelemeyi dene. 6. sınıf · Kuvvetin Etkisinde Hareket.","kamera":"El hareketleriyle kullanmak için. Kamera yoksa her şeyi dokunarak yapabilirsin.","nasil":["Açılan sayfada “Kamerayla başla”ya dokun. Tahtada kamera yoksa “Yalnızca dokunarak”ı seç.","Çek: Turuncu kolu tut ve arabadan uzağa doğru çek.","İki kişi: Biri soldaki, biri sağdaki kolu tutar.","Bırak: Parmaklarını açınca kuvvet sıfırlanır ya da ayara göre kalır.","Sağdaki panelde görevler var. Tamamladıkça kendiliğinden işaretlenir. “Mini test” 5 sorudur.","İlk açılışta ortak etkinlik dosyası (yaklaşık 19 MB) bir kez indirilir; diğer fen etkinlikleri de aynı dosyayı kullanır ve internet olmadan açılır."]},
     {"kimlik":"fen_basinc","dosya":"fen-laboratuvari.html","ek":"#etkinlik=basinc","ikon":"🧱","ad":"Basınç Laboratuvarı","renk":["#0c1620","#5fb4ff"],"beceri":"Ölçme, karşılaştırma","alt":"Suya daldır, tuğlayı çevir, dağa tırman","aciklama":"8. sınıf. Suya daldır, tuğlayı çevir, dağa tırman.","uzun":"Basınçölçeri sıvıya daldır, tuğlaları süngerin üstünde çevir, balonla dağa tırman. Katı, sıvı ve açık hava basıncını karşılaştır. 8. sınıf · Basınç.","kamera":"El hareketleriyle kullanmak için. Kamera yoksa her şeyi dokunarak yapabilirsin.","nasil":["Açılan sayfada “Kamerayla başla”ya dokun. Tahtada kamera yoksa “Yalnızca dokunarak”ı seç.","Tut ve taşı: Basınçölçeri, tuğlayı ya da balonu tut ve sürükle.","Derine indir: Sıvıda aşağı indikçe basıncın artmasını izle.","Delikleri aç: Kabın yanındaki tıpaya kısaca dokun.","Sağdaki panelde görevler var. Tamamladıkça kendiliğinden işaretlenir. “Mini test” 5 sorudur.","İlk açılışta ortak etkinlik dosyası (yaklaşık 19 MB) bir kez indirilir; diğer fen etkinlikleri de aynı dosyayı kullanır ve internet olmadan açılır."]},
-    {"kimlik":"fen_geri_donusum","dosya":"fen-laboratuvari.html","ek":"#etkinlik=geri-donusum","ikon":"♻️","ad":"Geri Dönüşüm Yarışı","renk":["#0d1c17","#7bd88f"],"beceri":"Sınıflandırma, dikkat","alt":"Atıkları yakala, doğru kutuya at","aciklama":"5. sınıf. Atıkları yakala, doğru kutuya at.","uzun":"Düşen atıkları havada yakala ve doğru renkteki kutuya bırak. Tek başına oyna ya da iki takım yarışın. 5. sınıf · Sürdürülebilir Yaşam ve Geri Dönüşüm.","kamera":"El hareketleriyle kullanmak için. Kamera yoksa her şeyi dokunarak yapabilirsin.","nasil":["Açılan sayfada “Kamerayla başla”ya dokun. Tahtada kamera yoksa “Yalnızca dokunarak”ı seç.","Yakala: Düşen atığın üstünde parmaklarını birleştir.","Bırak: Doğru kutunun üstünde parmaklarını aç.","İki takım: Her takımdan bir öğrenci kendi yarısının önünde durur.","Sağdaki panelde görevler var. Tamamladıkça kendiliğinden işaretlenir. “Mini test” 5 sorudur.","İlk açılışta ortak etkinlik dosyası (yaklaşık 19 MB) bir kez indirilir; diğer fen etkinlikleri de aynı dosyayı kullanır ve internet olmadan açılır."]}
+    {"kimlik":"fen_geri_donusum","dosya":"fen-laboratuvari.html","ek":"#etkinlik=geri-donusum","ikon":"♻️","ad":"Geri Dönüşüm Yarışı","renk":["#0d1c17","#7bd88f"],"beceri":"Sınıflandırma, dikkat","alt":"Masadaki atıkları doğru kutuya ayır","aciklama":"5. sınıf. Masadaki atıkları doğru kutuya ayır.","uzun":"Atıklar masada durur, süre yoktur. Her atığı doğru renkteki kutuya koy. Tek başına oyna ya da iki takım yarışın: daha az yanlış yapan kazanır. 5. sınıf · Sürdürülebilir Yaşam ve Geri Dönüşüm.","kamera":"El hareketleriyle kullanmak için. Kamera yoksa her şeyi dokunarak yapabilirsin.","nasil":["Açılan sayfada “Kamerayla başla”ya dokun. Tahtada kamera yoksa “Yalnızca dokunarak”ı seç.","Dokunarak: Önce atığa, sonra kutuya dokun. İstersen atığı kutuya sürükle.","Kamerayla: Atığın üstünde parmaklarını birleştir, kutunun üstünde aç.","İki takım: Her takım kendi yarısındaki atıkları ayırır.","Sağdaki panelde görevler var. Tamamladıkça kendiliğinden işaretlenir. “Mini test” 5 sorudur.","İlk açılışta ortak etkinlik dosyası (yaklaşık 19 MB) bir kez indirilir; diğer fen etkinlikleri de aynı dosyayı kullanır ve internet olmadan açılır."]}
   ];
   KARTLAR.forEach(k => SP.etkinlik(k.kimlik, {
     ad: k.ad, kategori: 'fen', tur: 'ozel', oyuncusuz: true, ikon: k.ikon, yeni: true,
@@ -14159,10 +14109,16 @@ window.KS_FONT_CSS = "@font-face{font-family:'KS Fredoka';font-weight:600;font-d
       ],
       ac() {
         const t = ETK.oyunlar.kucukSinan, kap = el('div', { style: { position: 'relative', flex: '1', minHeight: '0', margin: '0 16px 16px', borderRadius: '24px', overflow: 'hidden', border: '3px solid #1D2B53', boxShadow: '0 6px 0 #1D2B53' } });
-        ETK.cerceve('Küçük Sinan', 'FEN VE KEŞİF', kap, { sinif: 'etk-koyu' });
+        ETK.cerceve('Küçük Sinan · ' + (ETK.veri().oyuncu || 'Misafir'), 'FEN VE KEŞİF', kap);
         const p = () => ETK.ilerleme(t.id);
         const oyunu = window.KucukSinan.ac(kap, {
-          veri: () => ETK.veri(), kaydet: () => SP.kaydet(), ses: ad => ETK.ses(ad),
+          // Çizilen köprüler de oynayan öğrenciye aittir. Eski ortak çizimlerden yalnızca öğrencinin kendi bitirdiği bölümler aktarılır
+          veri: () => {
+            const q = p(), eski = ETK.veri().kopru;
+            if (!q.kopru) { q.kopru = {}; if (eski) Object.keys(eski).forEach(no => { if (q['b' + Math.floor(no / 3) + '-' + (no % 3)]) q.kopru[no] = JSON.parse(JSON.stringify(eski[no])); }); }
+            return q;
+          },
+          kaydet: () => SP.kaydet(), ses: ad => ETK.ses(ad),
           sesAcik: () => ETK.veri().ses !== false, sesDegistir: () => { ETK.veri().ses = !ETK.veri().ses; SP.kaydet(); },
           yildiz: no => p()['b' + Math.floor(no / 3) + '-' + (no % 3)] || 0,
           yildizKaydet: (no, y) => ETK.yildizKaydet(t.id, 'b' + Math.floor(no / 3) + '-' + (no % 3), y),
@@ -14241,7 +14197,7 @@ window.KS_FONT_CSS = "@font-face{font-family:'KS Fredoka';font-weight:600;font-d
  * ===================================================================== */
 (function () {
   const el = SP.el;
-  SP.SURUM = '3.9.8';
+  SP.SURUM = '3.9.9';
   const VARSAYILAN_GUNCELLEME = 'https://mehmetfatihertenli.github.io/sinif-panosu/';
   // Öneriler geliştiriciye e-postayla gider; adres arayüzde hiçbir yerde gösterilmez.
   const GFORM = '1FAIpQLSdPV42zsMZKZJ2MWfniEC_ZudrCQSGMeQjw0RQondnm9kV8ng', GFORM_ALAN = 'entry.1828490736';

@@ -1,7 +1,7 @@
 {
- "surum": "3.9.8",
- "tarih": "2026-12-22",
- "notlar": "Kamerayla ya da dokunarak yapılan 15 fen etkinliği Fen ve Keşif bölümüne geri geldi ve daha keskin görüntüyle yenilendi. Zile Kalan’daki haftalık öğrenme çıktıları ve diğer 3.9.7 yenilikleri aynen duruyor.",
+ "surum": "3.9.9",
+ "tarih": "2026-12-23",
+ "notlar": "Sınıf artık listeden seçiliyor; üst çubukta sınıf, zile kalan süre, ders adı ve o dersin kazanımı yan yana. Ders programı ve oyun ilerlemeleri her sınıfta, her öğrencide ayrı. Geri Dönüşüm Yarışı akmayan, süresiz bir oyuna dönüştü. Fen etkinlikleri kamerayı yalnız bir kez deniyor. Metin ve Matematik Araçları kaldırıldı.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }
