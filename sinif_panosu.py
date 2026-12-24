@@ -599,6 +599,27 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             istek.deny()
         return True
 
+    def _pdf_ac(self, m):
+        """Öğretmen mesajındaki PDF'yi geçici klasöre yazar ve sistemin PDF programında açar."""
+        try:
+            ham = base64.b64decode(str(m.get("veri") or ""), validate=True)
+            if not ham.startswith(b"%PDF-") or len(ham) > 20 * 1048576:
+                raise ValueError("geçersiz PDF")
+            ad = re.sub(r"[^\w .()-]", " ", os.path.basename(str(m.get("ad") or "")))[:80].strip(" .")
+            ad = re.sub(r"\.pdf$", "", ad, flags=re.I) or "Belge"
+            dizin = os.path.join(GLib.get_user_cache_dir(), "sinif-panosu", "mesajlar")
+            os.makedirs(dizin, mode=0o700, exist_ok=True)
+            for eski in os.listdir(dizin):
+                yol = os.path.join(dizin, eski)
+                if eski.endswith(".pdf") and os.path.isfile(yol) and time.time() - os.path.getmtime(yol) > 7 * 86400:
+                    os.remove(yol)
+            yol = os.path.join(dizin, ad + ".pdf")
+            with open(yol, "wb") as f:
+                f.write(ham)
+            Gio.AppInfo.launch_default_for_uri(GLib.filename_to_uri(yol, None), None)
+        except (OSError, ValueError, GLib.Error) as h:
+            self._bildir("⚠ PDF açılamadı: " + str(h))
+
     def _disarida_ac(self, adres):
         if adres and adres.startswith(("http://", "https://")):
             try:
@@ -659,6 +680,9 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             except (OSError, ValueError) as h:
                 self._bildir("⚠ Resim kaydedilemedi: " + str(h))
 
+        elif tur == "pdf":
+            self._pdf_ac(m)
+
         elif tur == "bolge":
             if not self.pencere_modu:
                 tam = bool(m.get("tam"))
@@ -680,7 +704,7 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         elif tur == "tani":
             self._tani_gonder(str(m.get("metin") or ""))
         elif tur == "yetenek":
-            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "disac": 1, "ekJson": 1, "paket": 1, "resim": 1, "py": paket_surumu()}) + ");")
+            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "disac": 1, "ekJson": 1, "paket": 1, "resim": 1, "pdf": 1, "py": paket_surumu()}) + ");")
         elif tur == "oyun_ac":
             adres = str(m.get("adres") or "")
             if adres.startswith("file://") and "/sinif-panosu/" in adres:
