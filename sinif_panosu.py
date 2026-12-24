@@ -15,6 +15,7 @@ Kullanım:
   sinif-panosu            -> masaüstü arka planı olarak açılır
   sinif-panosu --pencere  -> deneme için normal pencerede açılır
 """
+import base64
 import collections
 import json
 import os
@@ -645,6 +646,19 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             except OSError as h:
                 self._bildir("⚠ Dosya yazılamadı: " + str(h))
 
+        elif tur == "resim":
+            try:
+                ad = str(m.get("ad") or "")
+                ham = base64.b64decode(str(m.get("veri") or ""), validate=True)
+                if not re.match(r"^[a-z0-9-]+\.png$", ad) or not ham.startswith(b"\x89PNG") or len(ham) > 30 * 1048576:
+                    raise ValueError("geçersiz resim")
+                yol = os.path.join(belgeler_dizini(), ad)
+                with open(yol, "wb") as f:
+                    f.write(ham)
+                self._bildir("⬇ Kaydedildi: " + yol)
+            except (OSError, ValueError) as h:
+                self._bildir("⚠ Resim kaydedilemedi: " + str(h))
+
         elif tur == "bolge":
             if not self.pencere_modu:
                 tam = bool(m.get("tam"))
@@ -666,13 +680,17 @@ class PanoPenceresi(Gtk.ApplicationWindow):
         elif tur == "tani":
             self._tani_gonder(str(m.get("metin") or ""))
         elif tur == "yetenek":
-            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "disac": 1, "ekJson": 1, "py": paket_surumu()}) + ");")
+            self._calistir("window.SP && SP.kopruYetenek && SP.kopruYetenek(" + json.dumps({"hava": 1, "ek": 1, "oyun": 1, "disac": 1, "ekJson": 1, "paket": 1, "resim": 1, "py": paket_surumu()}) + ");")
         elif tur == "oyun_ac":
             adres = str(m.get("adres") or "")
             if adres.startswith("file://") and "/sinif-panosu/" in adres:
                 OyunPenceresi(self, adres, str(m.get("baslik") or "Etkinlik"))
         elif tur == "tarayici_ac":
             self._tarayicida_ac(str(m.get("adres") or ""))
+        elif tur == "paket_indir":
+            threading.Thread(target=self._paket_indir, args=(m,), daemon=True).start()
+        elif tur == "paket_ac":
+            self._paket_ac()
         elif tur == "ek":
             threading.Thread(target=self._ek_indir, args=(m,), daemon=True).start()
         elif tur == "hava":
@@ -872,6 +890,94 @@ class PanoPenceresi(Gtk.ApplicationWindow):
             raise son or ValueError("adres yok")
         except Exception as h:  # noqa: BLE001
             yanit(False, str(h))
+
+    # ---- Büyük güncelleme: .deb paketini İndirilenler klasörüne indirir, denetler ve kurulum penceresini açar ----
+    PAKET_KONAK = ("github.com", "drive.google.com", "drive.usercontent.google.com")
+
+    def _paket_indir(self, m):
+        import hashlib
+        from urllib.parse import urlsplit
+
+        def sonuc(tamam, deger):
+            GLib.idle_add(self._calistir, "window.SP && SP.paketSonuc && SP.paketSonuc(" + ("true" if tamam else "false") + "," + json.dumps(deger) + ");")
+        if getattr(self, "paket_iniyor", False):
+            return
+        self.paket_iniyor = True
+        gecici = None
+        try:
+            ad, ozet = str(m.get("ad") or ""), str(m.get("ozet") or "").lower()
+            if not re.match(r"^sinif-panosu_[0-9.]+_all\.deb$", ad) or not re.match(r"^[0-9a-f]{64}$", ozet):
+                raise ValueError("geçersiz paket bilgisi")
+            dizin = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD) or os.path.expanduser("~")
+            os.makedirs(dizin, exist_ok=True)
+            yol = os.path.join(dizin, ad)
+
+            def dosya_ozeti(y):
+                h = hashlib.sha256()
+                with open(y, "rb") as f:
+                    for b in iter(lambda: f.read(1048576), b""):
+                        h.update(b)
+                return h.hexdigest()
+            tamam = os.path.isfile(yol) and dosya_ozeti(yol) == ozet
+            son = None
+            for adres in [] if tamam else [a for a in (m.get("adresler") or []) if isinstance(a, str)]:
+                try:
+                    u = urlsplit(adres)
+                    if u.scheme != "https" or u.hostname not in self.PAKET_KONAK:
+                        raise ValueError("izin verilmeyen adres")
+                    gecici = yol + ".indiriliyor"
+                    h, alinan, bildirilen = hashlib.sha256(), 0, 0
+                    istek = urllib.request.Request(adres, headers={"User-Agent": "SinifPanosu"})
+                    with urllib.request.urlopen(istek, timeout=60) as c, open(gecici, "wb") as f:
+                        toplam = int(c.headers.get("Content-Length") or 0)
+                        while True:
+                            b = c.read(262144)
+                            if not b:
+                                break
+                            if not alinan and not b.startswith(b"!<arch>\n"):
+                                raise ValueError("inen dosya .deb değil")
+                            alinan += len(b)
+                            if alinan > 400 * 1048576:
+                                raise ValueError("dosya çok büyük")
+                            f.write(b)
+                            h.update(b)
+                            if toplam and alinan - bildirilen > 524288:
+                                bildirilen = alinan
+                                GLib.idle_add(self._calistir, "window.SP && SP.paketIlerleme && SP.paketIlerleme(%.3f);" % min(1, alinan / float(toplam)))
+                    if h.hexdigest() != ozet:
+                        raise ValueError("dosya eksik ya da farklı")
+                    os.replace(gecici, yol)
+                    tamam = True
+                    break
+                except Exception as hata:  # noqa: BLE001
+                    son = hata
+                    print("Paket bu adresten alınamadı:", adres, hata, file=sys.stderr)
+            if not tamam:
+                raise son or ValueError("adres yok")
+            self.paket_yolu = yol
+            sonuc(True, yol)
+            GLib.idle_add(self._paket_ac)
+        except Exception as hata:  # noqa: BLE001
+            sonuc(False, str(hata))
+        finally:
+            self.paket_iniyor = False
+            if gecici and os.path.exists(gecici):
+                try:
+                    os.remove(gecici)
+                except OSError:
+                    pass
+
+    def _paket_ac(self):
+        """İndirilen paketi sistemin paket kurucusunda açar; açılamazsa klasörünü gösterir."""
+        yol = getattr(self, "paket_yolu", None)
+        if yol and os.path.isfile(yol):
+            for hedef in (yol, os.path.dirname(yol)):
+                try:
+                    Gio.AppInfo.launch_default_for_uri(GLib.filename_to_uri(hedef, None), None)
+                    break
+                except GLib.Error as h:
+                    print("Paket açılamadı:", h, file=sys.stderr)
+        return False
 
     def _python_indir(self, adres, surum):
         """Masaüstü programının yeni sürümü (varsa) — bir dahaki açılışta kullanılır."""

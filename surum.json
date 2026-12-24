@@ -1,7 +1,7 @@
 {
- "surum": "4.4.0",
+ "surum": "4.6.0",
  "tarih": "2026-12-24",
- "notlar": "Etkinlikler sayfasındaki Harici uygulamalar bölümü artık 5 saniyede bir kendiliğinden geçiyor; noktalarla da seçilebiliyor. Üç yeni uygulama eklendi: 3D Kutu Yapımı, 3D Model Bölme ve 3D Anahtarlık Yapımı.",
+ "notlar": "Yeni uygulama: Nörüyon ile örgü motifi tasarlayın. Etkinlikler sayfasında sığmayan kartlar artık alt satıra geçiyor. Arabayı Kurtar, Su Yolu, Şifre Kırıcı, Kutu İteci ve Satranç yeni tasarıma geçti.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }
