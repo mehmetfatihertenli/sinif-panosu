@@ -1,7 +1,7 @@
 {
- "surum": "4.3.0",
- "tarih": "2026-12-23",
- "notlar": "Küre oyunu eklendi: iki kişi ya da bilgisayara karşı, federasyonun turnuva kurallarıyla oynanır. Okul yöneticisi şubeler arası Mangala, Abluka, Küre, Satranç ve Pentago turnuvası hazırlayabilir; tarih ve saat okul duyurularında yayımlanır.",
+ "surum": "4.4.0",
+ "tarih": "2026-12-24",
+ "notlar": "Etkinlikler sayfasındaki Harici uygulamalar bölümü artık 5 saniyede bir kendiliğinden geçiyor; noktalarla da seçilebiliyor. Üç yeni uygulama eklendi: 3D Kutu Yapımı, 3D Model Bölme ve 3D Anahtarlık Yapımı.",
  "dosya": "uygulama.html",
  "yonetimAdresi": "https://script.google.com/macros/s/AKfycby3y7v0wstQx1h1zSuHuQPRIEZnfEGRkCu8KMsYljgUv7bN4fi9Tj4kJtEzrgchD8E-yg/exec"
 }
